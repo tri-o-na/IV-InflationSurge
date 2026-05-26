@@ -73,7 +73,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="team-SpringGreen-penguins-lab_files/libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="team-SpringGreen-penguins-lab_files/libs/bootstrap/bootstrap.min.js"></script>
 <link href="team-SpringGreen-penguins-lab_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="team-SpringGreen-penguins-lab_files/libs/bootstrap/bootstrap-efbb37e9afcc02144ebbc7afd12a776f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="team-SpringGreen-penguins-lab_files/libs/bootstrap/bootstrap-138a6193a3bd40baf1e627da441a4734.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 
 
 </head>
@@ -171,7 +171,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <ul>
-<li>The <code>penguins</code> dataset has 344 rows and 8 columns.</li>
+<li>The <code>penguins</code> dataset contains 344 penguin records across 8 variables, allowing meaningful visual analysis of bill measurements and species differences.</li>
 </ul>
 </section>
 <section id="preliminary-exploration" class="level3">
@@ -212,10 +212,7 @@ $ year        &lt;int&gt; 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 
 </div>
 </div>
 <ul>
-<li>The dataset contains categorical variables such as <code>species</code>, <code>island</code>, and <code>sex</code>.</li>
-<li>It also contains numerical measurement variables such as <code>bill_len</code>, <code>bill_dep</code>, <code>flipper_len</code>, and <code>body_mass</code>.</li>
-<li>The bill measurements are recorded in millimetres.</li>
-<li>Some rows contain missing values, so cleaning is required before plotting bill measurements.</li>
+<li>The preliminary exploration output shows that the <code>penguins</code> dataset consists of multiple categorical and numerical variables related to penguin characteristics. Functions such as <code>head()</code>, <code>tail()</code>, and <code>glimpse()</code> help verify the dataset structure, variable types, and the presence of missing values before visual analysis is performed.</li>
 </ul>
 </section>
 <section id="data-cleaning" class="level3">
@@ -231,7 +228,7 @@ $ year        &lt;int&gt; 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 
 </div>
 </div>
 <ul>
-<li>After removing missing values in <code>species</code>, <code>bill_len</code>, and <code>bill_dep</code>, there are 342 rows left.</li>
+<li>After removing missing (<code>NA</code>) values from the selected variables, the cleaned dataset contains 342 observations. Data cleaning helps improve the accuracy and reliability of the visual analysis.</li>
 </ul>
 <p><strong><em>Verifier Task</em></strong>: Cross-check the row count using <code>filter()</code> and <code>nrow()</code>.</p>
 <div class="cell">
@@ -249,7 +246,7 @@ $ year        &lt;int&gt; 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 
 </div>
 </div>
 <ul>
-<li>Verification confirms that the cleaned dataset row count matches the expected number after removing rows with missing bill information.</li>
+<li>Using <code>filter()</code> and <code>nrow()</code> verifies that only rows with missing values in the selected bill measurement variables were removed After excluding 2 incomplete records, the cleaned dataset correctly contains 342 observations.</li>
 </ul>
 <hr>
 </section>
@@ -261,14 +258,18 @@ $ year        &lt;int&gt; 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins_bill, <span class="fu">aes</span>(<span class="at">x =</span> bill_len)) <span class="sc">+</span></span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="dv">2</span>, <span class="at">color =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
-<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_rug</span>(<span class="fu">aes</span>(<span class="at">y =</span> <span class="dv">0</span>), <span class="at">position =</span> <span class="fu">position_jitter</span>(<span class="at">height =</span> <span class="dv">0</span>),</span>
-<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>         <span class="at">alpha =</span> <span class="fl">0.5</span>, <span class="at">sides =</span> <span class="st">"b"</span>) <span class="sc">+</span></span>
-<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Distribution of Penguin Bill Length"</span>,</span>
-<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Bill length (mm)"</span>,</span>
-<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Number of penguins"</span>,</span>
-<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">"Source: Gorman et al. (2014)."</span></span>
-<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_rug</span>(</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">y =</span> <span class="dv">0</span>),</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">position =</span> <span class="fu">position_jitter</span>(<span class="at">height =</span> <span class="dv">0</span>),</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">alpha =</span> <span class="fl">0.5</span>,</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">sides =</span> <span class="st">"b"</span></span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Distribution of Penguin Bill Length"</span>,</span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Bill length (mm)"</span>,</span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Number of penguins"</span>,</span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">"Source: Gorman et al. (2014)."</span></span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -290,7 +291,7 @@ $ year        &lt;int&gt; 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 
 </div>
 </div>
 <ul>
-<li>The histogram should cover the full minimum-to-maximum range of bill length without clipping any extreme values.</li>
+<li>The minimum and maximum bill lengths are 32.1 mm and 59.6 mm respectively, confirming that the histogram should span this full range to accurately represent the distribution of penguin bill lengths.</li>
 </ul>
 </section>
 <section id="bin-width-comparison" class="level3">
@@ -330,9 +331,9 @@ $ year        &lt;int&gt; 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 
 </div>
 </div>
 <ul>
-<li>A smaller bin width shows more detail but can make the distribution appear noisy.</li>
-<li>A larger bin width smooths the distribution but may hide smaller clusters.</li>
-<li>I would use the 2 mm bin width in a report because it gives a clearer balance between detail and readability.</li>
+<li><p>The histogram with a 1 mm bin width provides a more detailed view of the distribution, allowing smaller fluctuations and potential clusters in penguin bill lengths to be observed. However, the larger number of bins makes the distribution appear more irregular and visually noisy.</p></li>
+<li><p>In contrast, the histogram with a 4 mm bin width produces a smoother overall distribution by grouping observations into wider intervals. While this improves readability, some finer details and smaller variations within the data may be hidden</p></li>
+<li><p>Overall, a moderate bin width such as 2 mm would provide a better balance between detail and clarity, making the distribution easier to interpret while still preserving important patterns in the data.</p></li>
 </ul>
 </section>
 <section id="histogram-interpretation" class="level3">
@@ -362,8 +363,9 @@ $ year        &lt;int&gt; 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 
 </div>
 </div>
 <ul>
-<li>Many points overlap along the same species row.</li>
-<li>This makes it difficult to judge where the observations are most dense.</li>
+<li><p>The raw point plot displays the distribution of bill lengths across the three penguin species: Adelie, Chinstrap, and Gentoo. The plot shows that Adelie penguins generally have shorter bill lengths, while Gentoo and Chinstrap penguins tend to have longer bill measurements.</p></li>
+<li><p>A large number of observations overlap within each species category because multiple penguins share similar bill length values. This overplotting makes it difficult to clearly identify the density and concentration of observations in certain regions.</p></li>
+<li><p>Although the raw point plot provides a straightforward comparison between species, additional techniques such as jittering or beeswarm plots may improve readability by reducing overlap and revealing the distribution of points more clearly.</p></li>
 </ul>
 </section>
 <section id="jitter-plot" class="level3">
@@ -386,8 +388,9 @@ $ year        &lt;int&gt; 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 
 </div>
 </div>
 <ul>
-<li>The jitter plot makes the density of observations easier to see.</li>
-<li>Adelie penguins generally have shorter bill lengths, while Chinstrap and Gentoo penguins tend to have longer bill lengths with some overlap.</li>
+<li><p>The jitter plot reduces the overlap seen in the raw point plot by slightly spreading observations vertically within each species category. This makes the density and distribution of bill length observations easier to observe and interpret.</p></li>
+<li><p>The visualisation shows that Adelie penguins generally have shorter bill lengths, mostly concentrated between approximately 34 mm and 43 mm. In comparison, Chinstrap and Gentoo penguins tend to have longer bill lengths, with noticeable overlap between their distributions.</p></li>
+<li><p>The use of transparency (<code>alpha = 0.45</code>) further improves readability by allowing regions with higher point concentration to appear darker, helping to reveal clusters and patterns within the data more clearly.</p></li>
 </ul>
 </section>
 <section id="beeswarm-plot" class="level3">
@@ -414,15 +417,18 @@ $ year        &lt;int&gt; 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 
 </div>
 </div>
 <ul>
-<li>The beeswarm plot is more systematic than the jitter plot because points are offset based on local crowding rather than random movement.</li>
-<li>This makes dense areas easier to compare across species.</li>
+<li><p>The beeswarm plot arranges observations systematically based on local point density, reducing overlap more effectively than the jitter plot. Unlike random jittering, points are repositioned in a structured manner, making clusters and dense regions easier to identify.</p></li>
+<li><p>The plot clearly highlights differences in bill length distributions across species. Adelie penguins generally exhibit shorter bill lengths, while Chinstrap and Gentoo penguins display longer bill measurements with some overlapping ranges between the two species.</p></li>
+<li><p>Compared to the raw point and jitter plots, the beeswarm plot provides a cleaner and more organised visual representation of the data, improving the ability to compare concentration patterns and identify potential outliers across species groups.</p></li>
 </ul>
 </section>
 <section id="pros-and-cons-jitter-versus-beeswarm" class="level3">
 <h3 class="anchored" data-anchor-id="pros-and-cons-jitter-versus-beeswarm">3.2.7 Pros and Cons: Jitter versus Beeswarm</h3>
 <ul>
-<li>An advantage of the beeswarm plot is that it reduces overlap while preserving a clearer view of local density.</li>
-<li>A disadvantage is that it can look more visually complex than a jitter plot, especially when there are many observations.</li>
+<li><p>An advantage of the beeswarm plot is that it reduces point overlap while preserving the local density of observations. This allows clusters, concentration patterns, and potential outliers to be identified more clearly compared to the jitter plot.</p></li>
+<li><p>In contrast, the jitter plot is simpler and computationally lighter, but the random displacement of points may sometimes make patterns appear less structured or consistent.</p></li>
+<li><p>A disadvantage of the beeswarm plot is that it can appear visually crowded or more complex when the dataset contains a large number of observations. Additionally, beeswarm plots may require more computational processing compared to standard jitter plots.</p></li>
+<li><p>Overall, the beeswarm plot provides a clearer representation of observation density and distribution, making it more suitable for comparing bill length patterns across penguin species in this analysis.</p></li>
 </ul>
 </section>
 <section id="faceted-bill-length-histogram" class="level3">
@@ -442,7 +448,7 @@ $ year        &lt;int&gt; 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 
 <span id="cb32-12"><a href="#cb32-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">xintercept =</span> overall_bill_len_mean,</span>
 <span id="cb32-13"><a href="#cb32-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">linetype =</span> <span class="st">"dashed"</span></span>
 <span id="cb32-14"><a href="#cb32-14" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb32-15"><a href="#cb32-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> species) <span class="sc">+</span></span>
+<span id="cb32-15"><a href="#cb32-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>species) <span class="sc">+</span></span>
 <span id="cb32-16"><a href="#cb32-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
 <span id="cb32-17"><a href="#cb32-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Bill Length Distribution Faceted by Species"</span>,</span>
 <span id="cb32-18"><a href="#cb32-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Bill length (mm)"</span>,</span>
@@ -482,9 +488,10 @@ $ year        &lt;int&gt; 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 
 <section id="why-combine-violin-and-box-plots" class="level3">
 <h3 class="anchored" data-anchor-id="why-combine-violin-and-box-plots">3.2.10 Why Combine Violin and Box Plots</h3>
 <ul>
-<li>The violin plot shows the shape and density of the bill-length distribution.</li>
-<li>The box plot shows summary statistics such as the median and interquartile range.</li>
-<li>Combining both plots is more informative because it shows both the distribution shape and the key numerical summary.</li>
+<li><p>The violin plot visualises the overall shape and density of the bill length distribution for each penguin species. Wider sections of the violin indicate regions where observations are more concentrated, allowing distribution patterns to be compared across groups.</p></li>
+<li><p>The embedded box plot complements the violin plot by displaying important summary statistics, including the median, interquartile range (IQR), and potential outliers. This provides a clearer numerical summary of each species’ bill length distribution.</p></li>
+<li><p>The combined violin-with-box plot reveals that Adelie penguins generally have shorter bill lengths with a relatively concentrated distribution, while Chinstrap and Gentoo penguins exhibit longer bill lengths with broader distributions and some overlap between species.</p></li>
+<li><p>Combining violin and box plots provides a more informative visualisation because it integrates both distribution shape and statistical summary information into a single figure, improving interpretability and comparison across species.</p></li>
 </ul>
 <hr>
 </section>
@@ -538,7 +545,7 @@ $ year        &lt;int&gt; 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 
 <span id="cb35-12"><a href="#cb35-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">xintercept =</span> overall_bill_dep_mean,</span>
 <span id="cb35-13"><a href="#cb35-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">linetype =</span> <span class="st">"dashed"</span></span>
 <span id="cb35-14"><a href="#cb35-14" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb35-15"><a href="#cb35-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> species) <span class="sc">+</span></span>
+<span id="cb35-15"><a href="#cb35-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>species) <span class="sc">+</span></span>
 <span id="cb35-16"><a href="#cb35-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
 <span id="cb35-17"><a href="#cb35-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Bill Depth Distribution Faceted by Species"</span>,</span>
 <span id="cb35-18"><a href="#cb35-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Bill depth (mm)"</span>,</span>
@@ -648,8 +655,8 @@ $ year        &lt;int&gt; 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 
 <li>Points can also appear visually overlapped when they are very close together, especially in dense regions.</li>
 </ul>
 </section>
-<section id="sec-ungrouped-scatter" class="level3">
-<h3 class="anchored" data-anchor-id="sec-ungrouped-scatter">3.4.4 Mitigation of Overplotting</h3>
+<section id="mitigation-of-overplotting" class="level3">
+<h3 class="anchored" data-anchor-id="mitigation-of-overplotting">3.4.4 Mitigation of Overplotting</h3>
 <section id="jittered-scatter-plot" class="level4">
 <h4 class="anchored" data-anchor-id="jittered-scatter-plot">3.4.4.1 Jittered Scatter Plot</h4>
 <div class="cell">
@@ -708,8 +715,8 @@ $ year        &lt;int&gt; 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 
 <li>The jittered plot reduces overlap, but it slightly changes the displayed positions of the observations.</li>
 </ul>
 </section>
-<section id="sec-grouped-scatter" class="level3">
-<h3 class="anchored" data-anchor-id="sec-grouped-scatter">3.4.6 Grouped Scatter Plot</h3>
+<section id="grouped-scatter-plot" class="level3">
+<h3 class="anchored" data-anchor-id="grouped-scatter-plot">3.4.6 Grouped Scatter Plot</h3>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins_bill, <span class="fu">aes</span>(<span class="at">x =</span> bill_len, <span class="at">y =</span> bill_dep, <span class="at">color =</span> species)) <span class="sc">+</span></span>
 <span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_count</span>(<span class="at">alpha =</span> <span class="fl">0.75</span>) <span class="sc">+</span></span>
@@ -774,8 +781,8 @@ $ year        &lt;int&gt; 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 
 <li>Bill length and bill depth can help distinguish the three Pygoscelis species, but neither measurement separates all species equally well on its own.</li>
 <li>The bill-length plots show that Adelie penguins generally have shorter bills, while Chinstrap and Gentoo penguins tend to have longer bills with some overlap.</li>
 <li>The bill-depth plots show that Gentoo penguins tend to have shallower bills, while Adelie and Chinstrap penguins overlap more strongly.</li>
-<li>The bivariate scatter plot in <a href="#sec-grouped-scatter">Section 3.4.6</a> is more informative because it combines both bill measurements and reveals clearer species clusters.</li>
-<li>When species is ignored in <a href="#sec-ungrouped-scatter">Section 3.4.4</a>, the pooled regression line suggests a negative relationship between bill length and bill depth.</li>
+<li>The bivariate scatter plot is more informative because it combines both bill measurements and reveals clearer species clusters.</li>
+<li>When species is ignored, the pooled regression line suggests a negative relationship between bill length and bill depth.</li>
 <li>However, after mapping species to color, the within-species trends become positive.</li>
 </ul>
 <hr>

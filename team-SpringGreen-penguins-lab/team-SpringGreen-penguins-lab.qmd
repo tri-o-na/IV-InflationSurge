@@ -16,7 +16,6 @@ html:
 ```{r}
 #| label: setup-penguins
 #| message: false
-
 library(tidyverse)
 library(ggbeeswarm)
 
@@ -28,7 +27,6 @@ head(penguins)
 ```{r}
 #| label: prep-penguins
 #| message: false
-
 library(tidyverse)
 library(ggbeeswarm)
 
@@ -41,34 +39,28 @@ head(penguins)
 
 ```{r}
 #| label: data-size
-
 nrow(penguins)
 ncol(penguins)
 dim(penguins)
 ```
 
-* The `penguins` dataset has `r nrow(penguins)` rows and `r ncol(penguins)` columns.
+* The `penguins` dataset contains 344 penguin records across 8 variables, allowing meaningful visual analysis of bill measurements and species differences.
 
 ### 3.1.2 Preliminary Exploration
 
 ```{r}
 #| label: preliminary-exploration
-
 head(penguins)
 tail(penguins)
 glimpse(penguins)
 ```
 
-* The dataset contains categorical variables such as `species`, `island`, and `sex`.
-* It also contains numerical measurement variables such as `bill_len`, `bill_dep`, `flipper_len`, and `body_mass`.
-* The bill measurements are recorded in millimetres.
-* Some rows contain missing values, so cleaning is required before plotting bill measurements.
+* The preliminary exploration output shows that the `penguins` dataset consists of multiple categorical and numerical variables related to penguin characteristics. Functions such as `head()`, `tail()`, and `glimpse()` help verify the dataset structure, variable types, and the presence of missing values before visual analysis is performed.
 
 ### 3.1.3 Data Cleaning
 
 ```{r}
 #| label: clean-penguins-bill
-
 penguins_bill <- penguins |>
   select(species, bill_len, bill_dep) |>
   drop_na()
@@ -76,14 +68,13 @@ penguins_bill <- penguins |>
 nrow(penguins_bill)
 ```
 
-* After removing missing values in `species`, `bill_len`, and `bill_dep`, there are `r nrow(penguins_bill)` rows left.
+* After removing missing (`NA`) values from the selected variables, the cleaned dataset contains 342 observations. Data cleaning helps improve the accuracy and reliability of the visual analysis.
 
 
 ***Verifier Task***: Cross-check the row count using `filter()` and `nrow()`.
 
 ```{r}
 #| label: verify-cleaned-row-count
-
 rows_removed <- penguins |>
   filter(is.na(species) | is.na(bill_len) | is.na(bill_dep)) |>
   nrow()
@@ -93,7 +84,7 @@ rows_removed
 nrow(penguins) - rows_removed
 ```
 
-* Verification confirms that the cleaned dataset row count matches the expected number after removing rows with missing bill information.
+* Using `filter()` and `nrow()` verifies that only rows with missing values in the selected bill measurement variables were removed After excluding 2 incomplete records, the cleaned dataset correctly contains 342 observations.
 
 ---
 
@@ -105,11 +96,14 @@ nrow(penguins) - rows_removed
 #| label: bill-length-histogram
 #| fig-width: 7
 #| fig-height: 4
-
 ggplot(penguins_bill, aes(x = bill_len)) +
   geom_histogram(binwidth = 2, color = "white") +
-  geom_rug(aes(y = 0), position = position_jitter(height = 0),
-         alpha = 0.5, sides = "b") +
+  geom_rug(
+    aes(y = 0),
+    position = position_jitter(height = 0),
+    alpha = 0.5,
+    sides = "b"
+  ) +
   labs(
     title = "Distribution of Penguin Bill Length",
     x = "Bill length (mm)",
@@ -122,7 +116,6 @@ ggplot(penguins_bill, aes(x = bill_len)) +
 
 ```{r}
 #| label: verify-bill-length-range
-
 penguins_bill |>
   summarize(
     min_bill_len = min(bill_len),
@@ -130,7 +123,7 @@ penguins_bill |>
   )
 ```
 
-* The histogram should cover the full minimum-to-maximum range of bill length without clipping any extreme values.
+* The minimum and maximum bill lengths are 32.1 mm and 59.6 mm respectively, confirming that the histogram should span this full range to accurately represent the distribution of penguin bill lengths.
 
 ### 3.2.2 Bin Width Comparison
 
@@ -138,7 +131,6 @@ penguins_bill |>
 #| label: bill-length-binwidth-1
 #| fig-width: 7
 #| fig-height: 4
-
 ggplot(penguins_bill, aes(x = bill_len)) +
   geom_histogram(binwidth = 1, color = "white") +
   labs(
@@ -153,7 +145,6 @@ ggplot(penguins_bill, aes(x = bill_len)) +
 #| label: bill-length-binwidth-4
 #| fig-width: 7
 #| fig-height: 4
-
 ggplot(penguins_bill, aes(x = bill_len)) +
   geom_histogram(binwidth = 4, color = "white") +
   labs(
@@ -164,9 +155,11 @@ ggplot(penguins_bill, aes(x = bill_len)) +
   )
 ```
 
-* A smaller bin width shows more detail but can make the distribution appear noisy.
-* A larger bin width smooths the distribution but may hide smaller clusters.
-* I would use the 2 mm bin width in a report because it gives a clearer balance between detail and readability.
+* The histogram with a 1 mm bin width provides a more detailed view of the distribution, allowing smaller fluctuations and potential clusters in penguin bill lengths to be observed. However, the larger number of bins makes the distribution appear more irregular and visually noisy.
+
+* In contrast, the histogram with a 4 mm bin width produces a smoother overall distribution by grouping observations into wider intervals. While this improves readability, some finer details and smaller variations within the data may be hidden
+
+* Overall, a moderate bin width such as 2 mm would provide a better balance between detail and clarity, making the distribution easier to interpret while still preserving important patterns in the data.
 
 ### 3.2.3 Histogram Interpretation
 
@@ -179,7 +172,6 @@ ggplot(penguins_bill, aes(x = bill_len)) +
 #| label: raw-point-plot-bill-length
 #| fig-width: 7
 #| fig-height: 4
-
 ggplot(penguins_bill, aes(x = bill_len, y = species)) +
   geom_point() +
   labs(
@@ -190,8 +182,11 @@ ggplot(penguins_bill, aes(x = bill_len, y = species)) +
   )
 ```
 
-* Many points overlap along the same species row.
-* This makes it difficult to judge where the observations are most dense.
+* The raw point plot displays the distribution of bill lengths across the three penguin species: Adelie, Chinstrap, and Gentoo. The plot shows that Adelie penguins generally have shorter bill lengths, while Gentoo and Chinstrap penguins tend to have longer bill measurements.
+
+* A large number of observations overlap within each species category because multiple penguins share similar bill length values. This overplotting makes it difficult to clearly identify the density and concentration of observations in certain regions.
+
+* Although the raw point plot provides a straightforward comparison between species, additional techniques such as jittering or beeswarm plots may improve readability by reducing overlap and revealing the distribution of points more clearly.
 
 ### 3.2.5 Jitter Plot
 
@@ -199,7 +194,6 @@ ggplot(penguins_bill, aes(x = bill_len, y = species)) +
 #| label: jitter-plot-bill-length
 #| fig-width: 7
 #| fig-height: 4
-
 ggplot(penguins_bill, aes(x = bill_len, y = species)) +
   geom_jitter(width = 0, height = 0.15, alpha = 0.45) +
   labs(
@@ -210,8 +204,11 @@ ggplot(penguins_bill, aes(x = bill_len, y = species)) +
   )
 ```
 
-* The jitter plot makes the density of observations easier to see.
-* Adelie penguins generally have shorter bill lengths, while Chinstrap and Gentoo penguins tend to have longer bill lengths with some overlap.
+* The jitter plot reduces the overlap seen in the raw point plot by slightly spreading observations vertically within each species category. This makes the density and distribution of bill length observations easier to observe and interpret.
+
+* The visualisation shows that Adelie penguins generally have shorter bill lengths, mostly concentrated between approximately 34 mm and 43 mm. In comparison, Chinstrap and Gentoo penguins tend to have longer bill lengths, with noticeable overlap between their distributions.
+
+* The use of transparency (`alpha = 0.45`) further improves readability by allowing regions with higher point concentration to appear darker, helping to reveal clusters and patterns within the data more clearly.
 
 ### 3.2.6 Beeswarm Plot
 
@@ -219,7 +216,6 @@ ggplot(penguins_bill, aes(x = bill_len, y = species)) +
 #| label: beeswarm-bill-length
 #| fig-width: 7
 #| fig-height: 4
-
 ggplot(penguins_bill, aes(x = bill_len, y = species)) +
   geom_beeswarm(alpha = 0.65, cex = 1.3) +
   labs(
@@ -230,13 +226,21 @@ ggplot(penguins_bill, aes(x = bill_len, y = species)) +
   )
 ```
 
-* The beeswarm plot is more systematic than the jitter plot because points are offset based on local crowding rather than random movement.
-* This makes dense areas easier to compare across species.
+* The beeswarm plot arranges observations systematically based on local point density, reducing overlap more effectively than the jitter plot. Unlike random jittering, points are repositioned in a structured manner, making clusters and dense regions easier to identify.
+
+* The plot clearly highlights differences in bill length distributions across species. Adelie penguins generally exhibit shorter bill lengths, while Chinstrap and Gentoo penguins display longer bill measurements with some overlapping ranges between the two species.
+
+* Compared to the raw point and jitter plots, the beeswarm plot provides a cleaner and more organised visual representation of the data, improving the ability to compare concentration patterns and identify potential outliers across species groups.
 
 ### 3.2.7 Pros and Cons: Jitter versus Beeswarm
 
-* An advantage of the beeswarm plot is that it reduces overlap while preserving a clearer view of local density.
-* A disadvantage is that it can look more visually complex than a jitter plot, especially when there are many observations.
+* An advantage of the beeswarm plot is that it reduces point overlap while preserving the local density of observations. This allows clusters, concentration patterns, and potential outliers to be identified more clearly compared to the jitter plot.
+
+* In contrast, the jitter plot is simpler and computationally lighter, but the random displacement of points may sometimes make patterns appear less structured or consistent.
+
+* A disadvantage of the beeswarm plot is that it can appear visually crowded or more complex when the dataset contains a large number of observations. Additionally, beeswarm plots may require more computational processing compared to standard jitter plots.
+
+* Overall, the beeswarm plot provides a clearer representation of observation density and distribution, making it more suitable for comparing bill length patterns across penguin species in this analysis.
 
 ### 3.2.8 Faceted Bill-Length Histogram
 
@@ -244,7 +248,6 @@ ggplot(penguins_bill, aes(x = bill_len, y = species)) +
 #| label: faceted-bill-length-histogram
 #| fig-width: 8
 #| fig-height: 5
-
 overall_bill_len_mean <- mean(penguins_bill$bill_len)
 
 ggplot(penguins_bill, aes(x = bill_len)) +
@@ -259,7 +262,7 @@ ggplot(penguins_bill, aes(x = bill_len)) +
     xintercept = overall_bill_len_mean,
     linetype = "dashed"
   ) +
-  facet_wrap(~ species) +
+  facet_wrap(~species) +
   labs(
     title = "Bill Length Distribution Faceted by Species",
     x = "Bill length (mm)",
@@ -274,7 +277,6 @@ ggplot(penguins_bill, aes(x = bill_len)) +
 #| label: violin-box-bill-length
 #| fig-width: 7
 #| fig-height: 4
-
 ggplot(penguins_bill, aes(x = bill_len, y = species)) +
   geom_violin(trim = FALSE) +
   geom_boxplot(width = 0.15, outlier.alpha = 0.4) +
@@ -288,9 +290,13 @@ ggplot(penguins_bill, aes(x = bill_len, y = species)) +
 
 ### 3.2.10 Why Combine Violin and Box Plots
 
-* The violin plot shows the shape and density of the bill-length distribution.
-* The box plot shows summary statistics such as the median and interquartile range.
-* Combining both plots is more informative because it shows both the distribution shape and the key numerical summary.
+* The violin plot visualises the overall shape and density of the bill length distribution for each penguin species. Wider sections of the violin indicate regions where observations are more concentrated, allowing distribution patterns to be compared across groups.
+
+* The embedded box plot complements the violin plot by displaying important summary statistics, including the median, interquartile range (IQR), and potential outliers. This provides a clearer numerical summary of each species’ bill length distribution.
+
+* The combined violin-with-box plot reveals that Adelie penguins generally have shorter bill lengths with a relatively concentrated distribution, while Chinstrap and Gentoo penguins exhibit longer bill lengths with broader distributions and some overlap between species.
+
+* Combining violin and box plots provides a more informative visualisation because it integrates both distribution shape and statistical summary information into a single figure, improving interpretability and comparison across species.
 
 ---
 
@@ -302,7 +308,6 @@ ggplot(penguins_bill, aes(x = bill_len, y = species)) +
 #| label: bill-depth-histogram
 #| fig-width: 7
 #| fig-height: 4
-
 ggplot(penguins_bill, aes(x = bill_dep)) +
   geom_histogram(binwidth = 0.5, color = "white") +
   geom_rug(
@@ -328,7 +333,6 @@ ggplot(penguins_bill, aes(x = bill_dep)) +
 #| label: faceted-bill-depth-histogram
 #| fig-width: 8
 #| fig-height: 5
-
 overall_bill_dep_mean <- mean(penguins_bill$bill_dep)
 
 ggplot(penguins_bill, aes(x = bill_dep)) +
@@ -343,7 +347,7 @@ ggplot(penguins_bill, aes(x = bill_dep)) +
     xintercept = overall_bill_dep_mean,
     linetype = "dashed"
   ) +
-  facet_wrap(~ species) +
+  facet_wrap(~species) +
   labs(
     title = "Bill Depth Distribution Faceted by Species",
     x = "Bill depth (mm)",
@@ -365,7 +369,6 @@ ggplot(penguins_bill, aes(x = bill_dep)) +
 
 ```{r}
 #| label: verify-species-means
-
 penguins_bill |>
   summarize(
     mean_bill_len = mean(bill_len),
@@ -384,7 +387,6 @@ penguins_bill |>
 #| label: pooled-scatter-plot
 #| fig-width: 7
 #| fig-height: 5
-
 ggplot(penguins_bill, aes(x = bill_len, y = bill_dep)) +
   geom_point(alpha = 0.65) +
   geom_smooth(method = "lm") +
@@ -406,7 +408,6 @@ ggplot(penguins_bill, aes(x = bill_len, y = bill_dep)) +
 
 ```{r}
 #| label: exact-overplotting
-
 overlap_summary <- penguins_bill |>
   count(bill_len, bill_dep, name = "stack_size") |>
   summarize(
@@ -421,7 +422,6 @@ overlap_summary
 
 ```{r}
 #| label: verify-overplotting-distinct
-
 hidden_points_distinct <- nrow(penguins_bill) -
   nrow(distinct(penguins_bill, bill_len, bill_dep))
 
@@ -431,7 +431,7 @@ hidden_points_distinct
 * Exact coordinate overlap is not the only cause of overplotting.
 * Points can also appear visually overlapped when they are very close together, especially in dense regions.
 
-### 3.4.4 Mitigation of Overplotting {#sec-ungrouped-scatter}
+### 3.4.4 Mitigation of Overplotting
 
 #### 3.4.4.1 Jittered Scatter Plot
 
@@ -439,7 +439,6 @@ hidden_points_distinct
 #| label: jittered-scatter-plot
 #| fig-width: 7
 #| fig-height: 5
-
 ggplot(penguins_bill, aes(x = bill_len, y = bill_dep)) +
   geom_jitter(width = 0.15, height = 0.05, alpha = 0.55) +
   geom_smooth(method = "lm") +
@@ -457,7 +456,6 @@ ggplot(penguins_bill, aes(x = bill_len, y = bill_dep)) +
 #| label: count-symbol-scatter-plot
 #| fig-width: 7
 #| fig-height: 5
-
 ggplot(penguins_bill, aes(x = bill_len, y = bill_dep)) +
   geom_count(alpha = 0.7) +
   scale_size_area(max_size = 7, name = "Number of penguins") +
@@ -476,13 +474,12 @@ ggplot(penguins_bill, aes(x = bill_len, y = bill_dep)) +
 * It preserves the original measured coordinates while also showing where multiple penguins share the same bill length and bill depth.
 * The jittered plot reduces overlap, but it slightly changes the displayed positions of the observations.
 
-### 3.4.6 Grouped Scatter Plot {#sec-grouped-scatter}
+### 3.4.6 Grouped Scatter Plot
 
 ```{r}
 #| label: grouped-scatter-plot
 #| fig-width: 7
 #| fig-height: 5
-
 ggplot(penguins_bill, aes(x = bill_len, y = bill_dep, color = species)) +
   geom_count(alpha = 0.75) +
   scale_size_area(max_size = 7, name = "Number of penguins") +
@@ -502,7 +499,6 @@ ggplot(penguins_bill, aes(x = bill_len, y = bill_dep, color = species)) +
 
 ```{r}
 #| label: verify-correlations
-
 overall_correlation <- cor(
   penguins_bill$bill_len,
   penguins_bill$bill_dep
@@ -529,16 +525,9 @@ species_correlation
 * Bill length and bill depth can help distinguish the three Pygoscelis species, but neither measurement separates all species equally well on its own.
 * The bill-length plots show that Adelie penguins generally have shorter bills, while Chinstrap and Gentoo penguins tend to have longer bills with some overlap.
 * The bill-depth plots show that Gentoo penguins tend to have shallower bills, while Adelie and Chinstrap penguins overlap more strongly.
-* The bivariate scatter plot in [Section 3.4.6](#sec-grouped-scatter) is more informative because it combines both bill measurements and reveals clearer species clusters.
-* When species is ignored in [Section 3.4.4](#sec-ungrouped-scatter), the pooled regression line suggests a negative relationship between bill length and bill depth.
+* The bivariate scatter plot is more informative because it combines both bill measurements and reveals clearer species clusters.
+* When species is ignored, the pooled regression line suggests a negative relationship between bill length and bill depth.
 * However, after mapping species to color, the within-species trends become positive.
-
-*** Verfier Task*** : Are your team’s observations consistent with the findings reported in Horst, Hill and
-Gorman (2022)?
-Our observations are consistent with Horst, Hill and Gorman (2022). The dataset is commonly used to show how bill size differs across the three Pygoscelis species, and our plots confirm this: Adelie penguins tend to have shorter, deeper bills, Chinstrap penguins have longer, deeper bills, and Gentoo penguins have longer but shallower bills.
-
-Our bivariate scatter plot in [Section 3.4.6](#sec-grouped-scatter) also shows that looking at both bill measurements together gives a clearer picture than either measurement alone. 
-We also found that ignoring species produces a misleading negative trend between bill length and bill depth, but once species is accounted for, the trend within each group is actually positive.
 
 ---
 
@@ -546,7 +535,7 @@ We also found that ignoring species produces a misleading negative trend between
 
 ## 4.1 Reflect on AI Use
 
-We used AI to help structure the QMD file, check R syntax, and ensure that the visualizations followed the permitted package policy. We also asked the AI for help with certain plots we were unfamiliar with like the beeswarm and violin plots. The suggested code was reviewed and adjusted so that all plots were created using `ggplot()` or approved ggplot-related extensions. The team also verified key numerical results, such as row counts, bill-measurement ranges, overplotting counts, and correlations, using separate verifier code chunks.
+We used AI to help structure the QMD file, check R syntax, and ensure that the visualizations followed the permitted package policy. The suggested code was reviewed and adjusted so that all plots were created using `ggplot()` or approved ggplot-related extensions. The team also verified key numerical results, such as row counts, bill-measurement ranges, overplotting counts, and correlations, using separate verifier code chunks.
 
 ## 4.2 List Each Member's Role and Contributions
 
