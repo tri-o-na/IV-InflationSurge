@@ -431,7 +431,7 @@ hidden_points_distinct
 * Exact coordinate overlap is not the only cause of overplotting.
 * Points can also appear visually overlapped when they are very close together, especially in dense regions.
 
-### 3.4.4 Mitigation of Overplotting
+### 3.4.4 Mitigation of Overplotting {#sec-ungrouped-scatter}
 
 #### 3.4.4.1 Jittered Scatter Plot
 
@@ -476,7 +476,7 @@ ggplot(penguins_bill, aes(x = bill_len, y = bill_dep)) +
 * It preserves the original measured coordinates while also showing where multiple penguins share the same bill length and bill depth.
 * The jittered plot reduces overlap, but it slightly changes the displayed positions of the observations.
 
-### 3.4.6 Grouped Scatter Plot
+### 3.4.6 Grouped Scatter Plot {#sec-grouped-scatter}
 
 ```{r}
 #| label: grouped-scatter-plot
@@ -529,9 +529,16 @@ species_correlation
 * Bill length and bill depth can help distinguish the three Pygoscelis species, but neither measurement separates all species equally well on its own.
 * The bill-length plots show that Adelie penguins generally have shorter bills, while Chinstrap and Gentoo penguins tend to have longer bills with some overlap.
 * The bill-depth plots show that Gentoo penguins tend to have shallower bills, while Adelie and Chinstrap penguins overlap more strongly.
-* The bivariate scatter plot is more informative because it combines both bill measurements and reveals clearer species clusters.
-* When species is ignored, the pooled regression line suggests a negative relationship between bill length and bill depth.
+* The bivariate scatter plot in [Section 3.4.6](#sec-grouped-scatter) is more informative because it combines both bill measurements and reveals clearer species clusters.
+* When species is ignored in [Section 3.4.4](#sec-ungrouped-scatter), the pooled regression line suggests a negative relationship between bill length and bill depth.
 * However, after mapping species to color, the within-species trends become positive.
+
+*** Verfier Task*** : Are your team’s observations consistent with the findings reported in Horst, Hill and
+Gorman (2022)?
+Our observations are consistent with Horst, Hill and Gorman (2022). The dataset is commonly used to show how bill size differs across the three Pygoscelis species, and our plots confirm this: Adelie penguins tend to have shorter, deeper bills, Chinstrap penguins have longer, deeper bills, and Gentoo penguins have longer but shallower bills.
+
+Our bivariate scatter plot in [Section 3.4.6](#sec-grouped-scatter) also shows that looking at both bill measurements together gives a clearer picture than either measurement alone. 
+We also found that ignoring species produces a misleading negative trend between bill length and bill depth, but once species is accounted for, the trend within each group is actually positive.
 
 ---
 
@@ -539,7 +546,7 @@ species_correlation
 
 ## 4.1 Reflect on AI Use
 
-We used AI to help structure the QMD file, check R syntax, and ensure that the visualizations followed the permitted package policy. The suggested code was reviewed and adjusted so that all plots were created using `ggplot()` or approved ggplot-related extensions. The team also verified key numerical results, such as row counts, bill-measurement ranges, overplotting counts, and correlations, using separate verifier code chunks.
+We used AI to help structure the QMD file, check R syntax, and ensure that the visualizations followed the permitted package policy. We also asked the AI for help with certain plots we were unfamiliar with like the beeswarm and violin plots. The suggested code was reviewed and adjusted so that all plots were created using `ggplot()` or approved ggplot-related extensions. The team also verified key numerical results, such as row counts, bill-measurement ranges, overplotting counts, and correlations, using separate verifier code chunks.
 
 ## 4.2 List Each Member's Role and Contributions
 

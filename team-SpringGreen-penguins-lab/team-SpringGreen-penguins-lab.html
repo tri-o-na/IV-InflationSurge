@@ -419,7 +419,7 @@ $ year        &lt;int&gt; 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 
 </ul>
 </section>
 <section id="pros-and-cons-jitter-versus-beeswarm" class="level3">
-<h3 class="anchored" data-anchor-id="pros-and-cons-jitter-versus-beeswarm">3.2.7 Pros and Cons — Jitter versus Beeswarm</h3>
+<h3 class="anchored" data-anchor-id="pros-and-cons-jitter-versus-beeswarm">3.2.7 Pros and Cons: Jitter versus Beeswarm</h3>
 <ul>
 <li>An advantage of the beeswarm plot is that it reduces overlap while preserving a clearer view of local density.</li>
 <li>A disadvantage is that it can look more visually complex than a jitter plot, especially when there are many observations.</li>
@@ -648,8 +648,8 @@ $ year        &lt;int&gt; 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 
 <li>Points can also appear visually overlapped when they are very close together, especially in dense regions.</li>
 </ul>
 </section>
-<section id="mitigation-of-overplotting" class="level3">
-<h3 class="anchored" data-anchor-id="mitigation-of-overplotting">3.4.4 Mitigation of Overplotting</h3>
+<section id="sec-ungrouped-scatter" class="level3">
+<h3 class="anchored" data-anchor-id="sec-ungrouped-scatter">3.4.4 Mitigation of Overplotting</h3>
 <section id="jittered-scatter-plot" class="level4">
 <h4 class="anchored" data-anchor-id="jittered-scatter-plot">3.4.4.1 Jittered Scatter Plot</h4>
 <div class="cell">
@@ -708,8 +708,8 @@ $ year        &lt;int&gt; 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 
 <li>The jittered plot reduces overlap, but it slightly changes the displayed positions of the observations.</li>
 </ul>
 </section>
-<section id="grouped-scatter-plot" class="level3">
-<h3 class="anchored" data-anchor-id="grouped-scatter-plot">3.4.6 Grouped Scatter Plot</h3>
+<section id="sec-grouped-scatter" class="level3">
+<h3 class="anchored" data-anchor-id="sec-grouped-scatter">3.4.6 Grouped Scatter Plot</h3>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins_bill, <span class="fu">aes</span>(<span class="at">x =</span> bill_len, <span class="at">y =</span> bill_dep, <span class="at">color =</span> species)) <span class="sc">+</span></span>
 <span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_count</span>(<span class="at">alpha =</span> <span class="fl">0.75</span>) <span class="sc">+</span></span>
@@ -735,7 +735,6 @@ $ year        &lt;int&gt; 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 
 </div>
 <ul>
 <li>Mapping species to color reveals that the relationship within each species is positive, even though the pooled trend appeared negative.</li>
-<li>This apparent reversal is called <strong>Simpson’s paradox</strong>.</li>
 </ul>
 <p><strong><em>Verifier Task</em></strong>: Calculate Pearson correlations overall and by species.</p>
 <div class="cell">
@@ -775,10 +774,9 @@ $ year        &lt;int&gt; 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 
 <li>Bill length and bill depth can help distinguish the three Pygoscelis species, but neither measurement separates all species equally well on its own.</li>
 <li>The bill-length plots show that Adelie penguins generally have shorter bills, while Chinstrap and Gentoo penguins tend to have longer bills with some overlap.</li>
 <li>The bill-depth plots show that Gentoo penguins tend to have shallower bills, while Adelie and Chinstrap penguins overlap more strongly.</li>
-<li>The bivariate scatter plot is more informative because it combines both bill measurements and reveals clearer species clusters.</li>
-<li>When species is ignored, the pooled regression line suggests a negative relationship between bill length and bill depth.</li>
+<li>The bivariate scatter plot in <a href="#sec-grouped-scatter">Section 3.4.6</a> is more informative because it combines both bill measurements and reveals clearer species clusters.</li>
+<li>When species is ignored in <a href="#sec-ungrouped-scatter">Section 3.4.4</a>, the pooled regression line suggests a negative relationship between bill length and bill depth.</li>
 <li>However, after mapping species to color, the within-species trends become positive.</li>
-<li>This misleading reversal is an example of <strong>Simpson’s paradox</strong>, and the observations are consistent with the findings reported by Horst, Hill and Gorman (2022).</li>
 </ul>
 <hr>
 </section>
