@@ -78,6 +78,7 @@ nrow(penguins_bill)
 
 * After removing missing values in `species`, `bill_len`, and `bill_dep`, there are `r nrow(penguins_bill)` rows left.
 
+
 ***Verifier Task***: Cross-check the row count using `filter()` and `nrow()`.
 
 ```{r}
@@ -114,8 +115,7 @@ ggplot(penguins_bill, aes(x = bill_len)) +
     x = "Bill length (mm)",
     y = "Number of penguins",
     caption = "Source: Gorman et al. (2014)."
-  ) +
-  theme_minimal()
+  )
 ```
 
 ***Verifier Task***: Independently compute the range of `bill_len`.
@@ -146,8 +146,7 @@ ggplot(penguins_bill, aes(x = bill_len)) +
     x = "Bill length (mm)",
     y = "Number of penguins",
     caption = "Source: Gorman et al. (2014)."
-  ) +
-  theme_minimal()
+  )
 ```
 
 ```{r}
@@ -162,8 +161,7 @@ ggplot(penguins_bill, aes(x = bill_len)) +
     x = "Bill length (mm)",
     y = "Number of penguins",
     caption = "Source: Gorman et al. (2014)."
-  ) +
-  theme_minimal()
+  )
 ```
 
 * A smaller bin width shows more detail but can make the distribution appear noisy.
@@ -189,8 +187,7 @@ ggplot(penguins_bill, aes(x = bill_len, y = species)) +
     x = "Bill length (mm)",
     y = "Species",
     caption = "Source: Gorman et al. (2014)."
-  ) +
-  theme_minimal()
+  )
 ```
 
 * Many points overlap along the same species row.
@@ -210,8 +207,7 @@ ggplot(penguins_bill, aes(x = bill_len, y = species)) +
     x = "Bill length (mm)",
     y = "Species",
     caption = "Source: Gorman et al. (2014)."
-  ) +
-  theme_minimal()
+  )
 ```
 
 * The jitter plot makes the density of observations easier to see.
@@ -231,14 +227,13 @@ ggplot(penguins_bill, aes(x = bill_len, y = species)) +
     x = "Bill length (mm)",
     y = "Species",
     caption = "Source: Gorman et al. (2014)."
-  ) +
-  theme_minimal()
+  )
 ```
 
 * The beeswarm plot is more systematic than the jitter plot because points are offset based on local crowding rather than random movement.
 * This makes dense areas easier to compare across species.
 
-### 3.2.7 Pros and Cons — Jitter versus Beeswarm
+### 3.2.7 Pros and Cons: Jitter versus Beeswarm
 
 * An advantage of the beeswarm plot is that it reduces overlap while preserving a clearer view of local density.
 * A disadvantage is that it can look more visually complex than a jitter plot, especially when there are many observations.
@@ -270,8 +265,7 @@ ggplot(penguins_bill, aes(x = bill_len)) +
     x = "Bill length (mm)",
     y = "Number of penguins",
     caption = "Source: Gorman et al. (2014)."
-  ) +
-  theme_minimal()
+  )
 ```
 
 ### 3.2.9 Violin-with-Box Plot
@@ -289,8 +283,7 @@ ggplot(penguins_bill, aes(x = bill_len, y = species)) +
     x = "Bill length (mm)",
     y = "Species",
     caption = "Source: Gorman et al. (2014)."
-  ) +
-  theme_minimal()
+  )
 ```
 
 ### 3.2.10 Why Combine Violin and Box Plots
@@ -323,8 +316,7 @@ ggplot(penguins_bill, aes(x = bill_dep)) +
     x = "Bill depth (mm)",
     y = "Number of penguins",
     caption = "Source: Gorman et al. (2014)."
-  ) +
-  theme_minimal()
+  )
 ```
 
 * Bill depth also shows a structured distribution rather than a simple single peak.
@@ -357,8 +349,7 @@ ggplot(penguins_bill, aes(x = bill_dep)) +
     x = "Bill depth (mm)",
     y = "Number of penguins",
     caption = "Source: Gorman et al. (2014)."
-  ) +
-  theme_minimal()
+  )
 ```
 
 * Gentoo penguins tend to have lower bill depth values.
@@ -402,8 +393,7 @@ ggplot(penguins_bill, aes(x = bill_len, y = bill_dep)) +
     x = "Bill length (mm)",
     y = "Bill depth (mm)",
     caption = "Source: Gorman et al. (2014)."
-  ) +
-  theme_minimal()
+  )
 ```
 
 ### 3.4.2 Interpretation of the Pooled Trend
@@ -458,8 +448,7 @@ ggplot(penguins_bill, aes(x = bill_len, y = bill_dep)) +
     x = "Bill length (mm)",
     y = "Bill depth (mm)",
     caption = "Source: Gorman et al. (2014)."
-  ) +
-  theme_minimal()
+  )
 ```
 
 #### 3.4.4.2 Count-Symbol Plot
@@ -478,8 +467,7 @@ ggplot(penguins_bill, aes(x = bill_len, y = bill_dep)) +
     x = "Bill length (mm)",
     y = "Bill depth (mm)",
     caption = "Source: Gorman et al. (2014)."
-  ) +
-  theme_minimal()
+  )
 ```
 
 ### 3.4.5 Assessment of Scatter Plot Variants
@@ -505,12 +493,10 @@ ggplot(penguins_bill, aes(x = bill_len, y = bill_dep, color = species)) +
     y = "Bill depth (mm)",
     color = "Species",
     caption = "Source: Gorman et al. (2014)."
-  ) +
-  theme_minimal()
+  )
 ```
 
 * Mapping species to color reveals that the relationship within each species is positive, even though the pooled trend appeared negative.
-* This apparent reversal is called **Simpson's paradox**.
 
 ***Verifier Task***: Calculate Pearson correlations overall and by species.
 
@@ -546,7 +532,6 @@ species_correlation
 * The bivariate scatter plot is more informative because it combines both bill measurements and reveals clearer species clusters.
 * When species is ignored, the pooled regression line suggests a negative relationship between bill length and bill depth.
 * However, after mapping species to color, the within-species trends become positive.
-* This misleading reversal is an example of **Simpson's paradox**, and the observations are consistent with the findings reported by Horst, Hill and Gorman (2022).
 
 ---
 
