@@ -541,28 +541,28 @@ We used AI to help structure the QMD file, check R syntax, and ensure that the v
 
 Our team has five members. Each member was assigned a specific role to ensure that the QMD was completed clearly, accurately, and in line with the task requirements.
 
-* Member 1: Coder
+* Jabier Ho: Coder
     * Typed and edited the canonical QMD file.
     * Managed the project structure and ensured that the code used project-relative paths where applicable.
     * Checked that the R code chunks ran correctly and that the QMD rendered without errors.
 
-* Member 2: Navigator
+* Matthew: Navigator
     * Read through the task requirements and kept the team on track.
     * Determined the overall coding strategy for the visualizations.
     * Checked that all required questions from Sections 3.1 to 3.5 were attempted.
 
-* Member 3: Verifier
+* Triona: Verifier
     * Completed the verifier tasks using independent code or reasoning.
     * Cross-checked row counts, missing values, bill-measurement ranges, overplotting counts, and correlations.
     * Wrote verification notes for the Coder to merge into the QMD.
 
-* Member 4: Constructive Critic + Reporter
+* Habib: Constructive Critic + Reporter
     * Reviewed the Markdown explanations, verification notes, and AI-assisted snippets before they were merged into the QMD.
     * Suggested improvements to the clarity, structure, language, and style of the final QMD and rendered HTML.
     * Wrote the main interpretation paragraphs and summarized the team’s plotting choices and findings.
     * Checked that the final deliverable was complete and matched the required submission contents.
 
-* Member 5: AI Liaison
+* Danial: AI Liaison
     * Queried the AI assistant for help with code structure, plot formatting, and explanation wording.
     * Checked whether AI suggestions were useful, incorrect, overcomplicated, or incompatible with the package policy.
     * Logged the AI interactions and shared the AI log with the Constructive Critic + Reporter for review.
