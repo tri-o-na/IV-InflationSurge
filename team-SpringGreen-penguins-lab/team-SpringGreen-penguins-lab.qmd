@@ -308,6 +308,7 @@ ggplot(penguins_bill, aes(x = bill_len, y = species)) +
 #| label: bill-depth-histogram
 #| fig-width: 7
 #| fig-height: 4
+
 ggplot(penguins_bill, aes(x = bill_dep)) +
   geom_histogram(binwidth = 0.5, color = "white") +
   geom_rug(
@@ -324,8 +325,7 @@ ggplot(penguins_bill, aes(x = bill_dep)) +
   )
 ```
 
-* Bill depth also shows a structured distribution rather than a simple single peak.
-* Compared with bill length, bill depth appears to separate Gentoo penguins more clearly from the other species.
+* Bill length distribution shows 2 visible peaks of more penguins at 45-47mm and the other at 49-51mm as compared to bill depth distribution with more narrow and concentrated with a peak of number of penguins between 18-19mm.
 
 ### 3.3.2 Faceted Bill-Depth Histogram
 
@@ -333,6 +333,7 @@ ggplot(penguins_bill, aes(x = bill_dep)) +
 #| label: faceted-bill-depth-histogram
 #| fig-width: 8
 #| fig-height: 5
+
 overall_bill_dep_mean <- mean(penguins_bill$bill_dep)
 
 ggplot(penguins_bill, aes(x = bill_dep)) +
@@ -347,7 +348,7 @@ ggplot(penguins_bill, aes(x = bill_dep)) +
     xintercept = overall_bill_dep_mean,
     linetype = "dashed"
   ) +
-  facet_wrap(~species) +
+  facet_wrap(~ species) +
   labs(
     title = "Bill Depth Distribution Faceted by Species",
     x = "Bill depth (mm)",
@@ -356,19 +357,19 @@ ggplot(penguins_bill, aes(x = bill_dep)) +
   )
 ```
 
-* Gentoo penguins tend to have lower bill depth values.
-* Adelie and Chinstrap penguins have higher bill depths and overlap more with each other.
+* Gentoo penguins tend to have lower bill depth values compared to Adelie and Chinstrap penguins that have higher bill depths and overlap more with each other.
 
 ### 3.3.3 Comparison of Bill-Length and Bill-Depth Distributions
 
-* Bill length helps separate Adelie penguins from the generally longer-billed Chinstrap and Gentoo penguins.
-* Bill depth helps separate Gentoo penguins from Adelie and Chinstrap penguins.
-* Therefore, the two measurements separate different species more clearly.
+* Bill length helps separate Adelie penguins from the longer-billed Chinstrap and Gentoo penguins.
+* Bill depth helps to separate Gentoo penguins from Adelie and Chinstrap penguins.
+* Therefore, the two measurements separate the different species more clearly.
 
 ***Verifier Task***: Summarize the mean bill measurements by species.
 
 ```{r}
 #| label: verify-species-means
+
 penguins_bill |>
   summarize(
     mean_bill_len = mean(bill_len),
@@ -387,6 +388,7 @@ penguins_bill |>
 #| label: pooled-scatter-plot
 #| fig-width: 7
 #| fig-height: 5
+
 ggplot(penguins_bill, aes(x = bill_len, y = bill_dep)) +
   geom_point(alpha = 0.65) +
   geom_smooth(method = "lm") +
@@ -400,14 +402,14 @@ ggplot(penguins_bill, aes(x = bill_len, y = bill_dep)) +
 
 ### 3.4.2 Interpretation of the Pooled Trend
 
-* Without species information, the pooled trend suggests a negative relationship between bill length and bill depth.
-* This means a reader may think penguins with longer bills tend to have shallower bills.
-* The confidence band suggests that the pooled trend is statistically meaningful, but the interpretation is misleading because species has not been considered.
+* In general, the trend shows a negative relationship between bill length and bill depth, where the bill length is shorter but the bill depth is deeper which may cause an inference that penguins with longer bills tend to have shallower bills.
+* The confidence band suggests that the pooled trend is statistically meaningful.
 
 ### 3.4.3 Exact Overplotting
 
 ```{r}
 #| label: exact-overplotting
+
 overlap_summary <- penguins_bill |>
   count(bill_len, bill_dep, name = "stack_size") |>
   summarize(
@@ -422,14 +424,14 @@ overlap_summary
 
 ```{r}
 #| label: verify-overplotting-distinct
+
 hidden_points_distinct <- nrow(penguins_bill) -
   nrow(distinct(penguins_bill, bill_len, bill_dep))
 
 hidden_points_distinct
 ```
 
-* Exact coordinate overlap is not the only cause of overplotting.
-* Points can also appear visually overlapped when they are very close together, especially in dense regions.
+* Exact coordinate overlap is not the only cause of overplotting as points can also appear visually overlapped when they are very close together, especially in dense regions of the graph.
 
 ### 3.4.4 Mitigation of Overplotting
 
@@ -439,6 +441,7 @@ hidden_points_distinct
 #| label: jittered-scatter-plot
 #| fig-width: 7
 #| fig-height: 5
+
 ggplot(penguins_bill, aes(x = bill_len, y = bill_dep)) +
   geom_jitter(width = 0.15, height = 0.05, alpha = 0.55) +
   geom_smooth(method = "lm") +
@@ -456,6 +459,7 @@ ggplot(penguins_bill, aes(x = bill_len, y = bill_dep)) +
 #| label: count-symbol-scatter-plot
 #| fig-width: 7
 #| fig-height: 5
+
 ggplot(penguins_bill, aes(x = bill_len, y = bill_dep)) +
   geom_count(alpha = 0.7) +
   scale_size_area(max_size = 7, name = "Number of penguins") +
@@ -470,9 +474,7 @@ ggplot(penguins_bill, aes(x = bill_len, y = bill_dep)) +
 
 ### 3.4.5 Assessment of Scatter Plot Variants
 
-* I would submit the count-symbol plot to a journal referee.
-* It preserves the original measured coordinates while also showing where multiple penguins share the same bill length and bill depth.
-* The jittered plot reduces overlap, but it slightly changes the displayed positions of the observations.
+* We would submit jittered scatterplot. This is because the number of overlapping points is only a few at 4 and max stacked is only 2 so the count-symbol plot does not show much difference and instead only decreases the size the of the graph shown. Therefore, we can just use the jittered scatterplot.
 
 ### 3.4.6 Grouped Scatter Plot
 
@@ -480,10 +482,11 @@ ggplot(penguins_bill, aes(x = bill_len, y = bill_dep)) +
 #| label: grouped-scatter-plot
 #| fig-width: 7
 #| fig-height: 5
+
 ggplot(penguins_bill, aes(x = bill_len, y = bill_dep, color = species)) +
   geom_count(alpha = 0.75) +
   scale_size_area(max_size = 7, name = "Number of penguins") +
-  geom_smooth(method = "lm") +
+  geom_smooth(method = "lm", se = FALSE) +
   labs(
     title = "Bill Depth versus Bill Length by Species",
     x = "Bill length (mm)",
@@ -494,11 +497,13 @@ ggplot(penguins_bill, aes(x = bill_len, y = bill_dep, color = species)) +
 ```
 
 * Mapping species to color reveals that the relationship within each species is positive, even though the pooled trend appeared negative.
+* The term for the apparent paradox here is Simpson's Paradox.
 
 ***Verifier Task***: Calculate Pearson correlations overall and by species.
 
 ```{r}
 #| label: verify-correlations
+
 overall_correlation <- cor(
   penguins_bill$bill_len,
   penguins_bill$bill_dep

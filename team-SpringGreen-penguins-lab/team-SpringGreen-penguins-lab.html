@@ -524,8 +524,7 @@ $ year        &lt;int&gt; 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 
 </div>
 </div>
 <ul>
-<li>Bill depth also shows a structured distribution rather than a simple single peak.</li>
-<li>Compared with bill length, bill depth appears to separate Gentoo penguins more clearly from the other species.</li>
+<li>Bill length distribution shows 2 visible peaks of more penguins at 45-47mm and the other at 49-51mm as compared to bill depth distribution with more narrow and concentrated with a peak of number of penguins between 18-19mm.</li>
 </ul>
 </section>
 <section id="faceted-bill-depth-histogram" class="level3">
@@ -545,7 +544,7 @@ $ year        &lt;int&gt; 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 
 <span id="cb35-12"><a href="#cb35-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">xintercept =</span> overall_bill_dep_mean,</span>
 <span id="cb35-13"><a href="#cb35-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">linetype =</span> <span class="st">"dashed"</span></span>
 <span id="cb35-14"><a href="#cb35-14" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb35-15"><a href="#cb35-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>species) <span class="sc">+</span></span>
+<span id="cb35-15"><a href="#cb35-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> species) <span class="sc">+</span></span>
 <span id="cb35-16"><a href="#cb35-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
 <span id="cb35-17"><a href="#cb35-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Bill Depth Distribution Faceted by Species"</span>,</span>
 <span id="cb35-18"><a href="#cb35-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Bill depth (mm)"</span>,</span>
@@ -561,16 +560,15 @@ $ year        &lt;int&gt; 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 
 </div>
 </div>
 <ul>
-<li>Gentoo penguins tend to have lower bill depth values.</li>
-<li>Adelie and Chinstrap penguins have higher bill depths and overlap more with each other.</li>
+<li>Gentoo penguins tend to have lower bill depth values compared to Adelie and Chinstrap penguins that have higher bill depths and overlap more with each other.</li>
 </ul>
 </section>
 <section id="comparison-of-bill-length-and-bill-depth-distributions" class="level3">
 <h3 class="anchored" data-anchor-id="comparison-of-bill-length-and-bill-depth-distributions">3.3.3 Comparison of Bill-Length and Bill-Depth Distributions</h3>
 <ul>
-<li>Bill length helps separate Adelie penguins from the generally longer-billed Chinstrap and Gentoo penguins.</li>
-<li>Bill depth helps separate Gentoo penguins from Adelie and Chinstrap penguins.</li>
-<li>Therefore, the two measurements separate different species more clearly.</li>
+<li>Bill length helps separate Adelie penguins from the longer-billed Chinstrap and Gentoo penguins.</li>
+<li>Bill depth helps to separate Gentoo penguins from Adelie and Chinstrap penguins.</li>
+<li>Therefore, the two measurements separate the different species more clearly.</li>
 </ul>
 <p><strong><em>Verifier Task</em></strong>: Summarize the mean bill measurements by species.</p>
 <div class="cell">
@@ -619,9 +617,8 @@ $ year        &lt;int&gt; 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 
 <section id="interpretation-of-the-pooled-trend" class="level3">
 <h3 class="anchored" data-anchor-id="interpretation-of-the-pooled-trend">3.4.2 Interpretation of the Pooled Trend</h3>
 <ul>
-<li>Without species information, the pooled trend suggests a negative relationship between bill length and bill depth.</li>
-<li>This means a reader may think penguins with longer bills tend to have shallower bills.</li>
-<li>The confidence band suggests that the pooled trend is statistically meaningful, but the interpretation is misleading because species has not been considered.</li>
+<li>In general, the trend shows a negative relationship between bill length and bill depth, where the bill length is shorter but the bill depth is deeper which may cause an inference that penguins with longer bills tend to have shallower bills.</li>
+<li>The confidence band suggests that the pooled trend is statistically meaningful.</li>
 </ul>
 </section>
 <section id="exact-overplotting" class="level3">
@@ -651,8 +648,7 @@ $ year        &lt;int&gt; 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 
 </div>
 </div>
 <ul>
-<li>Exact coordinate overlap is not the only cause of overplotting.</li>
-<li>Points can also appear visually overlapped when they are very close together, especially in dense regions.</li>
+<li>Exact coordinate overlap is not the only cause of overplotting as points can also appear visually overlapped when they are very close together, especially in dense regions of the graph.</li>
 </ul>
 </section>
 <section id="mitigation-of-overplotting" class="level3">
@@ -710,9 +706,7 @@ $ year        &lt;int&gt; 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 
 <section id="assessment-of-scatter-plot-variants" class="level3">
 <h3 class="anchored" data-anchor-id="assessment-of-scatter-plot-variants">3.4.5 Assessment of Scatter Plot Variants</h3>
 <ul>
-<li>I would submit the count-symbol plot to a journal referee.</li>
-<li>It preserves the original measured coordinates while also showing where multiple penguins share the same bill length and bill depth.</li>
-<li>The jittered plot reduces overlap, but it slightly changes the displayed positions of the observations.</li>
+<li>We would submit jittered scatterplot. This is because the number of overlapping points is only a few at 4 and max stacked is only 2 so the count-symbol plot does not show much difference and instead only decreases the size the of the graph shown. Therefore, we can just use the jittered scatterplot.</li>
 </ul>
 </section>
 <section id="grouped-scatter-plot" class="level3">
@@ -721,7 +715,7 @@ $ year        &lt;int&gt; 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(penguins_bill, <span class="fu">aes</span>(<span class="at">x =</span> bill_len, <span class="at">y =</span> bill_dep, <span class="at">color =</span> species)) <span class="sc">+</span></span>
 <span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_count</span>(<span class="at">alpha =</span> <span class="fl">0.75</span>) <span class="sc">+</span></span>
 <span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_size_area</span>(<span class="at">max_size =</span> <span class="dv">7</span>, <span class="at">name =</span> <span class="st">"Number of penguins"</span>) <span class="sc">+</span></span>
-<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>) <span class="sc">+</span></span>
+<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
 <span id="cb48-5"><a href="#cb48-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
 <span id="cb48-6"><a href="#cb48-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Bill Depth versus Bill Length by Species"</span>,</span>
 <span id="cb48-7"><a href="#cb48-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Bill length (mm)"</span>,</span>
@@ -742,6 +736,7 @@ $ year        &lt;int&gt; 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 
 </div>
 <ul>
 <li>Mapping species to color reveals that the relationship within each species is positive, even though the pooled trend appeared negative.</li>
+<li>The term for the apparent paradox here is Simpson’s Paradox.</li>
 </ul>
 <p><strong><em>Verifier Task</em></strong>: Calculate Pearson correlations overall and by species.</p>
 <div class="cell">
@@ -798,32 +793,32 @@ $ year        &lt;int&gt; 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 2007, 
 <h2 class="anchored" data-anchor-id="list-each-members-role-and-contributions">4.2 List Each Member’s Role and Contributions</h2>
 <p>Our team has five members. Each member was assigned a specific role to ensure that the QMD was completed clearly, accurately, and in line with the task requirements.</p>
 <ul>
-<li>Member 1: Coder
+<li>Jabier Ho: Coder
 <ul>
 <li>Typed and edited the canonical QMD file.</li>
 <li>Managed the project structure and ensured that the code used project-relative paths where applicable.</li>
 <li>Checked that the R code chunks ran correctly and that the QMD rendered without errors.</li>
 </ul></li>
-<li>Member 2: Navigator
+<li>Matthew: Navigator
 <ul>
 <li>Read through the task requirements and kept the team on track.</li>
 <li>Determined the overall coding strategy for the visualizations.</li>
 <li>Checked that all required questions from Sections 3.1 to 3.5 were attempted.</li>
 </ul></li>
-<li>Member 3: Verifier
+<li>Triona: Verifier
 <ul>
 <li>Completed the verifier tasks using independent code or reasoning.</li>
 <li>Cross-checked row counts, missing values, bill-measurement ranges, overplotting counts, and correlations.</li>
 <li>Wrote verification notes for the Coder to merge into the QMD.</li>
 </ul></li>
-<li>Member 4: Constructive Critic + Reporter
+<li>Habib: Constructive Critic + Reporter
 <ul>
 <li>Reviewed the Markdown explanations, verification notes, and AI-assisted snippets before they were merged into the QMD.</li>
 <li>Suggested improvements to the clarity, structure, language, and style of the final QMD and rendered HTML.</li>
 <li>Wrote the main interpretation paragraphs and summarized the team’s plotting choices and findings.</li>
 <li>Checked that the final deliverable was complete and matched the required submission contents.</li>
 </ul></li>
-<li>Member 5: AI Liaison
+<li>Danial: AI Liaison
 <ul>
 <li>Queried the AI assistant for help with code structure, plot formatting, and explanation wording.</li>
 <li>Checked whether AI suggestions were useful, incorrect, overcomplicated, or incompatible with the package policy.</li>
