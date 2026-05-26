@@ -1,5 +1,5 @@
 ---
-title: "Lab W3: Visualizing Penguin Bill Measurements"
+title: "Lab W4: Visualizing Penguin Bill Measurements"
 author: "Group Springgreen: Jabier, Matthew, Triona, Habib, Danial"
 date: "2026-5-26"
 format: html
@@ -9,7 +9,7 @@ html:
     number-sections: true
 ---
 
-# 3. Visualizing Penguin Bill Measurements with ggplot2
+# 3. Visualizing Penguin Bill Measurements
 
 ## Setup penguins dataset
 
@@ -262,7 +262,7 @@ ggplot(penguins_bill, aes(x = bill_len)) +
     xintercept = overall_bill_len_mean,
     linetype = "dashed"
   ) +
-  facet_wrap(~species) +
+  facet_wrap(vars(species)) +
   labs(
     title = "Bill Length Distribution Faceted by Species",
     x = "Bill length (mm)",
@@ -483,7 +483,7 @@ ggplot(penguins_bill, aes(x = bill_len, y = bill_dep)) +
 ggplot(penguins_bill, aes(x = bill_len, y = bill_dep, color = species)) +
   geom_count(alpha = 0.75) +
   scale_size_area(max_size = 7, name = "Number of penguins") +
-  geom_smooth(method = "lm", se = FALSE) +
+  geom_smooth(method = "lm") +
   labs(
     title = "Bill Depth versus Bill Length by Species",
     x = "Bill length (mm)",
@@ -566,3 +566,11 @@ Our team has five members. Each member was assigned a specific role to ensure th
     * Queried the AI assistant for help with code structure, plot formatting, and explanation wording.
     * Checked whether AI suggestions were useful, incorrect, overcomplicated, or incompatible with the package policy.
     * Logged the AI interactions and shared the AI log with the Constructive Critic + Reporter for review.
+
+# 4.3 Meaurement in Milimeters 
+
+To ensure that we used the right measurement for the dataset, we referenced the measurement online.
+
+Source:
+https://allisonhorst.github.io/palmerpenguins/reference/penguins.html
+
