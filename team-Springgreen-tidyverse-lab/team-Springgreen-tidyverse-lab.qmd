@@ -1,0 +1,366 @@
+---
+author: "Group Springgreen: Matthew, Triona, Jabier, Danial"
+title: "Lab W3: ASEAN Meat Production 2018-2021"
+date: "2026-5-19"
+format: html
+engine: knitr
+html:
+    toc: true
+    number-sections: true
+---
+
+# 3. ASEAN Per-Capita Meat Production
+## Setup
+```{r}
+#| label: setup
+#| message: false
+library(tidyverse)
+library(readxl)
+library(waldo)
+```
+
+## 3.1 Inspection of dataset
+### Our Predictions
+##### a. What should be the columns and their classes (character, numeric, integer, etc.) in the tidy data frame?
+* Jabier: 
+    * Columns:
+        * country: character
+        * year: numeric
+        * animal: character
+        * production (metric ton): double
+* Danial:
+    * Columns:
+        * country: character
+        * year: numeric
+        * animal: character on (metric ton): double
+* Matthew:
+    * Columns:
+        * country: character
+        * year: numeric
+        * animal: character
+        * production (metric ton): double
+* Triona:
+    * Columns:
+        * country: character
+        * year: numeric
+        * animal: character
+        * production (metric ton): numeric
+
+##### b. How many rows should the tidy data frame have? Why?
+* Jabier: 11 (countries + ASEAN) × 4 animals × 4 years = 176 rows.
+* Danial: 10 countries × 4 animal types × 4 years = 160 observations.
+* Matthew: 160 rows as 10 countries x 4 animal types x 4 years.
+* Triona: 160 rows: 10 countries, 4 animal types, 4 years.
+
+##### c. Why is the current layout of sheet X.14 not tidy? List at least three specific reasons, identifying rows or columns that violate tidy-data principles.
+* Jabier:
+    1. The countries are stored as columns instead of values in 1 
+    2. Years are stored as separate rows instead of one variable column
+    3. Summary rows and columns are mixed with actual observation like ASEAN and Total meat production.
+* Danial: 
+    1. The sheet layout is designed for human reading rather than machine analysis, making it difficult to filter, summarize, and analyze directly
+    2. Animal categories are grouped in sections instead of being stored in a single animal column.
+    3. One observation is spread across multiple columns, violating the tidy-data principle of one observation per row.
+* Matthew: 
+    The data is not sorted according to the column above, for example when under animal types, the data consists of the year values as well. There are existing values in the excel sheet without proper labeled column names for them. The ASEAN column does not indicate is the the total combined values of all the countries.
+* Triona:
+    1. The "Years" column are embedded as row headers instead of a column, each row should have a year column instead.
+    2. Category headers like "Livestock Production" is used as row separator instead of an actual column
+    3. Countries are spread across columns instead of being one column itself
+
+## 3.2 Import the ASEAN Meat Production Data
+
+```{r}
+#| label: Importing ASEAN Statistical Yearbook Excel File
+meat_raw <- read_xlsx(
+  "ASEAN-Statistical-Yearbook-2023.xlsx",
+  sheet = "X.14",
+  range = "A4:L36"
+)
+
+meat_raw
+```
+
+## 3.3 Tidy the Meat Production Data
+
+```{r}
+#| label: Convert and Tidy Production Data
+meat_tidy <- meat_raw |>
+  rename(animal = `Animal Type`) |>
+  mutate(
+    animal = as.character(animal),
+    year = suppressWarnings(as.numeric(animal)) #Supress warning because there will be NA introduced by coercion
+  ) |>
+  fill(year) |>
+  filter(animal %in% c(
+    "Beef and Buffalo Meat",
+    "Mutton and Goat Meat",
+    "Pig meat",
+    "Poultry meat"
+  )) |>
+  select(-ASEAN) |>
+  pivot_longer(
+    cols = -c(animal, year),
+    names_to = "country",
+    values_to = "production"
+  ) |>
+  mutate(
+    country = str_squish(country),
+    animal = str_to_lower(animal),
+    animal = recode(
+      animal,
+      "beef and buffalo meat" = "beef and buffalo",
+      "mutton and goat meat" = "mutton and goat",
+      "pig meat" = "pig",
+      "poultry meat" = "poultry"
+    ),
+    year = as.numeric(year),
+    production = as.numeric(production)
+  ) |>
+  select(country, animal, year, production) |>
+  arrange(desc(year), animal, country)
+
+head(meat_tidy, 6)
+tail(meat_tidy, 6)
+
+```
+
+
+### 3.3.1 Verifier Task
+```{r}
+#| label: Verify number of rows
+expected_animals <- c(
+  "beef and buffalo",
+  "mutton and goat",
+  "pig",
+  "poultry"
+)
+
+expected_rows <- 10 * 4 * 4
+
+nrow(meat_tidy) == expected_rows
+
+identical(
+  sort(unique(meat_tidy$animal)),
+  sort(expected_animals)
+)
+
+unique(meat_tidy$animal)
+```
+
+
+## 3.4 Correct Cambodia’s Mutton-and-Goat Entries
+
+```{r}
+#| label: Correcting Cambodia's entries
+meat_before_correction <- meat_tidy
+
+meat_tidy <- meat_before_correction |>
+  mutate(
+    production = if_else(
+      country == "Cambodia" & animal == "mutton and goat",
+      NA_real_,
+      production
+    )
+  )
+
+meat_tidy |>
+  filter(country == "Cambodia", animal == "mutton and goat")
+
+```
+
+### Verifier Alternative Method
+```{r}
+#| label: Verifier Method to replace values
+meat_verifier <- meat_before_correction
+
+meat_verifier$production[
+  meat_verifier$country == "Cambodia" &
+    meat_verifier$animal == "mutton and goat"
+] <- NA_real_
+
+identical(meat_tidy, meat_verifier)
+```
+
+## Checkpoint: Compare `meat_tidy` to Reference Data
+
+```{r}
+#| label: Import reference csv and compare
+meat_ref <- read_csv(
+  "meat_tidy_reference.csv",
+  show_col_types = FALSE
+) |>
+  mutate(
+    year = as.numeric(year),
+    production = as.numeric(production)
+  )
+
+compare(meat_tidy, meat_ref, tolerance = 1e-6)
+```
+
+
+## 3.6 Tidy the Population Data
+
+```{r}
+#| label: Import Population Data
+pop_raw <- read_xlsx(
+  "ASEAN-Statistical-Yearbook-2023.xlsx",
+  sheet = "I.1",
+  range = "A5:K15"
+)
+
+pop_raw
+```
+
+```{r}
+#| label: Fix and tidy population Data
+pop_tidy <- pop_raw |>
+  rename(country = Country) |>
+  mutate(country = str_squish(country)) |>
+  pivot_longer(
+    cols = -country,
+    names_to = "year",
+    values_to = "pop"
+  ) |>
+  mutate(
+    year = as.numeric(year),
+    pop = as.numeric(pop)
+  ) |>
+  select(country, year, pop) |>
+  arrange(desc(year), country)
+
+head(pop_tidy, 6)
+tail(pop_tidy, 6)
+```
+
+### 3.6.1 Verifier Task
+The trailing space is not present in pop_tidy$country` because `str_squish()` removes leading and trailing whitespace.
+
+## 3.7 Checkpoint: Compare `pop_tidy` to Reference Data
+```{r}
+#| label: Import population reference csv and compare
+pop_ref <- read_csv(
+  "population_tidy_reference.csv",
+  show_col_types = FALSE
+) |>
+  mutate(
+    year = as.numeric(year),
+    pop = as.numeric(pop)
+  )
+
+compare(pop_tidy, pop_ref, tolerance = 1e-6)
+```
+
+## 3.8 Join Meat Production to Population
+
+```{r}
+#| label: Left Join Meat Production to Population
+merged <- meat_tidy |>
+  left_join(pop_tidy, by = c("country", "year")) |>
+  select(country, animal, year, production, pop)
+
+head(merged, 6)
+tail(merged, 6)
+```
+
+### 3.8.1 Verifier Task
+
+```{r}
+#| label: Ensure same row ordering
+identical(
+  merged |> select(country, animal, year, production),
+  meat_tidy
+)
+```
+
+## 3.9 Derive Per-Capita Production
+
+```{r}
+#| label: Add meat_per_cap to merged
+merged <- merged |>
+  mutate(
+    meat_per_cap = production / pop * 1000
+  )
+
+head(merged, 6)
+```
+
+### 3.9.1 Verifier's Task
+
+```{r}
+#| label: Alternative method to add meat_per_cap
+merged_verifier <- merged
+
+merged_verifier$meat_per_cap_check <-
+  merged_verifier$production / merged_verifier$pop * 1000
+
+identical(
+  merged$meat_per_cap,
+  merged_verifier$meat_per_cap_check
+)
+```
+
+## 3.10 Checkpoint: Compare `meat_per_cap` to Reference Data
+
+```{r}
+#| label: Compare meat_per_cap to Reference Data
+merged_ref <- read_csv(
+  "merged_reference.csv",
+  show_col_types = FALSE
+) |>
+  mutate(
+    year = as.numeric(year),
+    production = as.numeric(production),
+    pop = as.numeric(pop),
+    meat_per_cap = as.numeric(meat_per_cap)
+  )
+
+compare(merged, merged_ref, tolerance = 1e-6)
+```
+
+
+## 3.11 Visualize the Result
+
+```{r}
+#| label: Plotting meat production
+ggplot(
+  merged,
+  aes(x = year, y = meat_per_cap, color = animal)
+) +
+  geom_line() +
+  geom_point() +
+  labs(
+    x = NULL,
+    y = "Production (kg per person)",
+    color = "Animal",
+    title = "Per-Capita Meat Production in ASEAN, 2018–2021",
+    caption = "Source: ASEAN Statistical Yearbook 2023"
+  ) +
+  xlim(2017.9, 2021.1) +
+  scale_y_log10(
+    breaks = c(0.01, 0.1, 1, 10, 100),
+    labels = c("0.01", "0.1", "1", "10", "100")
+  ) +
+  facet_wrap(~country) +
+  theme(
+    legend.justification.inside = c(1, 0.05)
+  )
+```
+
+## 3.12 Comment on the Plot
+One noteworthy observation is that poultry meat production per person is the highest meat category for most ASEAN countries from 2018 to 2021. Based on the values calculated from the Excel data, poultry is the highest category in 25 out of the 40 country-year observations, while pig meat is highest in the remaining 15 observations. This suggests that poultry is generally the dominant meat production category per person across ASEAN during this period.
+
+Source: This observation is drawn from the Excel workbook values in Sheet X.14, where poultry production is consistently higher than mutton-and-goat production for most countries and years. The per-capita comparison is calculated by combining those production values with the population values from Sheet I.1.
+
+## 4.1 Reflect on AI Use
+For completing the lab, we used ChatGPT to confirm the correct use of the code syntax to produce the exact results needed. At first, the R function from the provided library was used but we prompted AI when the outputs produced did not fulfill the requirements. Thus, with the help of the AI, the code provided an improved solution which allowed us to deeper understand certain aspects of the code as well.
+
+## 4.2 Team Member Role's and Contributions
+* Jabier: AI Liason
+  * Queried AI for help with data cleaning and verification, and integrated AI suggestions into the workflow. Identify AI output that was useful and accurate, and output that was not. 
+* Danial: Navigator + Verifier
+  * Reads the tasks and keeps team on track, ensuring that the workflow is followed correctly. Verifies the cleaned data have expected rows, columns, and values, and that the final plot accurately reflects the data.
+* Matthew: Coder
+  * Types and edits the QMD code, implements the data cleaning and visualization steps, and ensures that the code runs correctly to produce the desired outputs.
+* Triona: Constructive Critic + Reporter
+  * Reviews snippets from team members before they are added to the QMD, providing feedback and suggestions for improvement. Writes the report sections, including the introduction, methods, results, and conclusion, and ensures that the report is clear and well-structured.

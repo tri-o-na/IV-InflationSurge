@@ -1,0 +1,222 @@
+---
+title: "Lab W2: ASEAN Meat Production 2018-2021"
+author: "Group Springgreen: Matthew, Triona, Jabier"
+date: "2026-5-12"
+format: html
+engine: knitr
+html:
+    toc: true
+    number-sections: true
+---
+
+# 3. ASEAN Meat Production 2018-2021
+## Setup meat.csv
+```{r} 
+#| label: setup-meat 
+#| message: false 
+library(tidyverse) 
+meat <- read_csv("meat.csv") 
+```
+
+## 3.1 Inspect the meat Tibble
+### Our Predictions
+a. Predict the class of each of the four columns:
+* country: character
+* animal: character
+* year: numeric
+* production: float
+b. Predict the number of distinct values in each of country, animal, and year.
+* 10 countries, 4 animals, 4 years
+c. Predict the value of nrow(meat) and ncol(meat).
+* 160 rows, 4 columns
+
+### 3.2.1 Checking our predictions
+```{r}
+#| label: check predictions
+class(meat$country)
+class(meat$animal)
+class(meat$year)
+class(meat$production)
+
+length(unique(meat$country))
+length(unique(meat$animal))
+length(unique(meat$year))
+
+nrow(meat)
+ncol(meat)
+
+glimpse(meat)
+```
+
+### 3.2.2 Comparing predictions with actual answers
+a. We correctly predicted the class of each column except for production, which we predicted as float but is actually a numeric class. In R, numeric is a more general class that includes both integers and floating-point numbers.
+b. We correctly predicted the number of distinct values in each of country, animal, and year.
+c. We correctly predicted the value of nrow(meat) and ncol(meat).
+
+### 3.2.3 Look at the first and last few rows 
+```{r}
+#| label: peek
+head(meat)
+tail(meat)
+```
+
+
+
+## 3.2 Handle missing values
+### 3.2.1/2 List the country, animal and year for every row in which production is NA
+```{r}
+#| label: identify_missing_values
+#| #| #| any(is.na(meat$production))
+na_mask <- is.na(meat$production)
+meat[na_mask, c("country", "animal", "year")]
+```
+* There are exactly 4 missing values in the production column, all of which are for poultry in 2021. 
+
+***Verifier Task***: Identify missing roles (2nd method)
+```{r}
+# | label: verify_missing_values
+meat_complete <- meat[!is.na(meat$production), ]
+nrow(meat) - nrow(meat_complete)
+```
+* Verification confirms that there are exactly 4 missing values in the production column, matching the output from the first method.
+
+
+### 3.2.3 Compute the total meat production in ASEAN countries from 2018 to 2021, and compare the result with and without na.rm = TRUE.
+```{r}
+#| label: compute_total
+asean_countries <- unique(meat$country)
+
+asean <- meat[meat$country %in% asean_countries, ]
+
+sum(asean$production)
+sum(asean$production, na.rm = TRUE)
+```
+### 3.2.4 Explain what assumption is made by using na.rm = TRUE
+Without na.rm = TRUE, R propagates the NA through the arithmetic and returns NA. This is to force us to acknowledge missingness rather than silently ignoring it. 
+With na.rm = TRUE, R excludes all NA rows and sums only the observed values, yielding a real number.
+
+## 3.3 Compare Countries in 2020
+### 3.3.1 Identify the country with the maximum poultry production in 2020
+```{r}
+#| label: compare_countries
+poultry_2020 <- meat[meat$animal == "poultry" & meat$year == 2020, ]
+
+max_prod <- max(poultry_2020$production, na.rm = TRUE)
+poultry_2020[poultry_2020$production == max_prod, "country"]
+```
+***Verifier Task***: Identify the country with the maximum poultry production in 2020 (2nd method)
+```{r}
+#| label: verify_max
+# Rank all countries by descending production, confirm top row matches
+ranked <- poultry_2020
+ranked$rank <- min_rank(desc(ranked$production))
+ranked[ranked$rank == 1, "country"]   # top country
+```
+* Verification: confirms that the country with the maximum poultry production in 2020 is the same as identified by the first method.
+### 3.3.2 Identify the country with the second-highest poultry production in 2020
+```{r}
+#| label: second_max
+ranked[ranked$rank == 2, "country"]   # second country 
+```
+### 3.3.3 How many countries produced more poultry than pig in 2020?
+```{r}
+#| label: Subset poultry and pig for 2020
+poultry_2020 <- meat[meat$animal == "poultry" & meat$year == 2020, ]
+pig_2020     <- meat[meat$animal == "pig"     & meat$year == 2020, ]
+
+# Safety check: confirm country order is identical
+identical(poultry_2020$country, pig_2020$country)   # must return TRUE
+
+# Count countries where poultry > pig
+sum(poultry_2020$production > pig_2020$production, na.rm = TRUE)
+```
+* Result: 6 countries produced more poultry than pig
+
+## 3.4 Construct factors
+### 3.4.1 Convert meat$animal to a factor, and assign the result to a new column meat$animal_factor
+```{r}
+#| label: contruct_factors
+meat$animal_factor <- factor(meat$animal)
+is.factor(meat$animal_factor) 
+```
+### 3.4.2 Report the result of levels(meat$animal_factor) and check if the levels are ordered alphabetically
+```{r}
+#| label: report_factor_levels
+levels(meat$animal_factor)
+
+library(dplyr)
+
+lev <- levels(meat$animal_factor)
+
+# min_rank of the levels should equal 1:length(lev) if already alphabetical
+identical(min_rank(lev), 1:length(lev))
+```
+### 3.4.3 Should `meat$animal_factor` be an ordered factor? Why or why not? \
+* `meat$animal_factor` should not be an ordered factor. This is because animal factor does not affect the other values in other columns and since it does not have any difference between each label, hence they should be unordered.
+
+### 3.4.4 Using `fct_collapse()` on `meat$animal_factor`, create a new factor `meat$color` in which "beef and buffalo", "mutton and goat", and "pig" are merged into a single level called "red", while "poultry" becomes "white". Use `levels(meat$color)` to confirm that the new factor has two levels. \
+```{r}
+#| label: collapse into new factor
+library(forcats)
+
+meat$color <- fct_collapse(
+  meat$animal_factor,
+  red   = c("beef and buffalo", "mutton and goat", "pig"),
+  white = "poultry"
+)
+
+levels(meat$color)
+```
+
+## 3.5 Add a Country-Code Column
+* map the ten country names to their ISO 3-letter codes
+```{r}
+#| label: mapping_country
+library(dplyr)
+
+meat$iso3 <- recode_values(
+  meat$country,
+  "Brunei Darussalam" ~ "BRN",
+  "Cambodia"          ~ "KHM",
+  "Indonesia"         ~ "IDN",
+  "Lao PDR"           ~ "LAO",
+  "Malaysia"          ~ "MYS",
+  "Myanmar"           ~ "MMR",
+  "Philippines"       ~ "PHL",
+  "Singapore"         ~ "SGP",
+  "Thailand"          ~ "THA",
+  "Viet Nam"          ~ "VNM",
+  unmatched = "error"
+)
+```
+### 3.5.1 Store the codes in a new column meat$iso3
+```{r}
+#| label: store_new_column
+any(is.na(meat$iso3))
+```
+
+### 3.5.2 Confirm with R that meat$iso3 contains no missing values and that there are ten unique
+name-plus-code pairs in meat.
+```{r}
+#| label: confirm_no_missing_values
+unique_pairs <- unique(meat[, c("country", "iso3")])
+nrow(unique_pairs)
+unique_pairs 
+```
+3.6 Consolidate the Results
+* AI Liaison: refer to 4.1
+
+# 4. Completing Your Submission
+## 4.1 Reflect on AI user
+We used AI (Claude) to check and confirm on R syntax used to produce the output. The replies were mostly correct but some of the code R tools provided were out of the permitted R toolbox and slightly overcomplicates the code. For example in 3.3, it firstly provided the R code using order() to sort and rank countries by poultry production however after checking against the toolbox and reprompting. Ultimately, we referred back to lecture notes to merge insights from the AI response to achieve the solution. In summary, we realised that some of the R syntax provided was not learnt previously in and in the permitted toolbox so it is important to cross refer to ensure that AI does not produce overcomplicated code.
+
+## 4.2 List Each Member's Role and Contributions
+* Matthew: Coder + AI Liaison + Constructive Critic
+    * Coded the R code for all the questions in 3, used AI to check and confirm the R syntax used to produce the output, and reflected on the AI user in 4.1.
+    * Reviewed snippets from the other member's roles and provided constructive feedback to ensure the code is correct and efficient before merged into the QMD.
+* Triona: Navigator + Verifier + Reporter
+    * Kept the team on track by formatting and noting down QMD content, while verifying that all the questions are answered.
+    * Writes Markdown explanations and sends them to the Coder for merging into the QMD.
+* Jabier: Reviewer
+    * Review the initial output and apply second method to verify the coder's initial code.
+     

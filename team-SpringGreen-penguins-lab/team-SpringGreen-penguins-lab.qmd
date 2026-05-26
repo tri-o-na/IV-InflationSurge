@@ -1,0 +1,587 @@
+---
+title: "Lab W3: Visualizing Penguin Bill Measurements"
+author: "Group Springgreen: Jabier, Matthew, Triona, Habib, Danial"
+date: "2026-5-26"
+format: html
+engine: knitr
+html:
+    toc: true
+    number-sections: true
+---
+
+# 3. Visualizing Penguin Bill Measurements with ggplot2
+
+## Setup penguins dataset
+
+```{r}
+#| label: setup-penguins
+#| message: false
+
+library(tidyverse)
+library(ggbeeswarm)
+
+data("penguins")
+head(penguins)
+```
+
+## 3.1 Data Preparation
+```{r}
+#| label: prep-penguins
+#| message: false
+
+library(tidyverse)
+library(ggbeeswarm)
+
+data("penguins")
+head(penguins)
+```
+
+
+### 3.1.1 Size of the Dataset
+
+```{r}
+#| label: data-size
+
+nrow(penguins)
+ncol(penguins)
+dim(penguins)
+```
+
+* The `penguins` dataset has `r nrow(penguins)` rows and `r ncol(penguins)` columns.
+
+### 3.1.2 Preliminary Exploration
+
+```{r}
+#| label: preliminary-exploration
+
+head(penguins)
+tail(penguins)
+glimpse(penguins)
+```
+
+* The dataset contains categorical variables such as `species`, `island`, and `sex`.
+* It also contains numerical measurement variables such as `bill_len`, `bill_dep`, `flipper_len`, and `body_mass`.
+* The bill measurements are recorded in millimetres.
+* Some rows contain missing values, so cleaning is required before plotting bill measurements.
+
+### 3.1.3 Data Cleaning
+
+```{r}
+#| label: clean-penguins-bill
+
+penguins_bill <- penguins |>
+  select(species, bill_len, bill_dep) |>
+  drop_na()
+
+nrow(penguins_bill)
+```
+
+* After removing missing values in `species`, `bill_len`, and `bill_dep`, there are `r nrow(penguins_bill)` rows left.
+
+***Verifier Task***: Cross-check the row count using `filter()` and `nrow()`.
+
+```{r}
+#| label: verify-cleaned-row-count
+
+rows_removed <- penguins |>
+  filter(is.na(species) | is.na(bill_len) | is.na(bill_dep)) |>
+  nrow()
+
+rows_removed
+
+nrow(penguins) - rows_removed
+```
+
+* Verification confirms that the cleaned dataset row count matches the expected number after removing rows with missing bill information.
+
+---
+
+## 3.2 Distribution of Bill Length
+
+### 3.2.1 Ungrouped Bill-Length Histogram
+
+```{r}
+#| label: bill-length-histogram
+#| fig-width: 7
+#| fig-height: 4
+
+ggplot(penguins_bill, aes(x = bill_len)) +
+  geom_histogram(binwidth = 2, color = "white") +
+  geom_rug(aes(y = 0), position = position_jitter(height = 0),
+         alpha = 0.5, sides = "b") +
+  labs(
+    title = "Distribution of Penguin Bill Length",
+    x = "Bill length (mm)",
+    y = "Number of penguins",
+    caption = "Source: Gorman et al. (2014)."
+  ) +
+  theme_minimal()
+```
+
+***Verifier Task***: Independently compute the range of `bill_len`.
+
+```{r}
+#| label: verify-bill-length-range
+
+penguins_bill |>
+  summarize(
+    min_bill_len = min(bill_len),
+    max_bill_len = max(bill_len)
+  )
+```
+
+* The histogram should cover the full minimum-to-maximum range of bill length without clipping any extreme values.
+
+### 3.2.2 Bin Width Comparison
+
+```{r}
+#| label: bill-length-binwidth-1
+#| fig-width: 7
+#| fig-height: 4
+
+ggplot(penguins_bill, aes(x = bill_len)) +
+  geom_histogram(binwidth = 1, color = "white") +
+  labs(
+    title = "Bill Length Histogram with 1 mm Bin Width",
+    x = "Bill length (mm)",
+    y = "Number of penguins",
+    caption = "Source: Gorman et al. (2014)."
+  ) +
+  theme_minimal()
+```
+
+```{r}
+#| label: bill-length-binwidth-4
+#| fig-width: 7
+#| fig-height: 4
+
+ggplot(penguins_bill, aes(x = bill_len)) +
+  geom_histogram(binwidth = 4, color = "white") +
+  labs(
+    title = "Bill Length Histogram with 4 mm Bin Width",
+    x = "Bill length (mm)",
+    y = "Number of penguins",
+    caption = "Source: Gorman et al. (2014)."
+  ) +
+  theme_minimal()
+```
+
+* A smaller bin width shows more detail but can make the distribution appear noisy.
+* A larger bin width smooths the distribution but may hide smaller clusters.
+* I would use the 2 mm bin width in a report because it gives a clearer balance between detail and readability.
+
+### 3.2.3 Histogram Interpretation
+
+* The bill-length distribution is not unimodal because the dataset contains three penguin species.
+* Each species has a different typical bill length, so combining the species creates multiple peaks or clusters.
+
+### 3.2.4 Raw Point Plot by Species
+
+```{r}
+#| label: raw-point-plot-bill-length
+#| fig-width: 7
+#| fig-height: 4
+
+ggplot(penguins_bill, aes(x = bill_len, y = species)) +
+  geom_point() +
+  labs(
+    title = "Raw Point Plot of Bill Length by Species",
+    x = "Bill length (mm)",
+    y = "Species",
+    caption = "Source: Gorman et al. (2014)."
+  ) +
+  theme_minimal()
+```
+
+* Many points overlap along the same species row.
+* This makes it difficult to judge where the observations are most dense.
+
+### 3.2.5 Jitter Plot
+
+```{r}
+#| label: jitter-plot-bill-length
+#| fig-width: 7
+#| fig-height: 4
+
+ggplot(penguins_bill, aes(x = bill_len, y = species)) +
+  geom_jitter(width = 0, height = 0.15, alpha = 0.45) +
+  labs(
+    title = "Jittered Bill Length by Species",
+    x = "Bill length (mm)",
+    y = "Species",
+    caption = "Source: Gorman et al. (2014)."
+  ) +
+  theme_minimal()
+```
+
+* The jitter plot makes the density of observations easier to see.
+* Adelie penguins generally have shorter bill lengths, while Chinstrap and Gentoo penguins tend to have longer bill lengths with some overlap.
+
+### 3.2.6 Beeswarm Plot
+
+```{r}
+#| label: beeswarm-bill-length
+#| fig-width: 7
+#| fig-height: 4
+
+ggplot(penguins_bill, aes(x = bill_len, y = species)) +
+  geom_beeswarm(alpha = 0.65, cex = 1.3) +
+  labs(
+    title = "Beeswarm Plot of Bill Length by Species",
+    x = "Bill length (mm)",
+    y = "Species",
+    caption = "Source: Gorman et al. (2014)."
+  ) +
+  theme_minimal()
+```
+
+* The beeswarm plot is more systematic than the jitter plot because points are offset based on local crowding rather than random movement.
+* This makes dense areas easier to compare across species.
+
+### 3.2.7 Pros and Cons — Jitter versus Beeswarm
+
+* An advantage of the beeswarm plot is that it reduces overlap while preserving a clearer view of local density.
+* A disadvantage is that it can look more visually complex than a jitter plot, especially when there are many observations.
+
+### 3.2.8 Faceted Bill-Length Histogram
+
+```{r}
+#| label: faceted-bill-length-histogram
+#| fig-width: 8
+#| fig-height: 5
+
+overall_bill_len_mean <- mean(penguins_bill$bill_len)
+
+ggplot(penguins_bill, aes(x = bill_len)) +
+  geom_histogram(binwidth = 2, color = "white") +
+  geom_rug(
+    aes(y = 0),
+    sides = "b",
+    alpha = 0.35,
+    position = position_jitter(width = 0.15, height = 0)
+  ) +
+  geom_vline(
+    xintercept = overall_bill_len_mean,
+    linetype = "dashed"
+  ) +
+  facet_wrap(~ species) +
+  labs(
+    title = "Bill Length Distribution Faceted by Species",
+    x = "Bill length (mm)",
+    y = "Number of penguins",
+    caption = "Source: Gorman et al. (2014)."
+  ) +
+  theme_minimal()
+```
+
+### 3.2.9 Violin-with-Box Plot
+
+```{r}
+#| label: violin-box-bill-length
+#| fig-width: 7
+#| fig-height: 4
+
+ggplot(penguins_bill, aes(x = bill_len, y = species)) +
+  geom_violin(trim = FALSE) +
+  geom_boxplot(width = 0.15, outlier.alpha = 0.4) +
+  labs(
+    title = "Bill Length by Species Using Violin and Box Plot",
+    x = "Bill length (mm)",
+    y = "Species",
+    caption = "Source: Gorman et al. (2014)."
+  ) +
+  theme_minimal()
+```
+
+### 3.2.10 Why Combine Violin and Box Plots
+
+* The violin plot shows the shape and density of the bill-length distribution.
+* The box plot shows summary statistics such as the median and interquartile range.
+* Combining both plots is more informative because it shows both the distribution shape and the key numerical summary.
+
+---
+
+## 3.3 Distribution of Bill Depth
+
+### 3.3.1 Ungrouped Bill-Depth Histogram
+
+```{r}
+#| label: bill-depth-histogram
+#| fig-width: 7
+#| fig-height: 4
+
+ggplot(penguins_bill, aes(x = bill_dep)) +
+  geom_histogram(binwidth = 0.5, color = "white") +
+  geom_rug(
+    aes(y = 0),
+    sides = "b",
+    alpha = 0.35,
+    position = position_jitter(width = 0.05, height = 0)
+  ) +
+  labs(
+    title = "Distribution of Penguin Bill Depth",
+    x = "Bill depth (mm)",
+    y = "Number of penguins",
+    caption = "Source: Gorman et al. (2014)."
+  ) +
+  theme_minimal()
+```
+
+* Bill depth also shows a structured distribution rather than a simple single peak.
+* Compared with bill length, bill depth appears to separate Gentoo penguins more clearly from the other species.
+
+### 3.3.2 Faceted Bill-Depth Histogram
+
+```{r}
+#| label: faceted-bill-depth-histogram
+#| fig-width: 8
+#| fig-height: 5
+
+overall_bill_dep_mean <- mean(penguins_bill$bill_dep)
+
+ggplot(penguins_bill, aes(x = bill_dep)) +
+  geom_histogram(binwidth = 0.5, color = "white") +
+  geom_rug(
+    aes(y = 0),
+    sides = "b",
+    alpha = 0.35,
+    position = position_jitter(width = 0.05, height = 0)
+  ) +
+  geom_vline(
+    xintercept = overall_bill_dep_mean,
+    linetype = "dashed"
+  ) +
+  facet_wrap(~ species) +
+  labs(
+    title = "Bill Depth Distribution Faceted by Species",
+    x = "Bill depth (mm)",
+    y = "Number of penguins",
+    caption = "Source: Gorman et al. (2014)."
+  ) +
+  theme_minimal()
+```
+
+* Gentoo penguins tend to have lower bill depth values.
+* Adelie and Chinstrap penguins have higher bill depths and overlap more with each other.
+
+### 3.3.3 Comparison of Bill-Length and Bill-Depth Distributions
+
+* Bill length helps separate Adelie penguins from the generally longer-billed Chinstrap and Gentoo penguins.
+* Bill depth helps separate Gentoo penguins from Adelie and Chinstrap penguins.
+* Therefore, the two measurements separate different species more clearly.
+
+***Verifier Task***: Summarize the mean bill measurements by species.
+
+```{r}
+#| label: verify-species-means
+
+penguins_bill |>
+  summarize(
+    mean_bill_len = mean(bill_len),
+    mean_bill_dep = mean(bill_dep),
+    .by = species
+  )
+```
+
+---
+
+## 3.4 Bivariate View: Bill Depth versus Bill Length
+
+### 3.4.1 Ungrouped Scatter Plot
+
+```{r}
+#| label: pooled-scatter-plot
+#| fig-width: 7
+#| fig-height: 5
+
+ggplot(penguins_bill, aes(x = bill_len, y = bill_dep)) +
+  geom_point(alpha = 0.65) +
+  geom_smooth(method = "lm") +
+  labs(
+    title = "Bill Depth versus Bill Length",
+    x = "Bill length (mm)",
+    y = "Bill depth (mm)",
+    caption = "Source: Gorman et al. (2014)."
+  ) +
+  theme_minimal()
+```
+
+### 3.4.2 Interpretation of the Pooled Trend
+
+* Without species information, the pooled trend suggests a negative relationship between bill length and bill depth.
+* This means a reader may think penguins with longer bills tend to have shallower bills.
+* The confidence band suggests that the pooled trend is statistically meaningful, but the interpretation is misleading because species has not been considered.
+
+### 3.4.3 Exact Overplotting
+
+```{r}
+#| label: exact-overplotting
+
+overlap_summary <- penguins_bill |>
+  count(bill_len, bill_dep, name = "stack_size") |>
+  summarize(
+    hidden_points = sum(stack_size - 1),
+    max_stack = max(stack_size)
+  )
+
+overlap_summary
+```
+
+***Verifier Task***: Find hidden points using `distinct()`.
+
+```{r}
+#| label: verify-overplotting-distinct
+
+hidden_points_distinct <- nrow(penguins_bill) -
+  nrow(distinct(penguins_bill, bill_len, bill_dep))
+
+hidden_points_distinct
+```
+
+* Exact coordinate overlap is not the only cause of overplotting.
+* Points can also appear visually overlapped when they are very close together, especially in dense regions.
+
+### 3.4.4 Mitigation of Overplotting
+
+#### 3.4.4.1 Jittered Scatter Plot
+
+```{r}
+#| label: jittered-scatter-plot
+#| fig-width: 7
+#| fig-height: 5
+
+ggplot(penguins_bill, aes(x = bill_len, y = bill_dep)) +
+  geom_jitter(width = 0.15, height = 0.05, alpha = 0.55) +
+  geom_smooth(method = "lm") +
+  labs(
+    title = "Jittered Scatter Plot of Bill Depth versus Bill Length",
+    x = "Bill length (mm)",
+    y = "Bill depth (mm)",
+    caption = "Source: Gorman et al. (2014)."
+  ) +
+  theme_minimal()
+```
+
+#### 3.4.4.2 Count-Symbol Plot
+
+```{r}
+#| label: count-symbol-scatter-plot
+#| fig-width: 7
+#| fig-height: 5
+
+ggplot(penguins_bill, aes(x = bill_len, y = bill_dep)) +
+  geom_count(alpha = 0.7) +
+  scale_size_area(max_size = 7, name = "Number of penguins") +
+  geom_smooth(method = "lm") +
+  labs(
+    title = "Count-Symbol Plot of Bill Depth versus Bill Length",
+    x = "Bill length (mm)",
+    y = "Bill depth (mm)",
+    caption = "Source: Gorman et al. (2014)."
+  ) +
+  theme_minimal()
+```
+
+### 3.4.5 Assessment of Scatter Plot Variants
+
+* I would submit the count-symbol plot to a journal referee.
+* It preserves the original measured coordinates while also showing where multiple penguins share the same bill length and bill depth.
+* The jittered plot reduces overlap, but it slightly changes the displayed positions of the observations.
+
+### 3.4.6 Grouped Scatter Plot
+
+```{r}
+#| label: grouped-scatter-plot
+#| fig-width: 7
+#| fig-height: 5
+
+ggplot(penguins_bill, aes(x = bill_len, y = bill_dep, color = species)) +
+  geom_count(alpha = 0.75) +
+  scale_size_area(max_size = 7, name = "Number of penguins") +
+  geom_smooth(method = "lm", se = FALSE) +
+  labs(
+    title = "Bill Depth versus Bill Length by Species",
+    x = "Bill length (mm)",
+    y = "Bill depth (mm)",
+    color = "Species",
+    caption = "Source: Gorman et al. (2014)."
+  ) +
+  theme_minimal()
+```
+
+* Mapping species to color reveals that the relationship within each species is positive, even though the pooled trend appeared negative.
+* This apparent reversal is called **Simpson's paradox**.
+
+***Verifier Task***: Calculate Pearson correlations overall and by species.
+
+```{r}
+#| label: verify-correlations
+
+overall_correlation <- cor(
+  penguins_bill$bill_len,
+  penguins_bill$bill_dep
+)
+
+overall_correlation
+
+species_correlation <- penguins_bill |>
+  summarize(
+    correlation = cor(bill_len, bill_dep),
+    .by = species
+  )
+
+species_correlation
+```
+
+* The overall correlation should be negative.
+* The species-level correlations should be positive, matching the visual trend lines in the grouped scatter plot.
+
+---
+
+## 3.5 Summarize the Insights Gained
+
+* Bill length and bill depth can help distinguish the three Pygoscelis species, but neither measurement separates all species equally well on its own.
+* The bill-length plots show that Adelie penguins generally have shorter bills, while Chinstrap and Gentoo penguins tend to have longer bills with some overlap.
+* The bill-depth plots show that Gentoo penguins tend to have shallower bills, while Adelie and Chinstrap penguins overlap more strongly.
+* The bivariate scatter plot is more informative because it combines both bill measurements and reveals clearer species clusters.
+* When species is ignored, the pooled regression line suggests a negative relationship between bill length and bill depth.
+* However, after mapping species to color, the within-species trends become positive.
+* This misleading reversal is an example of **Simpson's paradox**, and the observations are consistent with the findings reported by Horst, Hill and Gorman (2022).
+
+---
+
+# 4. Completing Your Submission
+
+## 4.1 Reflect on AI Use
+
+We used AI to help structure the QMD file, check R syntax, and ensure that the visualizations followed the permitted package policy. The suggested code was reviewed and adjusted so that all plots were created using `ggplot()` or approved ggplot-related extensions. The team also verified key numerical results, such as row counts, bill-measurement ranges, overplotting counts, and correlations, using separate verifier code chunks.
+
+## 4.2 List Each Member's Role and Contributions
+
+Our team has five members. Each member was assigned a specific role to ensure that the QMD was completed clearly, accurately, and in line with the task requirements.
+
+* Member 1: Coder
+    * Typed and edited the canonical QMD file.
+    * Managed the project structure and ensured that the code used project-relative paths where applicable.
+    * Checked that the R code chunks ran correctly and that the QMD rendered without errors.
+
+* Member 2: Navigator
+    * Read through the task requirements and kept the team on track.
+    * Determined the overall coding strategy for the visualizations.
+    * Checked that all required questions from Sections 3.1 to 3.5 were attempted.
+
+* Member 3: Verifier
+    * Completed the verifier tasks using independent code or reasoning.
+    * Cross-checked row counts, missing values, bill-measurement ranges, overplotting counts, and correlations.
+    * Wrote verification notes for the Coder to merge into the QMD.
+
+* Member 4: Constructive Critic + Reporter
+    * Reviewed the Markdown explanations, verification notes, and AI-assisted snippets before they were merged into the QMD.
+    * Suggested improvements to the clarity, structure, language, and style of the final QMD and rendered HTML.
+    * Wrote the main interpretation paragraphs and summarized the team’s plotting choices and findings.
+    * Checked that the final deliverable was complete and matched the required submission contents.
+
+* Member 5: AI Liaison
+    * Queried the AI assistant for help with code structure, plot formatting, and explanation wording.
+    * Checked whether AI suggestions were useful, incorrect, overcomplicated, or incompatible with the package policy.
+    * Logged the AI interactions and shared the AI log with the Constructive Critic + Reporter for review.
