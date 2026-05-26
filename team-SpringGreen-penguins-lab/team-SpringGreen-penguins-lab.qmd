@@ -544,8 +544,6 @@ We used AI to help structure the QMD file, check R syntax, and ensure that the v
 
 ## 4.2 List Each Member's Role and Contributions
 
-Our team has five members. Each member was assigned a specific role to ensure that the QMD was completed clearly, accurately, and in line with the task requirements.
-
 * Jabier Ho: Coder
     * Typed and edited the QMD.
     * Managed the project structure and ensured that the code used project-relative paths where applicable.
