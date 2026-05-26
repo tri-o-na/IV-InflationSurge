@@ -542,7 +542,7 @@ species_correlation
 
 We used AI to help structure the QMD file, check R syntax, and ensure that the visualizations followed the permitted package policy. The suggested code was reviewed and adjusted so that all plots were created using `ggplot()` or approved ggplot-related extensions. The team also verified key numerical results, such as row counts, bill-measurement ranges, overplotting counts, and correlations, using separate verifier code chunks.
 
-## 4.2 List Each Member's Role and Contributions
+## 4.2 Each Member's Role and Contributions
 
 * Jabier Ho: Coder
     * Typed and edited the QMD.
