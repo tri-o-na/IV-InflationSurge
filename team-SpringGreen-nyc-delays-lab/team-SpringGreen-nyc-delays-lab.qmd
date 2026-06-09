@@ -140,21 +140,71 @@ ggplot(departures_by_airline, aes(x = n, y = airline)) +
 ---
 
 ## 3.3 On-Time Departures by Airline
-
+##### 3.3a Remove airlines with fewer than 1,000 departures 
 ```{r}
-#| label: prepare-airline-punctuality-ranking
+#| label: a-filter-airlines-with-at-least-1000-departures
+airlines_1000 <- departures_by_airline |>
+  filter(n >= 1000)
+```
+##### 3.3b Sort the factor levels of airline in ascending order of on-time percentage
+```{r}
+#| label: b-sort-airlines-by-on-time-percentage
 
 airlines_1000 <- departures_by_airline |>
   filter(n >= 1000) |>
   mutate(airline = fct_reorder(airline, on_time_pct))
 
+```
+##### 3.3c Draw the Cleveland dot plot
+```{r}
+#| label: c-compute-punctuality-ranking
 punctuality_rank <- airlines_1000 |>
   arrange(desc(on_time_pct)) |>
   mutate(
     rank = row_number(),
     on_time_label = paste0(round(on_time_pct, 1), "%")
   )
+```
 
+```{r}
+#| label: c-cleveland-dot-plot
+#| fig-width: 7
+#| fig-height: 5
+
+ggplot(punctuality_rank, aes(x = on_time_pct, y = airline)) +
+  geom_point(size = 2.5) +
+  geom_text(
+    aes(label = on_time_label),
+    hjust = 0,
+    nudge_x = 0.5,
+    size = 3
+  ) +
+  coord_cartesian(
+    xlim = c(
+      min(punctuality_rank$on_time_pct) - 2,
+      max(punctuality_rank$on_time_pct) + 5
+    ),
+    clip = "off"
+  ) +
+  labs(
+    title = "On-Time Departure Percentage by Airline",
+    x = "On-time departure percentage",
+    y = "Airline",
+    caption = "Source: nycflights13 package."
+  ) +
+  theme_minimal() +
+  theme(
+    plot.margin = margin(5.5, 40, 5.5, 5.5)
+  )
+```
+
+##### 3.3d Why is it acceptable for the x-axis of a Cleveland dot plot not to start at zero, whereas the x-axis of a bar chart or lollipop chart always should?
+* A Cleveland dot plot does not need to start at zero because the viewer compares point positions rather than filled lengths.
+* A bar chart or lollipop chart should start at zero because the visual length represents the size of the value.
+
+##### 3.3e  Find the busiest airline in the punctuality ranking
+```{r}
+#| label: e-busiest-and-bottom-punctuality-airlines
 busiest_airline <- departures_by_airline |>
   slice_max(n, n = 1, with_ties = FALSE) |>
   pull(airline) |>
@@ -171,38 +221,6 @@ bottom_punctual_airline <- punctuality_rank |>
 
 punctuality_rank
 ```
-
-```{r}
-#| label: plot-on-time-departures-by-airline
-#| fig-width: 5.5
-#| fig-height: 4
-
-label_gap <- diff(range(punctuality_rank$on_time_pct)) * 0.02
-
-punctuality_rank_plot <- punctuality_rank |>
-  mutate(label_x = on_time_pct + label_gap)
-
-ggplot(punctuality_rank_plot, aes(x = on_time_pct, y = airline)) +
-  geom_point(size = 2.5) +
-  scale_x_continuous(
-    expand = expansion(mult = c(0, 0.15))
-  ) +
-  geom_text(
-    aes(x = label_x, label = on_time_label),
-    hjust = 0,
-    size = 3
-  ) +
-  labs(
-    title = "On-Time Departure Percentage by Airline",
-    x = "On-time departure percentage",
-    y = "Airline",
-    caption = "Source: nycflights13 package."
-  ) +
-  theme_minimal()
-```
-
-* A Cleveland dot plot does not need to start at zero because the viewer compares point positions rather than filled lengths.
-* A bar chart or lollipop chart should start at zero because the visual length represents the size of the value.
 * The busiest airline is `r busiest_airline`. In the punctuality ranking, it appears at rank `r busiest_rank`.
 * The airline at the bottom of the punctuality ranking is `r bottom_punctual_airline`.
 
@@ -315,7 +333,7 @@ busiest_dominant
 ---
 
 ## 3.5 On-Time Departures by Airport
-
+##### 3.5a Compute for each airport the number of departures and the on-time percentage.
 ```{r}
 #| label: summarize-on-time-by-airport
 
@@ -356,7 +374,9 @@ airport_average_check <- tibble(
 
 airport_average_check
 ```
-
+* The weighted airport average matches the overall on-time percentage because airports with more departures should contribute more to the overall rate.
+* The unweighted average is different because it treats each airport equally, even though the airports have different numbers of departures.
+##### 3.5b Is the dominant departure airport of the busiest airline also the airport with the lowest on-time percentage? If so, what does that suggest? Could the airline’s raw rank partly reflect where it flies rather than its schedule-adjusted punctuality?
 ```{r}
 #| label: airport-context-for-busiest-airline
 
@@ -368,11 +388,8 @@ lowest_on_time_airport
 busiest_dominant_airport
 ```
 
-* The weighted airport average matches the overall on-time percentage because airports with more departures should contribute more to the overall rate.
-* The unweighted average is different because it treats each airport equally, even though the airports have different numbers of departures.
-* The busiest airline's dominant airport is `r busiest_dominant_airport`.
-* The airport with the lowest on-time percentage is `r lowest_on_time_airport`.
-* If these are the same airport, the busiest airline's raw punctuality rank may partly reflect where it flies rather than only the airline's own performance.
+* Yes the dominant departure airport of the busiest airline is also the airport with the lowest on-time percentage. This suggests that the airline that flies the most is also the one most concentrated at the worst-performing airport.
+* The airline's raw rank could partly reflect where it flies rather than its schedule-adjusted punctuality because if it has more departures from an airport with lower on-time percentages, its overall on-time percentage may be lower even if its performance at each airport is not worse than other airlines.
 
 ---
 
