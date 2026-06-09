@@ -631,9 +631,12 @@ Write your own 3–5 sentence reflection here.
 
 # 4. Completing Your Submission
 
-## 4.1 Reflect on AI Use
+## 4.1 Reflection on AI Use
 
-We used ChatGPT as the team's chat-based AI tool. A useful suggestion was to split the task into separate preparation, plotting, verification, and interpretation chunks so that the QMD structure followed the lab sequence clearly. The team still reviewed the output carefully because AI suggestions can be incomplete or incompatible with the package policy. For example, we avoided using non-ggplot plotting systems and kept the work within tidyverse, `nycflights13`, and `ggrepel`.
+Our team used ChatGPT 5.5 Standard as the chat-based AI tool for this lab. One useful AI suggestion was the approach for building the horizontal lollipop chart: first summarise the number of departures by airline, then plot `n` on the x-axis, airline on the y-axis, and use `geom_segment()` together with `geom_point()`. This helped us understand the basic structure of the ranked departure plot before adapting the code to match our own prepared `departures` tibble.
+
+One AI response that was wrong was the first explanation about `replace_values()`. The AI initially said that `replace_values()` does not exist in `dplyr` and suggested using `recode()` or `case_when()` instead. We identified this as incorrect by checking the lab instructions, which specifically required `replace_values()` for converting `"EWR"` to `"Newark"` and `"LGA"` to `"LaGuardia"`. We corrected the problem by asking again, then using `replace_values()` in the data preparation step and reviewing the syntax before adding it to the QMD.
+
 
 ## 4.2 Each Member's Role and Contributions
 
