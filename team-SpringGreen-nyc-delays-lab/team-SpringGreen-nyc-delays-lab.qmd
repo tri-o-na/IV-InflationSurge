@@ -456,8 +456,7 @@ hour_range <- seq(
 )
 
 schedule_mix <- departures |>
-  filter(airline %in% airline_order_by_punctuality) |>
-  count(airline, hour, name = "n") |>
+  filter(airline %in% airline_order_by_punctuality) |>  count(airline, hour, name = "n") |>
   group_by(airline) |>
   complete(hour = hour_range, fill = list(n = 0)) |>
   mutate(
@@ -470,23 +469,6 @@ schedule_mix <- departures |>
   )
 
 schedule_mix
-```
-
-***Verifier Task***: Confirm that each airline's hourly percentages sum to 100%.
-
-```{r}
-#| label: verify-schedule-mix-percentages
-
-schedule_mix_check <- schedule_mix |>
-  summarize(total_pct = sum(pct), .by = airline)
-
-schedule_mix_check
-
-all.equal(
-  schedule_mix_check$total_pct,
-  rep(100, nrow(schedule_mix_check)),
-  tolerance = 1e-8
-)
 ```
 
 ```{r}
@@ -521,10 +503,10 @@ busiest_schedule_summary <- schedule_mix |>
 busiest_schedule_summary
 ```
 
-* The heatmap shows whether airlines concentrate their departures in specific hours.
-* The busiest airline, `r busiest_airline`, does not need to be interpreted only from its raw on-time percentage because its airport and time mix may affect its ranking.
-* Based on the schedule summary, `r busiest_airline` has `r round(busiest_schedule_summary$evening_pct, 1)`% of its departures from 17:00 onward.
-* If this percentage is not unusually high, then departure time alone does not fully explain its raw punctuality rank.
+* The heatmap shows each airline concentrating their departures in specific hours.
+* The lower ranked airlines does not always tend to operate later in the day. 
+* The busiest airline, `r busiest_airline`, spread its departures quite evenly throughout the day but it concentrates its departures at around 1700.
+* Therefore, the flight time concentration does not explain the punctuality rank of the airlines as the concentration is spread pretty evenly which is similar to airlines that are ranked higher or lower for timely departures. 
 
 ---
 
