@@ -176,15 +176,11 @@ ggplot(punctuality_rank, aes(x = on_time_pct, y = airline)) +
   geom_text(
     aes(label = on_time_label),
     hjust = 0,
-    nudge_x = 0.5,
+    nudge_x = diff(range(punctuality_rank$on_time_pct)) * 0.02,
     size = 3
   ) +
-  coord_cartesian(
-    xlim = c(
-      min(punctuality_rank$on_time_pct) - 2,
-      max(punctuality_rank$on_time_pct) + 5
-    ),
-    clip = "off"
+  scale_x_continuous(
+    expand = expansion(mult = c(0.05, 0.15))
   ) +
   labs(
     title = "On-Time Departure Percentage by Airline",
@@ -192,10 +188,7 @@ ggplot(punctuality_rank, aes(x = on_time_pct, y = airline)) +
     y = "Airline",
     caption = "Source: nycflights13 package."
   ) +
-  theme_minimal() +
-  theme(
-    plot.margin = margin(5.5, 40, 5.5, 5.5)
-  )
+  theme_minimal()
 ```
 
 ##### 3.3d Why is it acceptable for the x-axis of a Cleveland dot plot not to start at zero, whereas the x-axis of a bar chart or lollipop chart always should?
@@ -286,7 +279,7 @@ airport_mix_check <- airport_mix |>
 airport_mix_check
 
 all.equal(
-  airport_mix_check$total_pct,
+  sum(airport_mix_check$total_pct),
   rep(100, nrow(airport_mix_check)),
   tolerance = 1e-8
 )
@@ -556,34 +549,14 @@ airline_performance
 #| fig-width: 8
 #| fig-height: 6
 
-bubble_limits <- range(
-  c(
-    airline_performance$expected_on_time_pct,
-    airline_performance$on_time_pct
-  )
-) + c(-2, 2)
-
 ggplot(
   airline_performance,
-  aes(
-    x = expected_on_time_pct,
-    y = on_time_pct,
-    size = n,
-    color = dominant_airport,
-    label = airline
-  )
+  aes(x = expected_on_time_pct, y = on_time_pct)
 ) +
   geom_abline(slope = 1, intercept = 0, linetype = "dashed") +
-  geom_point(alpha = 0.75) +
-  geom_text_repel(
-    show.legend = FALSE,
-    max.overlaps = Inf
-  ) +
-  scale_size_area(max_size = 12, name = "Departures") +
-  coord_equal(
-    xlim = bubble_limits,
-    ylim = bubble_limits
-  ) +
+  geom_point(aes(size = n, color = dominant_airport)) +
+  geom_text_repel(aes(label = airline), show.legend = FALSE) +
+  scale_size_area(name = "Departures") +
   labs(
     title = "Observed versus Expected On-Time Departure Percentage",
     x = "Expected on-time percentage from airport-hour mix",
