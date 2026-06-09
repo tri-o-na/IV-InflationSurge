@@ -201,6 +201,7 @@ ggplot(punctuality_rank, aes(x = on_time_pct, y = airline)) +
 ##### 3.3d Why is it acceptable for the x-axis of a Cleveland dot plot not to start at zero, whereas the x-axis of a bar chart or lollipop chart always should?
 * A Cleveland dot plot does not need to start at zero because the viewer compares point positions rather than filled lengths.
 * A bar chart or lollipop chart should start at zero because the visual length represents the size of the value.
+* Dot chart may be abit misleading depending on the data, as it can exaggerate small differences between values, while bar charts and lollipop charts provide a more accurate representation of the magnitude of the values, since you can see from start to end.
 
 ##### 3.3e  Find the busiest airline in the punctuality ranking
 ```{r}
@@ -393,9 +394,9 @@ busiest_dominant_airport
 ---
 
 ## 3.6 On-Time Departures by Time of Day and Airport
-
+##### 3.6a From departures, compute the on-time percentage for each combination of airport and scheduled hour.
 ```{r}
-#| label: summarize-on-time-by-airport-hour
+#| label: on-time-by-airport-hour
 
 on_time_by_airport_hour <- departures |>
   summarize(
@@ -407,6 +408,7 @@ on_time_by_airport_hour <- departures |>
 on_time_by_airport_hour
 ```
 
+##### 3.6b Draw a line-and-point plot
 ```{r}
 #| label: plot-on-time-by-time-and-airport
 #| fig-width: 8
@@ -430,11 +432,16 @@ ggplot(
   theme_minimal()
 ```
 
-***Verifier Task***: Add your short credible-source quote here.
+***Verifier Task***
+> The ripple effect of an earlier delay at downstream airports is referred to as delay propagation. -- [FAA Delay Propagation](https://aspmhelp.faa.gov/index/Types_of_Delay.html#Late_Arrival_Delay)
 
-> Replace this sentence with a short quote from a credible source showing that flight delays can accumulate or propagate later in the day.
+This is the definition of delay propagation from the FAA. It explains how a delay at one stage of a flight can cause subsequent delays, which is relevant to understanding how on-time departure percentages can be affected by the time of day and airport.
+> Delay propagation occurs when a delay at a flight stage causes a ripple effect in the subsequent stages of a flight. Delays propagate into and out of an airport. -- [FAA Delay Propagation](https://aspmhelp.faa.gov/index/Delay_Propagation.html)
 
-* Mapping airport to both color and linetype is useful because linetype still separates the airport lines if the plot is printed in grayscale or viewed by someone who has difficulty distinguishing colors.
+This shows that delay propagation can affect both the departure and arrival stages of a flight, and it can occur at any airport, indicating that the on-time departure percentages can decline over the course of the day.
+
+##### 3.6c What does line type protect against that color alone does not?
+* Mapping airport to both color and linetype is useful because linetype still separates the airport lines if the plot is printed in grayscale or viewed by someone who is colorblind. Color alone would not provide this separation in those cases.
 
 ---
 
