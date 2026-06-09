@@ -619,7 +619,7 @@ The most useful visualisation for me was the horizonal, stacked bar chart that w
 Write your own 3–5 sentence reflection here.
 
 **Triona:**
-Write your own 3–5 sentence reflection here.
+Seeing the data in a chart rather than in a table for 3.8 bubble plot really showed accuracy of the expected on-time percentage. It was easier to see through the chart how consistent each airline is when comparing the expected and observed on-time percentage. I have learned that the raw on-time departure ranking can be misleading because it does not account for the different circumstances that airlines face, such as their dominant airport and the time of day they operate. The bubble plot helped to reveal which airlines performed better or worse than expected based on their airport-hour mix, providing a more nuanced understanding of their punctuality performance. Through this chart, it also shows visually how busy each airline is and how that relates to their performance, which is hard to see in a table format.
 
 **Danial:**
 Write your own 3–5 sentence reflection here.
@@ -637,33 +637,20 @@ We used ChatGPT as the team's chat-based AI tool. A useful suggestion was to spl
 
 ## 4.2 Each Member's Role and Contributions
 
-* Jabier: Coder
+* Jabier: Coder + AI Liaison
 
-  * Typed and edited the canonical QMD file.
-  * Managed the folder structure and ensured that file paths were project-relative.
-  * Checked that the code chunks ran and that the QMD rendered without errors.
+  * Typed and edited the canonical QMD file.Checked that the code chunks ran and that the QMD rendered without errors.
+  * Asked the AI assistant for help with code structure and explanations.
+  * Logged the AI interactions and identified which suggestions were useful.
 
-* Matthew: Navigator
+* Matthew: Navigator + Verifier
 
   * Read the task instructions and kept the team on track.
-  * Planned the coding strategy for each visualization.
+  * Verified the code and outputs for each task, checking for correctness and consistency.
   * Checked that all required questions were attempted.
 
-* Triona: Verifier
+* Triona: Constructive Critic + Reporter
 
-  * Completed the verifier tasks using independent checks.
-  * Cross-checked row counts, missing values, percentages, and weighted averages.
-  * Wrote verification notes for the Coder to merge into the QMD.
-
-* Danial: Constructive Critic + Reporter
-
-  * Reviewed explanations and verification notes before merging.
-  * Suggested improvements to clarity, structure, and wording.
+  * Reviewed explanations and verification notes for clarity and completeness.
+  * Suggested improvements to the interpretation and reflection sections.
   * Acted as the team spokesperson for the instructor checkpoint.
-  * Confirmed that the final ZIP archive matched the submission requirements.
-
-* Habib: AI Liaison
-
-  * Queried the AI assistant for help with code structure and explanations.
-  * Logged the AI interactions.
-  * Identified which AI suggestions were useful and which needed review or correction.
