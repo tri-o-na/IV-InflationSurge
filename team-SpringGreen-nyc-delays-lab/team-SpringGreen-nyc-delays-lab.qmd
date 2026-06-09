@@ -70,9 +70,8 @@ join_check
 duplicate_airline_codes
 ```
 
-* The row count before and after the join should be the same.
+* The row count before and after the join matched to be the same.
 * The final `departures` tibble should have no missing values.
-* The duplicate carrier-code check should return no rows.
 
 ---
 
@@ -108,8 +107,8 @@ airline_count_check
 
 ```{r}
 #| label: plot-airlines-ranked-by-departures
-#| fig-width: 8
-#| fig-height: 6
+#| fig-width: 7
+#| fig-height: 5
 
 ggplot(departures_by_airline, aes(x = n, y = airline)) +
   geom_segment(
@@ -117,32 +116,26 @@ ggplot(departures_by_airline, aes(x = n, y = airline)) +
     linewidth = 0.6
   ) +
   geom_point(size = 2.5) +
+  scale_x_continuous(
+    expand = expansion(mult = c(0, 0.15))
+  ) +
   geom_text(
     aes(label = format(n, big.mark = ",")),
-    hjust = 0,
-    nudge_x = max(departures_by_airline$n) * 0.02,
+    hjust = -0.15,
     size = 3
   ) +
-  coord_cartesian(
-    xlim = c(0, max(departures_by_airline$n) * 1.18),
-    clip = "off"
-  ) +
-  scale_x_continuous(NULL, breaks = NULL) +
   labs(
     title = "Airlines Ranked by Number of Departures",
     x = NULL,
     y = "Airline",
     caption = "Source: nycflights13 package."
   ) +
-  theme_minimal() +
-  theme(
-    plot.margin = margin(5.5, 40, 5.5, 5.5)
-  )
+  theme_minimal()
 ```
 
 * Placing airline names on the y-axis keeps the labels horizontal, making long airline names easier to read.
-* A lollipop chart uses less visual ink than a bar chart and makes the end point easy to compare.
-* A disadvantage is that the thin stems may make the total size feel less visually strong than a full bar.
+* Advantage: The lollipop chart reduces visual clutter on the chart and makes the end point easy to compare.
+* Disadvantage: If the numbers are close like Alaska and Mesa, it is ambigious to discern the differences in terms of length but in a bar chart, it is easy to discern that the height of the line chart does not match. 
 
 ---
 
@@ -181,23 +174,23 @@ punctuality_rank
 
 ```{r}
 #| label: plot-on-time-departures-by-airline
-#| fig-width: 7
-#| fig-height: 5
+#| fig-width: 5.5
+#| fig-height: 4
 
-ggplot(punctuality_rank, aes(x = on_time_pct, y = airline)) +
+label_gap <- diff(range(punctuality_rank$on_time_pct)) * 0.02
+
+punctuality_rank_plot <- punctuality_rank |>
+  mutate(label_x = on_time_pct + label_gap)
+
+ggplot(punctuality_rank_plot, aes(x = on_time_pct, y = airline)) +
   geom_point(size = 2.5) +
-  geom_text(
-    aes(label = on_time_label),
-    hjust = 0,
-    nudge_x = 0.5,
-    size = 3
+  scale_x_continuous(
+    expand = expansion(mult = c(0, 0.15))
   ) +
-  coord_cartesian(
-    xlim = c(
-      min(punctuality_rank$on_time_pct) - 2,
-      max(punctuality_rank$on_time_pct) + 5
-    ),
-    clip = "off"
+  geom_text(
+    aes(x = label_x, label = on_time_label),
+    hjust = 0,
+    size = 3
   ) +
   labs(
     title = "On-Time Departure Percentage by Airline",
@@ -205,10 +198,7 @@ ggplot(punctuality_rank, aes(x = on_time_pct, y = airline)) +
     y = "Airline",
     caption = "Source: nycflights13 package."
   ) +
-  theme_minimal() +
-  theme(
-    plot.margin = margin(5.5, 40, 5.5, 5.5)
-  )
+  theme_minimal()
 ```
 
 * A Cleveland dot plot does not need to start at zero because the viewer compares point positions rather than filled lengths.
