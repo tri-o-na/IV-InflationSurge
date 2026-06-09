@@ -268,7 +268,7 @@ airport_mix <- departures |>
   ungroup() |>
   mutate(
     airline = factor(airline, levels = airline_order_by_punctuality),
-    pct_label = if_else(pct >= 5, paste0(round(pct), "%"), "")
+    pct_label = if_else(pct>=5, paste0(round(pct), "%"), "")
   )
 
 airport_mix
@@ -301,7 +301,7 @@ ggplot(airport_mix, aes(x = pct, y = airline, fill = airport)) +
   geom_text(
     aes(label = pct_label),
     position = position_stack(vjust = 0.5),
-    size = 3
+    size = 2.5
   ) +
   labs(
     title = "Airport Mix by Airline",
@@ -327,8 +327,7 @@ busiest_dominant_pct <- busiest_dominant$pct[1]
 busiest_dominant
 ```
 
-* The busiest airline departs most from `r busiest_dominant_airport`.
-* Its dominant-airport share is `r round(busiest_dominant_pct, 1)`%, so its airport mix is strongly concentrated around one main airport.
+* Based on the stacked bar chart, the busiest airline ExpressJet departs most from Newark, with the share being lopsided of 81% compared to the 16% from LaGuardia and less than 5% from JFK.
 
 ---
 
