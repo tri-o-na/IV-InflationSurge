@@ -1,0 +1,697 @@
+---
+title: "Week 06 Lab: Airline On-Time Departure Record from New York City-Area Airports"
+author: "Group SpringGreen: Jabier, Matthew, Triona, Habib, Danial"
+date: "2026-06-09"
+format: html
+engine: knitr
+html:
+    toc: true
+    number-sections: true
+---
+
+# 3. Visualizing On-Time Departures from New York City-Area Airports
+
+## Setup flight dataset
+
+```{r}
+#| label: setup
+#| message: false
+
+library(tidyverse)
+library(nycflights13)
+library(ggrepel)
+```
+
+## 3.1 Data Preparation
+
+```{r}
+#| label: prepare-departures
+
+carriers_lookup <- read_csv("carriers.csv", show_col_types = FALSE)
+
+departures_unjoined <- flights |>
+  filter(!is.na(dep_delay)) |>
+  transmute(
+    airline_code = carrier,
+    airport_code = origin,
+    airport = recode(
+      airport_code,
+      EWR = "Newark",
+      LGA = "LaGuardia",
+      .default = airport_code
+    ),
+    hour = hour,
+    on_time = dep_delay < 15
+  )
+
+departures <- departures_unjoined |>
+  left_join(carriers_lookup, by = "airline_code") |>
+  select(airline, airport, hour, on_time)
+
+head(departures)
+```
+
+***Verifier Task***: Check that the join did not add rows and that there are no missing values.
+
+```{r}
+#| label: verify-departures-join
+
+join_check <- tibble(
+  rows_before_join = nrow(departures_unjoined),
+  rows_after_join = nrow(departures),
+  missing_values_after_join = sum(is.na(departures))
+)
+
+join_check
+
+duplicate_carrier_codes <- carriers_lookup |>
+  count(airline_code) |>
+  filter(n > 1)
+
+duplicate_carrier_codes
+```
+
+* The row count before and after the join should be the same.
+* The final `departures` tibble should have no missing values.
+* The duplicate carrier-code check should return no rows.
+
+---
+
+## 3.2 Airlines Ranked by Departures
+
+```{r}
+#| label: summarize-departures-by-airline
+
+departures_by_airline <- departures |>
+  summarize(
+    n = n(),
+    on_time_pct = mean(on_time) * 100,
+    .by = airline
+  ) |>
+  mutate(airline = fct_reorder(airline, n))
+
+departures_by_airline
+```
+
+***Verifier Task***: Confirm that the airline counts add up to the number of rows in `departures`.
+
+```{r}
+#| label: verify-airline-counts
+
+airline_count_check <- tibble(
+  sum_airline_counts = sum(departures_by_airline$n),
+  departure_rows = nrow(departures),
+  counts_match = sum(departures_by_airline$n) == nrow(departures)
+)
+
+airline_count_check
+```
+
+```{r}
+#| label: plot-airlines-ranked-by-departures
+#| fig-width: 8
+#| fig-height: 6
+
+ggplot(departures_by_airline, aes(x = n, y = airline)) +
+  geom_segment(
+    aes(x = 0, xend = n, y = airline, yend = airline),
+    linewidth = 0.6
+  ) +
+  geom_point(size = 2.5) +
+  geom_text(
+    aes(label = format(n, big.mark = ",")),
+    hjust = 0,
+    nudge_x = max(departures_by_airline$n) * 0.02,
+    size = 3
+  ) +
+  coord_cartesian(
+    xlim = c(0, max(departures_by_airline$n) * 1.18),
+    clip = "off"
+  ) +
+  scale_x_continuous(NULL, breaks = NULL) +
+  labs(
+    title = "Airlines Ranked by Number of Departures",
+    x = NULL,
+    y = "Airline",
+    caption = "Source: nycflights13 package."
+  ) +
+  theme_minimal() +
+  theme(
+    plot.margin = margin(5.5, 40, 5.5, 5.5)
+  )
+```
+
+* Placing airline names on the y-axis keeps the labels horizontal, making long airline names easier to read.
+* A lollipop chart uses less visual ink than a bar chart and makes the end point easy to compare.
+* A disadvantage is that the thin stems may make the total size feel less visually strong than a full bar.
+
+---
+
+## 3.3 On-Time Departures by Airline
+
+```{r}
+#| label: prepare-airline-punctuality-ranking
+
+airlines_1000 <- departures_by_airline |>
+  filter(n >= 1000) |>
+  mutate(airline = fct_reorder(airline, on_time_pct))
+
+punctuality_rank <- airlines_1000 |>
+  arrange(desc(on_time_pct)) |>
+  mutate(
+    rank = row_number(),
+    on_time_label = paste0(round(on_time_pct, 1), "%")
+  )
+
+busiest_airline <- departures_by_airline |>
+  slice_max(n, n = 1, with_ties = FALSE) |>
+  pull(airline) |>
+  as.character()
+
+busiest_rank <- punctuality_rank |>
+  filter(as.character(airline) == busiest_airline) |>
+  pull(rank)
+
+bottom_punctual_airline <- punctuality_rank |>
+  slice_min(on_time_pct, n = 1, with_ties = FALSE) |>
+  pull(airline) |>
+  as.character()
+
+punctuality_rank
+```
+
+```{r}
+#| label: plot-on-time-departures-by-airline
+#| fig-width: 7
+#| fig-height: 5
+
+ggplot(punctuality_rank, aes(x = on_time_pct, y = airline)) +
+  geom_point(size = 2.5) +
+  geom_text(
+    aes(label = on_time_label),
+    hjust = 0,
+    nudge_x = 0.5,
+    size = 3
+  ) +
+  coord_cartesian(
+    xlim = c(
+      min(punctuality_rank$on_time_pct) - 2,
+      max(punctuality_rank$on_time_pct) + 5
+    ),
+    clip = "off"
+  ) +
+  labs(
+    title = "On-Time Departure Percentage by Airline",
+    x = "On-time departure percentage",
+    y = "Airline",
+    caption = "Source: nycflights13 package."
+  ) +
+  theme_minimal() +
+  theme(
+    plot.margin = margin(5.5, 40, 5.5, 5.5)
+  )
+```
+
+* A Cleveland dot plot does not need to start at zero because the viewer compares point positions rather than filled lengths.
+* A bar chart or lollipop chart should start at zero because the visual length represents the size of the value.
+* The busiest airline is `r busiest_airline`. In the punctuality ranking, it appears at rank `r busiest_rank`.
+* The airline at the bottom of the punctuality ranking is `r bottom_punctual_airline`.
+
+***Verifier Task***: Confirm the busiest airline's on-time percentage directly from `departures`.
+
+```{r}
+#| label: verify-busiest-airline-on-time-pct
+
+busiest_from_summary <- departures_by_airline |>
+  filter(as.character(airline) == busiest_airline) |>
+  select(airline, n, on_time_pct)
+
+busiest_direct_check <- departures |>
+  filter(airline == busiest_airline) |>
+  summarize(
+    airline = busiest_airline,
+    n = n(),
+    direct_on_time_pct = mean(on_time) * 100
+  )
+
+busiest_from_summary
+busiest_direct_check
+```
+
+---
+
+## 3.4 Airport Mix by Airline
+
+```{r}
+#| label: prepare-airport-mix
+
+airline_order_by_punctuality <- airlines_1000 |>
+  arrange(on_time_pct) |>
+  pull(airline) |>
+  as.character()
+
+airport_mix <- departures |>
+  filter(airline %in% airline_order_by_punctuality) |>
+  count(airline, airport, name = "n") |>
+  group_by(airline) |>
+  mutate(
+    total = sum(n),
+    pct = n / total * 100
+  ) |>
+  ungroup() |>
+  mutate(
+    airline = factor(airline, levels = airline_order_by_punctuality),
+    pct_label = if_else(pct >= 5, paste0(round(pct), "%"), "")
+  )
+
+airport_mix
+```
+
+***Verifier Task***: Confirm that each airline's airport percentages sum to 100%.
+
+```{r}
+#| label: verify-airport-mix-percentages
+
+airport_mix_check <- airport_mix |>
+  summarize(total_pct = sum(pct), .by = airline)
+
+airport_mix_check
+
+all.equal(
+  airport_mix_check$total_pct,
+  rep(100, nrow(airport_mix_check)),
+  tolerance = 1e-8
+)
+```
+
+```{r}
+#| label: plot-airport-mix-by-airline
+#| fig-width: 8
+#| fig-height: 5
+
+ggplot(airport_mix, aes(x = pct, y = airline, fill = airport)) +
+  geom_col(width = 0.75) +
+  geom_text(
+    aes(label = pct_label),
+    position = position_stack(vjust = 0.5),
+    size = 3
+  ) +
+  labs(
+    title = "Airport Mix by Airline",
+    x = "Percentage of airline departures",
+    y = "Airline",
+    fill = "Airport",
+    caption = "Source: nycflights13 package."
+  ) +
+  theme_minimal()
+```
+
+```{r}
+#| label: busiest-airline-dominant-airport
+
+busiest_dominant <- airport_mix |>
+  filter(as.character(airline) == busiest_airline) |>
+  slice_max(pct, n = 1, with_ties = FALSE) |>
+  select(airport, pct)
+
+busiest_dominant_airport <- busiest_dominant$airport[1]
+busiest_dominant_pct <- busiest_dominant$pct[1]
+
+busiest_dominant
+```
+
+* The busiest airline departs most from `r busiest_dominant_airport`.
+* Its dominant-airport share is `r round(busiest_dominant_pct, 1)`%, so its airport mix is strongly concentrated around one main airport.
+
+---
+
+## 3.5 On-Time Departures by Airport
+
+```{r}
+#| label: summarize-on-time-by-airport
+
+departures_by_airport <- departures |>
+  summarize(
+    n = n(),
+    on_time_pct = mean(on_time) * 100,
+    .by = airport
+  ) |>
+  arrange(on_time_pct)
+
+departures_by_airport
+```
+
+***Verifier Task***: Compare the weighted and unweighted airport averages.
+
+```{r}
+#| label: verify-airport-weighted-average
+
+overall_on_time_pct <- mean(departures$on_time) * 100
+
+weighted_airport_on_time_pct <- weighted.mean(
+  departures_by_airport$on_time_pct,
+  departures_by_airport$n
+)
+
+unweighted_airport_on_time_pct <- mean(departures_by_airport$on_time_pct)
+
+airport_average_check <- tibble(
+  overall_on_time_pct = overall_on_time_pct,
+  weighted_airport_on_time_pct = weighted_airport_on_time_pct,
+  unweighted_airport_on_time_pct = unweighted_airport_on_time_pct,
+  unweighted_difference = unweighted_airport_on_time_pct - overall_on_time_pct,
+  weighted_matches_overall = isTRUE(
+    all.equal(weighted_airport_on_time_pct, overall_on_time_pct)
+  )
+)
+
+airport_average_check
+```
+
+```{r}
+#| label: airport-context-for-busiest-airline
+
+lowest_on_time_airport <- departures_by_airport |>
+  slice_min(on_time_pct, n = 1, with_ties = FALSE) |>
+  pull(airport)
+
+lowest_on_time_airport
+busiest_dominant_airport
+```
+
+* The weighted airport average matches the overall on-time percentage because airports with more departures should contribute more to the overall rate.
+* The unweighted average is different because it treats each airport equally, even though the airports have different numbers of departures.
+* The busiest airline's dominant airport is `r busiest_dominant_airport`.
+* The airport with the lowest on-time percentage is `r lowest_on_time_airport`.
+* If these are the same airport, the busiest airline's raw punctuality rank may partly reflect where it flies rather than only the airline's own performance.
+
+---
+
+## 3.6 On-Time Departures by Time of Day and Airport
+
+```{r}
+#| label: summarize-on-time-by-airport-hour
+
+on_time_by_airport_hour <- departures |>
+  summarize(
+    n = n(),
+    on_time_pct = mean(on_time) * 100,
+    .by = c(airport, hour)
+  )
+
+on_time_by_airport_hour
+```
+
+```{r}
+#| label: plot-on-time-by-time-and-airport
+#| fig-width: 8
+#| fig-height: 5
+
+ggplot(
+  on_time_by_airport_hour,
+  aes(x = hour, y = on_time_pct, color = airport, linetype = airport)
+) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2) +
+  scale_x_continuous(breaks = 5:23) +
+  labs(
+    title = "On-Time Departures by Time of Day and Airport",
+    x = "Scheduled departure hour",
+    y = "On-time departure percentage",
+    color = "Airport",
+    linetype = "Airport",
+    caption = "Source: nycflights13 package."
+  ) +
+  theme_minimal()
+```
+
+***Verifier Task***: Add your short credible-source quote here.
+
+> Replace this sentence with a short quote from a credible source showing that flight delays can accumulate or propagate later in the day.
+
+* Mapping airport to both color and linetype is useful because linetype still separates the airport lines if the plot is printed in grayscale or viewed by someone who has difficulty distinguishing colors.
+
+---
+
+## 3.7 Schedule Mix by Airline
+
+```{r}
+#| label: prepare-schedule-mix
+
+schedule_mix <- departures |>
+  filter(airline %in% airline_order_by_punctuality) |>
+  count(airline, hour, name = "n") |>
+  group_by(airline) |>
+  complete(hour = 5:23, fill = list(n = 0)) |>
+  mutate(
+    total = sum(n),
+    pct = n / total * 100
+  ) |>
+  ungroup() |>
+  mutate(
+    airline = factor(airline, levels = airline_order_by_punctuality)
+  )
+
+schedule_mix
+```
+
+***Verifier Task***: Confirm that each airline's hourly percentages sum to 100%.
+
+```{r}
+#| label: verify-schedule-mix-percentages
+
+schedule_mix_check <- schedule_mix |>
+  summarize(total_pct = sum(pct), .by = airline)
+
+schedule_mix_check
+
+all.equal(
+  schedule_mix_check$total_pct,
+  rep(100, nrow(schedule_mix_check)),
+  tolerance = 1e-8
+)
+```
+
+```{r}
+#| label: plot-schedule-mix-heatmap
+#| fig-width: 9
+#| fig-height: 5
+
+ggplot(schedule_mix, aes(x = hour, y = airline, fill = pct)) +
+  geom_tile(color = "white", linewidth = 0.2) +
+  scale_x_continuous(breaks = 5:23) +
+  labs(
+    title = "Schedule Mix by Airline",
+    x = "Scheduled departure hour",
+    y = "Airline",
+    fill = "% of airline departures",
+    caption = "Source: nycflights13 package."
+  ) +
+  theme_minimal()
+```
+
+```{r}
+#| label: busiest-airline-schedule-summary
+
+busiest_schedule_summary <- schedule_mix |>
+  filter(as.character(airline) == busiest_airline) |>
+  summarize(
+    morning_pct = sum(pct[hour <= 10]),
+    afternoon_pct = sum(pct[hour >= 11 & hour <= 16]),
+    evening_pct = sum(pct[hour >= 17])
+  )
+
+busiest_schedule_summary
+```
+
+* The heatmap shows whether airlines concentrate their departures in specific hours.
+* The busiest airline, `r busiest_airline`, does not need to be interpreted only from its raw on-time percentage because its airport and time mix may affect its ranking.
+* Based on the schedule summary, `r busiest_airline` has `r round(busiest_schedule_summary$evening_pct, 1)`% of its departures from 17:00 onward.
+* If this percentage is not unusually high, then departure time alone does not fully explain its raw punctuality rank.
+
+---
+
+## 3.8 Observed versus Expected On-Time Departure Percentage
+
+```{r}
+#| label: compute-airport-hour-baselines
+
+slots <- departures |>
+  summarize(
+    n = n(),
+    baseline_on_time_pct = mean(on_time) * 100,
+    .by = c(airport, hour)
+  )
+
+slots
+```
+
+```{r}
+#| label: compute-airline-performance
+
+airline_performance <- departures |>
+  left_join(slots, by = c("airport", "hour")) |>
+  summarize(
+    n = n(),
+    on_time_pct = mean(on_time) * 100,
+    expected_on_time_pct = mean(baseline_on_time_pct),
+    .by = airline
+  ) |>
+  filter(n >= 1000) |>
+  left_join(
+    departures |>
+      count(airline, airport) |>
+      slice_max(n, n = 1, by = airline, with_ties = FALSE) |>
+      select(airline, dominant_airport = airport),
+    by = "airline"
+  ) |>
+  mutate(
+    observed_minus_expected = on_time_pct - expected_on_time_pct
+  )
+
+airline_performance
+```
+
+```{r}
+#| label: plot-observed-vs-expected-on-time
+#| fig-width: 8
+#| fig-height: 6
+
+bubble_limits <- range(
+  c(
+    airline_performance$expected_on_time_pct,
+    airline_performance$on_time_pct
+  )
+) + c(-2, 2)
+
+ggplot(
+  airline_performance,
+  aes(
+    x = expected_on_time_pct,
+    y = on_time_pct,
+    size = n,
+    color = dominant_airport,
+    label = airline
+  )
+) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed") +
+  geom_point(alpha = 0.75) +
+  geom_text_repel(
+    show.legend = FALSE,
+    max.overlaps = Inf
+  ) +
+  scale_size_area(max_size = 12, name = "Departures") +
+  coord_equal(
+    xlim = bubble_limits,
+    ylim = bubble_limits
+  ) +
+  labs(
+    title = "Observed versus Expected On-Time Departure Percentage",
+    x = "Expected on-time percentage from airport-hour mix",
+    y = "Observed on-time percentage",
+    color = "Dominant airport",
+    caption = "Source: nycflights13 package."
+  ) +
+  theme_minimal()
+```
+
+---
+
+## 3.9 Summary and Interpretation
+
+```{r}
+#| label: compare-busiest-and-bottom-airlines
+
+busiest_performance <- airline_performance |>
+  filter(airline == busiest_airline)
+
+bottom_performance <- airline_performance |>
+  slice_min(on_time_pct, n = 1, with_ties = FALSE)
+
+comparison_summary <- bind_rows(
+  busiest_performance |>
+    mutate(group = "Busiest airline"),
+  bottom_performance |>
+    mutate(group = "Bottom punctuality ranking")
+) |>
+  select(
+    group,
+    airline,
+    n,
+    dominant_airport,
+    on_time_pct,
+    expected_on_time_pct,
+    observed_minus_expected
+  )
+
+comparison_summary
+```
+
+* The busiest airline is `r busiest_performance$airline`. Its observed on-time percentage is `r round(busiest_performance$on_time_pct, 1)`%, while its expected percentage from its airport-hour mix is `r round(busiest_performance$expected_on_time_pct, 1)`%.
+* Because it is above the equality line, its observed punctuality is better than what its airport-hour circumstances would predict.
+* The airline at the bottom of the punctuality ranking is `r bottom_performance$airline`. Its observed on-time percentage is `r round(bottom_performance$on_time_pct, 1)`%, while its expected percentage is `r round(bottom_performance$expected_on_time_pct, 1)`%.
+* If both airlines have similar expected percentages but different observed percentages, the gap suggests that airport-hour circumstances do not explain everything.
+
+### Part A: What does the  on-time departure ranking reveal, and what does it obscure once airport-hour circumstances are considered?
+
+* The raw on-time departure ranking reveals which airlines had higher or lower punctuality before adjustment.
+* However, it can obscure the fact that airlines operate from different airports and at different times of day.
+* Comparing observed and expected on-time percentages shows whether an airline performed better or worse than the baseline for the airport-hour circumstances it faced.
+
+### Personal Reflections
+
+**Jabier:**
+Write your own 3–5 sentence reflection here.
+
+**Matthew:**
+Write your own 3–5 sentence reflection here.
+
+**Triona:**
+Write your own 3–5 sentence reflection here.
+
+**Danial:**
+Write your own 3–5 sentence reflection here.
+
+**Habib:**
+Write your own 3–5 sentence reflection here.
+
+---
+
+# 4. Completing Your Submission
+
+## 4.1 Reflect on AI Use
+
+We used ChatGPT as the team's chat-based AI tool. A useful suggestion was to split the task into separate preparation, plotting, verification, and interpretation chunks so that the QMD structure followed the lab sequence clearly. The team still reviewed the output carefully because AI suggestions can be incomplete or incompatible with the package policy. For example, we avoided using non-ggplot plotting systems and kept the work within tidyverse, `nycflights13`, and `ggrepel`.
+
+## 4.2 Each Member's Role and Contributions
+
+* Jabier: Coder
+
+  * Typed and edited the canonical QMD file.
+  * Managed the folder structure and ensured that file paths were project-relative.
+  * Checked that the code chunks ran and that the QMD rendered without errors.
+
+* Matthew: Navigator
+
+  * Read the task instructions and kept the team on track.
+  * Planned the coding strategy for each visualization.
+  * Checked that all required questions were attempted.
+
+* Triona: Verifier
+
+  * Completed the verifier tasks using independent checks.
+  * Cross-checked row counts, missing values, percentages, and weighted averages.
+  * Wrote verification notes for the Coder to merge into the QMD.
+
+* Danial: Constructive Critic + Reporter
+
+  * Reviewed explanations and verification notes before merging.
+  * Suggested improvements to clarity, structure, and wording.
+  * Acted as the team spokesperson for the instructor checkpoint.
+  * Confirmed that the final ZIP archive matched the submission requirements.
+
+* Habib: AI Liaison
+
+  * Queried the AI assistant for help with code structure and explanations.
+  * Logged the AI interactions.
+  * Identified which AI suggestions were useful and which needed review or correction.
