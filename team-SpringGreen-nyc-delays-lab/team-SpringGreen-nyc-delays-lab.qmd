@@ -29,26 +29,25 @@ library(ggrepel)
 
 carriers_lookup <- read_csv("carriers.csv", show_col_types = FALSE)
 
-departures_unjoined <- flights |>
+departures_before_join <- flights |>
   filter(!is.na(dep_delay)) |>
   transmute(
     airline_code = carrier,
     airport_code = origin,
-    airport = recode(
-      airport_code,
-      EWR = "Newark",
-      LGA = "LaGuardia",
-      .default = airport_code
+    airport = replace_values(
+      origin,
+      "EWR" ~ "Newark",
+      "LGA" ~ "LaGuardia"
     ),
     hour = hour,
     on_time = dep_delay < 15
   )
 
-departures <- departures_unjoined |>
+departures <- departures_before_join |>
   left_join(carriers_lookup, by = "airline_code") |>
   select(airline, airport, hour, on_time)
 
-head(departures)
+departures
 ```
 
 ***Verifier Task***: Check that the join did not add rows and that there are no missing values.
@@ -57,18 +56,18 @@ head(departures)
 #| label: verify-departures-join
 
 join_check <- tibble(
-  rows_before_join = nrow(departures_unjoined),
+  rows_before_join = nrow(departures_before_join),
   rows_after_join = nrow(departures),
+  same_number_of_rows = nrow(departures_before_join) == nrow(departures),
   missing_values_after_join = sum(is.na(departures))
 )
 
-join_check
-
-duplicate_carrier_codes <- carriers_lookup |>
+duplicate_airline_codes <- carriers_lookup |>
   count(airline_code) |>
   filter(n > 1)
 
-duplicate_carrier_codes
+join_check
+duplicate_airline_codes
 ```
 
 * The row count before and after the join should be the same.
@@ -438,11 +437,16 @@ ggplot(
 ```{r}
 #| label: prepare-schedule-mix
 
+hour_range <- seq(
+  min(departures$hour),
+  max(departures$hour)
+)
+
 schedule_mix <- departures |>
   filter(airline %in% airline_order_by_punctuality) |>
   count(airline, hour, name = "n") |>
   group_by(airline) |>
-  complete(hour = 5:23, fill = list(n = 0)) |>
+  complete(hour = hour_range, fill = list(n = 0)) |>
   mutate(
     total = sum(n),
     pct = n / total * 100
@@ -479,7 +483,7 @@ all.equal(
 
 ggplot(schedule_mix, aes(x = hour, y = airline, fill = pct)) +
   geom_tile(color = "white", linewidth = 0.2) +
-  scale_x_continuous(breaks = 5:23) +
+  scale_x_continuous(breaks = hour_range) +
   labs(
     title = "Schedule Mix by Airline",
     x = "Scheduled departure hour",
