@@ -1,6 +1,6 @@
 ---
 title: "Week 06 Lab: Airline On-Time Departure Record from New York City-Area Airports"
-author: "Group SpringGreen: Jabier, Matthew, Triona, Habib, Danial"
+author: "Group SpringGreen: Jabier, Matthew, Triona"
 date: "2026-06-09"
 format: html
 engine: knitr
@@ -620,12 +620,6 @@ After comparing and observing the expected on-time percentages of the data in th
 
 **Triona:**
 Seeing the data in a chart rather than in a table for 3.8 bubble plot really showed accuracy of the expected on-time percentage. It was easier to see through the chart how consistent each airline is when comparing the expected and observed on-time percentage. I have learned that the raw on-time departure ranking can be misleading because it does not account for the different circumstances that airlines face, such as their dominant airport and the time of day they operate. The bubble plot helped to reveal which airlines performed better or worse than expected based on their airport-hour mix, providing a more nuanced understanding of their punctuality performance. Through this chart, it also shows visually how busy each airline is and how that relates to their performance, which is hard to see in a table format.
-
-**Danial:**
-Write your own 3–5 sentence reflection here.
-
-**Habib:**
-Write your own 3–5 sentence reflection here.
 
 ---
 
