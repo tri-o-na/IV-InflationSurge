@@ -1,0 +1,7 @@
+The source data come from the U.S. Bureau of Labor Statistics Consumer Price Index series covering 2016-2026. The dataset combines selected average price series for food and energy items with CPI index series for vehicles and lodging. 
+
+URL of Dataset:
+https://www.bls.gov/cpi/factsheets/
+
+Original Article Link:
+https://www.pewresearch.org/short-reads/2022/01/24/as-inflation-soars-a-look-at-whats-inside-the-consumer-price-index/

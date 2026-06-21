@@ -1,0 +1,21 @@
+series_id,item,group,series_type,months_available,missing_months,is_complete,omit_reason
+APU0000701111,Flour,Essential food,Average price,47,1,FALSE,Missing month(s) in 2020-2023
+APU0000701312,White rice,Essential food,Average price,47,1,FALSE,Missing month(s) in 2020-2023
+APU0000702111,White bread,Essential food,Average price,48,0,TRUE,NA
+APU0000704111,Bacon,Essential food,Average price,48,0,TRUE,NA
+APU0000706111,Whole chicken,Essential food,Average price,47,1,FALSE,Missing month(s) in 2020-2023
+APU0000708111,Eggs,Essential food,Average price,48,0,TRUE,NA
+APU0000709112,Whole milk,Essential food,Average price,48,0,TRUE,NA
+APU0000711211,Bananas,Essential food,Average price,48,0,TRUE,NA
+APU0000711311,Navel oranges,Essential food,Average price,38,10,FALSE,Missing month(s) in 2020-2023
+APU0000712311,Tomatoes,Essential food,Average price,46,2,FALSE,Missing month(s) in 2020-2023
+APU0000717311,Ground coffee,Essential food,Average price,48,0,TRUE,NA
+APU000072511,Fuel oil,Essential energy and utilities,Average price,48,0,TRUE,NA
+APU000072610,Electricity,Essential energy and utilities,Average price,48,0,TRUE,NA
+APU000074714,Regular gasoline,Essential energy and utilities,Average price,48,0,TRUE,NA
+APU00007471A,Gasoline (all types),Essential energy and utilities,Average price,48,0,TRUE,NA
+CUUR0000SEHB02,Lodging away from home,Vehicle and travel costs,CPI index,48,0,TRUE,NA
+CUUR0000SETA02,Used cars and trucks,Vehicle and travel costs,CPI index,48,0,TRUE,NA
+CUUR0000SETA03,Leased cars and trucks,Vehicle and travel costs,CPI index,20,28,FALSE,Missing month(s) in 2020-2023
+CUUR0000SS45011,New cars,Vehicle and travel costs,CPI index,48,0,TRUE,NA
+CUUR0000SS45021,New trucks,Vehicle and travel costs,CPI index,48,0,TRUE,NA

@@ -1,0 +1,397 @@
+---
+title: "CPI Data Import and Cleaning Pipeline"
+author: "Group SpringGreen: Jabier, Matthew, Triona, Habib, Danial"
+format: html
+engine: knitr
+html:
+  toc: true
+  number-sections: true
+---
+
+# CPI Data Cleaning
+
+This document imports U.S Bureau Of Labor Excel series files, reshapes the monthly values, assigns each item to a designated group, and rebases every retained series to January 2020.
+
+## 1. Setup
+
+### 1.1 Load packages
+
+```{r}
+#| label: setup-packages
+library(tidyverse)
+library(readxl)
+```
+
+### 1.2 Locate raw files
+
+Raw uncleaned excel files will be under `data/raw`. The cleaned outputs will be saved in `data/processed`.
+
+```{r}
+#| label: locate-raw-files
+raw_dir <- "data/raw"
+processed_dir <- "data/processed"
+
+if (!dir.exists(processed_dir)) {
+  dir.create(processed_dir, recursive = TRUE)
+}
+
+raw_files <- list.files(
+  raw_dir,
+  pattern = "\\.xlsx$",
+  full.names = TRUE
+)
+
+if (length(raw_files) == 0) {
+  stop("No .xlsx files found in data/raw. Move the raw data files into data/raw first.")
+}
+
+tibble(source_file = basename(raw_files))
+```
+
+* This confirms that the raw Excel files are available before the cleaning pipeline begins.
+
+## 2. Import BLS Data
+
+### 2.1 Read file metadata
+
+Each Excel file contains metadata above the monthly table. The metadata identifies the item, series type, series ID, area, base period, and available years.
+
+```{r}
+#| label: read-bls-metadata
+get_meta_value <- function(preview, label) {
+  row_id <- which(preview[[1]] == label)
+
+  if (length(row_id) == 0) {
+    return(NA_character_)
+  }
+
+  as.character(preview[[2]][row_id[1]])
+}
+
+read_bls_metadata <- function(path) {
+  preview <- read_excel(
+    path,
+    range = "A1:M25",
+    col_names = FALSE,
+    .name_repair = "minimal"
+  )
+
+  file_type_title <- as.character(preview[[1]][1])
+
+  series_type <- case_when(
+    str_detect(file_type_title, "Average Price Data") ~ "Average price",
+    str_detect(file_type_title, "CPI-U") ~ "CPI index",
+    TRUE ~ "Unknown"
+  )
+
+  tibble(
+    source_file = basename(path),
+    path = path,
+    file_type_title = file_type_title,
+    series_type = series_type,
+    series_id = get_meta_value(preview, "Series Id:"),
+    series_title = get_meta_value(preview, "Series Title:"),
+    area = get_meta_value(preview, "Area:"),
+    item_raw = get_meta_value(preview, "Item:"),
+    base_period = get_meta_value(preview, "Base Period:"),
+    years_available = get_meta_value(preview, "Years:"),
+    table_start_row = if_else(series_type == "Average price", 10L, 12L)
+  )
+}
+
+series_metadata <- map_dfr(raw_files, read_bls_metadata)
+
+series_metadata |>
+  select(source_file, series_id, series_type, item_raw, years_available) |>
+  arrange(series_type, item_raw)
+```
+
+* The metadata preview checks that each file is treated as one CPI item before the monthly values are merged.
+
+### 2.2 Verify metadata
+
+This check should return no rows. Any returned row indicates a file with missing or unrecognised metadata.
+
+```{r}
+#| label: check-metadata
+metadata_issues <- series_metadata |>
+  filter(
+    is.na(series_id) |
+      is.na(item_raw) |
+      series_type == "Unknown"
+  )
+
+metadata_issues
+
+if (nrow(metadata_issues) > 0) {
+  stop("Some files have missing metadata. Check the metadata_issues table above.")
+}
+```
+
+* This prevents incorrectly labelled series without proper metadata from entering the cleaned dataset.
+
+### 2.3 Import monthly values
+
+The BLS files store months in a wide format. This step reshapes the monthly columns into a long format and combines all series into one table.
+
+```{r}
+#| label: import-monthly-values
+read_bls_values <- function(path, table_start_row) {
+  read_excel(
+    path,
+    skip = table_start_row - 1,
+    .name_repair = "minimal"
+  ) |>
+    rename(year = Year) |>
+    pivot_longer(
+      cols = any_of(month.abb),
+      names_to = "month",
+      values_to = "raw_value"
+    ) |>
+    mutate(
+      month_num = match(month, month.abb),
+      year = as.integer(year),
+      raw_value = as.numeric(raw_value),
+      date = as.Date(sprintf("%s-%02d-01", year, month_num))
+    ) |>
+    filter(!is.na(year), !is.na(month_num)) |>
+    select(date, year, month, month_num, raw_value)
+}
+
+cpi_monthly_raw <- series_metadata |>
+  mutate(data = map2(path, table_start_row, read_bls_values)) |>
+  select(-path, -table_start_row) |>
+  unnest(data) |>
+  distinct(series_id, date, .keep_all = TRUE)
+
+cpi_monthly_raw |>
+  count(series_type, item_raw, name = "rows_imported") |>
+  arrange(series_type, item_raw)
+```
+
+* The imported table contains one row per item-month, with the original series metadata attached to each monthly value.
+
+## 3. Prepare Item Labels
+
+### 3.1 Clean item names and assigning groups
+
+```{r}
+#| label: clean-item-names
+cpi_monthly_named <- cpi_monthly_raw |>
+  mutate(
+    item = case_when(
+      item_raw == "Bacon, sliced, per lb. (453.6 gm)" ~ "Bacon",
+      item_raw == "Bananas, per lb. (453.6 gm)" ~ "Bananas",
+      item_raw == "Bread, white, pan, per lb. (453.6 gm)" ~ "White bread",
+      item_raw == "Chicken, fresh, whole, per lb. (453.6 gm)" ~ "Whole chicken",
+      item_raw == "Coffee, 100%, ground roast, all sizes, per lb. (453.6 gm)" ~ "Ground coffee",
+      item_raw == "Eggs, grade A, large, per doz." ~ "Eggs",
+      item_raw == "Flour, white, all purpose, per lb. (453.6 gm)" ~ "Flour",
+      item_raw == "Milk, fresh, whole, fortified, per gal. (3.8 lit)" ~ "Whole milk",
+      item_raw == "Oranges, Navel, per lb. (453.6 gm)" ~ "Navel oranges",
+      item_raw == "Rice, white, long grain, uncooked, per lb. (453.6 gm)" ~ "White rice",
+      item_raw == "Tomatoes, field grown, per lb. (453.6 gm)" ~ "Tomatoes",
+      item_raw == "Electricity per KWH" ~ "Electricity",
+      item_raw == "Fuel oil #2 per gallon (3.785 liters)" ~ "Fuel oil",
+      item_raw == "Gasoline, all types, per gallon/3.785 liters" ~ "Gasoline (all types)",
+      item_raw == "Gasoline, unleaded regular, per gallon/3.785 liters" ~ "Regular gasoline",
+      item_raw == "Used cars and trucks" ~ "Used cars and trucks",
+      item_raw == "Leased cars and trucks" ~ "Leased cars and trucks",
+      item_raw == "New cars" ~ "New cars",
+      item_raw == "New trucks" ~ "New trucks",
+      item_raw == "Other lodging away from home including hotels and motels" ~ "Lodging away from home",
+      TRUE ~ item_raw
+    ),
+    group = case_when(
+      item %in% c(
+        "Bacon", "Bananas", "White bread", "Whole chicken", "Ground coffee",
+        "Eggs", "Flour", "Whole milk", "Navel oranges", "White rice", "Tomatoes"
+      ) ~ "Essential food",
+      item %in% c(
+        "Electricity", "Fuel oil", "Gasoline (all types)", "Regular gasoline"
+      ) ~ "Essential energy and utilities",
+      item %in% c(
+        "Used cars and trucks", "Leased cars and trucks", "New cars",
+        "New trucks", "Lodging away from home"
+      ) ~ "Vehicle and travel costs",
+      TRUE ~ "Unassigned"
+    )
+  )
+
+cpi_monthly_named |>
+  distinct(series_id, item_raw, item, group, series_type) |>
+  arrange(group, item)
+```
+
+### 3.2 Checking unassigned items
+
+This check should return no rows. If an item appears, it needs to be added to the group rules above.
+
+```{r}
+#| label: check-unassigned-items
+cpi_monthly_named |>
+  filter(group == "Unassigned") |>
+  distinct(series_id, item_raw, item, group)
+```
+
+## 4. Filter and Audit Series
+
+### 4.1 Keep the redesign period
+
+Our redesign uses monthly data from January 2020 to December 2023, technically 48 months.
+
+```{r}
+#| label: filter-redesign-period
+start_date <- as.Date("2020-01-01")
+end_date <- as.Date("2023-12-01")
+required_dates <- seq(start_date, end_date, by = "month")
+required_n_months <- length(required_dates)
+
+cpi_2020_2023 <- cpi_monthly_named |>
+  filter(date %in% required_dates)
+
+series_completeness <- cpi_2020_2023 |>
+  group_by(series_id, item, group, series_type) |>
+  summarise(
+    months_available = n_distinct(date[!is.na(raw_value)]),
+    missing_months = required_n_months - months_available,
+    .groups = "drop"
+  ) |>
+  mutate(
+    is_complete = months_available == required_n_months,
+    omit_reason = if_else(is_complete, NA_character_, "Missing month(s) in 2020-2023")
+  )
+
+series_completeness |>
+  arrange(is_complete, group, item)
+```
+
+* This table records how many months are available for each item and flags incomplete series for removal.
+
+### 4.2 Keeping only complete series
+
+Incomplete series are removed to keep comparisons fair. Duplicate simplified items are also removed so each retained item has one series.
+
+```{r}
+#| label: keep-complete-series
+complete_series <- series_completeness |>
+  filter(is_complete) |>
+  pull(series_id)
+
+cpi_2020_2023_complete <- cpi_2020_2023 |>
+  filter(series_id %in% complete_series) |>
+  arrange(item, series_id, date) |>
+  distinct(item, date, .keep_all = TRUE)
+
+cpi_2020_2023_complete |>
+  distinct(series_id, item, group, series_type) |>
+  count(group, name = "items_retained") |>
+  arrange(group)
+```
+
+## 5. Rebase Values
+
+### 5.1 Rebase to January 2020
+
+Food and energy files use average prices, while vehicle and lodging files use CPI index values. Since these raw values are not directly comparable, each series is rebased to its own January 2020 value and expressed as percent change.
+
+```{r}
+#| label: rebase-jan2020
+baseline_values <- cpi_2020_2023_complete |>
+  filter(date == start_date) |>
+  select(series_id, baseline_value = raw_value)
+
+cpi_monthly_clean <- cpi_2020_2023_complete |>
+  left_join(baseline_values, by = "series_id") |>
+  mutate(
+    pct_change_since_jan2020 = ((raw_value - baseline_value) / baseline_value) * 100
+  ) |>
+  arrange(group, item, date)
+```
+
+## 6. Preview Cleaned Data
+
+### 6.1 Retained items
+
+```{r}
+#| label: preview-retained-items
+cpi_monthly_clean |>
+  distinct(series_id, item, group, series_type) |>
+  arrange(group, item)
+```
+
+* This table confirms that each retained item has a clear label, group, and source series type.
+
+### 6.2 Checking monthly row counts
+
+```{r}
+#| label: preview-month-counts
+cpi_monthly_clean |>
+  count(group, item, series_type, name = "months_available") |>
+  arrange(group, item)
+```
+
+* Each retained item should have 48 monthly rows, covering January 2020 to December 2023.
+
+### 6.3 Group counts
+
+```{r}
+#| label: preview-group-counts
+cpi_monthly_clean |>
+  count(group, name = "monthly_rows") |>
+  mutate(items = monthly_rows / required_n_months)
+```
+
+* The group summary checks how many retained items are available in each redesign group.
+
+## 7. Validation Checks
+
+These checks confirm that the cleaned dataset is ready for export.
+
+### 7.1 Checking group assignment
+
+```{r}
+#| label: validate-unassigned
+cpi_monthly_clean |>
+  filter(group == "Unassigned") |>
+  distinct(series_id, item_raw, item, group)
+```
+
+* This output should be empty, meaning every retained item has been assigned to a group.
+
+### 7.2 Checking monthly completeness
+
+```{r}
+#| label: validate-month-counts
+cpi_monthly_clean |>
+  count(series_id, item, name = "months_available") |>
+  filter(months_available != required_n_months)
+```
+
+* This output should be empty, meaning every retained item has all required monthly observations.
+
+### 7.3 Checking January 2020 baseline
+
+```{r}
+#| label: validate-baseline
+cpi_monthly_clean |>
+  filter(date == start_date) |>
+  summarise(
+    min_pct_change = min(pct_change_since_jan2020, na.rm = TRUE),
+    max_pct_change = max(pct_change_since_jan2020, na.rm = TRUE)
+  )
+```
+
+* The minimum and maximum January 2020 percentage changes should both be 0, confirming that the rebasing step worked correctly.
+
+## 8. Export Cleaned Data
+
+The main output is `cpi_monthly_clean.csv`, which stores one row per item-month. The audit file records which series were complete or incomplete.
+
+```{r}
+#| label: export-clean-data
+write_csv(cpi_monthly_clean, file.path(processed_dir, "cpi_monthly_clean.csv"))
+write_csv(series_completeness, file.path(processed_dir, "cpi_series_audit.csv"))
+```
+
+* The cleaned CSV is ready for the visualization stage. The audit CSV documents the filtering decisions made during cleaning.
