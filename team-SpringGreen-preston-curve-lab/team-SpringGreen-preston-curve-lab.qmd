@@ -357,7 +357,7 @@ b.
 
 * The `breaks_log(n = 6)` approach gives reader-friendly tick marks such as 1,000, 3,000, 10,000, and 30,000. This is useful because these values are familiar and easy to read as broad GDP per capita levels.
 * Gapminder-style doubling ticks such as 1,000, 2,000, 4,000, and 8,000 make proportional change clearer. Each step shows that GDP per capita has doubled, which helps readers compare relative differences along the log scale.
-* For this plot, the `breaks_log(n = 6)` approach is simpler and easier for general readers, while the doubling approach is better when the main aim is to highlight repeated proportional increases.
+* Therefore for this plot, the `breaks_log(n = 6)` approach is simpler and easier for general readers, while the doubling approach is better when the main target is to highlight proportional increases.
 
 ## 4.8 Change Size Scale
 
@@ -375,15 +375,10 @@ preston_size_scaled <- preston_log_x +
 preston_size_scaled
 ```
 
-* `scale_size_area()` makes the bubble area proportional to population, which is more appropriate for representing population size.
-* The population legend uses readable labels such as 1M, 10M, 100M, and 1B, making it easier for readers to interpret the bubble sizes.
-* This follows the area principle because readers visually compare the area of circles when interpreting bubble size.
-
 **Verifier Task**: Check the legend size mapping.
 
-* The 100M key should have about ten times the area of the 10M key.
-* This means the diameter should be about $\sqrt{10}$, or 3.16 times larger, not ten times larger.
-* Small differences may occur because screen rendering, legend scaling, and manual measurement are not perfectly precise.
+* The 100M key should have about ten times the area of the 10M key based on physically measuring the diameters of the screen.
+* There are small differences because of screen rendering, legend scaling, and manual measurements are not perfectly precise.
 
 ## 4.9 Change Color Scale
 
@@ -397,11 +392,7 @@ preston_colored <- preston_size_scaled +
 preston_colored
 ```
 
-* The `region` variable is categorical, so a qualitative ColorBrewer palette is appropriate.
-* The colours are used to distinguish regions, not to show ordered intensity or numerical magnitude.
-* The output confirms that there are 7 World Bank regions, matching the 7 colour legend keys shown in the plot.
-
-***Verifier Task***: Confirm that the number of color legend keys matches the number of regions.
+***Verifier Task***: The number of color legend keys matches the number of regions.
 
 ```{r}
 #| label: verify-color-legend-count
@@ -437,9 +428,9 @@ preston_final <- preston_colored +
 preston_final
 ```
 
-* The colour legend should appear above the size legend because region is the main grouping variable readers use when comparing countries.
-* Reversing the size legend is helpful because the largest population example appears first, making the population scale easier to read from large to small.
-* The colour legend should use opaque symbols because faint legend keys are harder to compare, even though the plotted bubbles use transparency to reduce overplotting.
+a. The colour legend should appear above the size legend because region is the main grouping variable readers use when comparing countries.
+b. Reversing the size legend is helpful because the largest population example appears first, making the population scale easier to read from large to small.
+c. The colour legend should use opaque symbols because faint legend keys are harder to compare, even though the plotted bubbles use transparency to reduce overplotting.
 
 ## 4.11 Compare Axis Guides
 
