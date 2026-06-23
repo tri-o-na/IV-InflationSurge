@@ -406,11 +406,6 @@ $ `2024`           &lt;dbl&gt; 107995, 769280888, 42647492, 521764076, 37885849,
 $ `2025`           &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…</code></pre>
 </div>
 </div>
-<ul>
-<li>The three World Bank Excel files were imported from the <code>Data</code> sheet.</li>
-<li>The first three rows were skipped because they contain workbook metadata rather than variable names.</li>
-<li>The 2024 column is used because the 2025 data are not complete yet.</li>
-</ul>
 <p><strong><em>Verifier Task</em></strong>: Confirm that the required columns are present and that the 2024 columns are not empty.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>required_cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Country Name"</span>, <span class="st">"Country Code"</span>, <span class="st">"2024"</span>)</span>
@@ -510,10 +505,6 @@ $pop_2024_not_empty
 6 Albania                     ALB     2377128</code></pre>
 </div>
 </div>
-<ul>
-<li>Each indicator tibble is reduced to the country name, country code, and the relevant 2024 value.</li>
-<li>Renaming the variables at this stage makes the later joins easier to read.</li>
-</ul>
 </section>
 <section id="merge-indicator-data" class="level2">
 <h2 class="anchored" data-anchor-id="merge-indicator-data">3.3 Merge Indicator Data</h2>
@@ -534,29 +525,21 @@ $pop_2024_not_empty
 5 Angola                      AGO         8902.     64.8  37885849
 6 Albania                     ALB        21641.     79.8   2377128</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(countries)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>[1] 266   5</code></pre>
 </div>
-</div>
-<ul>
-<li>The three indicator tibbles are merged into one country-level tibble.</li>
-<li>At this point, each row contains GDP per capita, life expectancy, and population for one country code.</li>
-</ul>
 </section>
 <section id="import-the-world-bank-regions" class="level2">
 <h2 class="anchored" data-anchor-id="import-the-world-bank-regions">3.4 Import the World Bank Regions</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>metadata <span class="ot">&lt;-</span> <span class="fu">read_excel</span>(</span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  gdp_file,</span>
-<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">sheet =</span> <span class="st">"Metadata - Countries"</span></span>
-<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
-<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(</span>
-<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">code =</span> <span class="st">`</span><span class="at">Country Code</span><span class="st">`</span>,</span>
-<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">region =</span> Region</span>
-<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(metadata)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>metadata <span class="ot">&lt;-</span> <span class="fu">read_excel</span>(</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  gdp_file,</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">sheet =</span> <span class="st">"Metadata - Countries"</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">code =</span> <span class="st">`</span><span class="at">Country Code</span><span class="st">`</span>,</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">region =</span> Region</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(metadata)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 6 × 2
   code  region                    
@@ -569,24 +552,20 @@ $pop_2024_not_empty
 6 ALB   Europe &amp; Central Asia     </code></pre>
 </div>
 </div>
-<ul>
-<li>The <code>Metadata - Countries</code> sheet maps country codes to World Bank regions.</li>
-<li>The regional classification is used later for the color aesthetic.</li>
-</ul>
 <p><strong><em>Verifier Task</em></strong>: Check whether all country codes match between the metadata and indicator data.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>metadata_not_in_countries <span class="ot">&lt;-</span> metadata <span class="sc">|&gt;</span></span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">anti_join</span>(countries, <span class="at">by =</span> <span class="st">"code"</span>)</span>
-<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>countries_not_in_metadata <span class="ot">&lt;-</span> countries <span class="sc">|&gt;</span></span>
-<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">anti_join</span>(metadata, <span class="at">by =</span> <span class="st">"code"</span>)</span>
-<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>metadata_not_in_countries</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>metadata_not_in_countries <span class="ot">&lt;-</span> metadata <span class="sc">|&gt;</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span>code <span class="sc">%in%</span> countries<span class="sc">$</span>code)</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>countries_not_in_metadata <span class="ot">&lt;-</span> countries <span class="sc">|&gt;</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span>code <span class="sc">%in%</span> metadata<span class="sc">$</span>code)</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>metadata_not_in_countries</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 0 × 2
 # ℹ 2 variables: code &lt;chr&gt;, region &lt;chr&gt;</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>countries_not_in_metadata</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>countries_not_in_metadata</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 1 × 5
   name           code  gdp_per_cap life_exp   pop
@@ -595,29 +574,29 @@ $pop_2024_not_empty
 </div>
 </div>
 <ul>
-<li>The anti-join outputs help identify whether one table contains country codes not found in the other.</li>
-<li>Empty outputs would mean the codes match perfectly in that direction.</li>
+<li>Since there are 0 rows missing, all country codes in <code>metadata</code> are present in <code>countries</code>.</li>
+<li>The converse is not true, there is one country code in <code>countries</code> that is not present in <code>metadata</code>. The unmatched row is <code>"Not Classified"</code>, which is a placeholder category and hence could not be assigned to any region.</li>
 </ul>
 </section>
 <section id="merge-regions-with-indicators" class="level2">
 <h2 class="anchored" data-anchor-id="merge-regions-with-indicators">3.5 Merge Regions with Indicators</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>countries_before_region_join <span class="ot">&lt;-</span> <span class="fu">nrow</span>(countries)</span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>countries <span class="ot">&lt;-</span> countries <span class="sc">|&gt;</span></span>
-<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(metadata, <span class="at">by =</span> <span class="st">"code"</span>)</span>
-<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>countries_after_region_join <span class="ot">&lt;-</span> <span class="fu">nrow</span>(countries)</span>
-<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>countries_before_region_join</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>countries_before_region_join <span class="ot">&lt;-</span> <span class="fu">nrow</span>(countries)</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>countries <span class="ot">&lt;-</span> countries <span class="sc">|&gt;</span></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(metadata, <span class="at">by =</span> <span class="st">"code"</span>)</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>countries_after_region_join <span class="ot">&lt;-</span> <span class="fu">nrow</span>(countries)</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>countries_before_region_join</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 266</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>countries_after_region_join</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>countries_after_region_join</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 266</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(countries)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(countries)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 6 × 6
   name                        code  gdp_per_cap life_exp       pop region       
@@ -632,23 +611,19 @@ $pop_2024_not_empty
 </div>
 <p><strong><em>Verifier Task</em></strong>: Confirm that the region join did not change the number of rows.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>countries_before_region_join <span class="sc">==</span> countries_after_region_join</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>countries_before_region_join <span class="sc">==</span> countries_after_region_join</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] TRUE</code></pre>
 </div>
 </div>
-<ul>
-<li>A left join is used so the indicator data remain the main table.</li>
-<li>The row-count check confirms that the join added region information without duplicating or removing entries.</li>
-</ul>
 </section>
 <section id="remove-missing-data" class="level2">
 <h2 class="anchored" data-anchor-id="remove-missing-data">3.6 Remove Missing Data</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>countries <span class="ot">&lt;-</span> countries <span class="sc">|&gt;</span></span>
-<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">drop_na</span>()</span>
-<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(countries)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>countries <span class="ot">&lt;-</span> countries <span class="sc">|&gt;</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">drop_na</span>()</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(countries)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 6 × 6
   name                 code  gdp_per_cap life_exp      pop region               
@@ -660,16 +635,15 @@ $pop_2024_not_empty
 5 United Arab Emirates ARE        69702.     83.1 10986400 Middle East &amp; North …
 6 Argentina            ARG        26772.     77.5 45696159 Latin America &amp; Cari…</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(countries)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(countries)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] 188   6</code></pre>
+<pre><code>[1] 188</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ncol</span>(countries) </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 6</code></pre>
 </div>
 </div>
-<ul>
-<li>Rows with missing values are removed before plotting.</li>
-<li>This removes incomplete country records and aggregate regions or income groups that do not have a World Bank region.</li>
-<li>After this step, each point in the plot represents one country or economy with complete 2024 data.</li>
-</ul>
 </section>
 <section id="prepare-country-labels" class="level2">
 <h2 class="anchored" data-anchor-id="prepare-country-labels">3.7 Prepare Country Labels</h2>
@@ -709,10 +683,6 @@ $pop_2024_not_empty
 # ℹ 33 more rows</code></pre>
 </div>
 </div>
-<ul>
-<li>The label column highlights countries at the extremes of GDP per capita, life expectancy, and population.</li>
-<li>Some countries belong to more than one category, so <code>distinct()</code> avoids repeated labels.</li>
-</ul>
 <p><strong><em>Verifier Task</em></strong>: Confirm the final columns and check that no missing values remain.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">setequal</span>(</span>
@@ -738,13 +708,54 @@ $pop_2024_not_empty
 <h1>4. Visualizing the Data</h1>
 <section id="scale-audit" class="level2">
 <h2 class="anchored" data-anchor-id="scale-audit">4.1 Scale Audit</h2>
-<ul>
-<li><p><strong>x-axis:</strong> We used GDP per capita with a continuous log-transformed scale. This is suitable because GDP per capita is strongly right-skewed, so the log scale makes lower- and middle-income countries easier to compare while still keeping high-income countries visible.</p></li>
-<li><p><strong>y-axis:</strong> We used life expectancy with a continuous linear scale. Since life expectancy is measured in years, a linear scale keeps the differences familiar and easy to interpret.</p></li>
-<li><p><strong>size:</strong> We used population with an area-proportional scale. This is appropriate because the area of each bubble should represent population size, rather than making large countries appear visually exaggerated.</p></li>
-<li><p><strong>color:</strong> We used region with a discrete qualitative palette. Region is categorical and unordered, so a qualitative palette is more suitable than a sequential palette.</p></li>
-<li><p><strong>label:</strong> We used selected country codes as direct annotations. A separate label legend was not needed because only selected countries were labelled.</p></li>
-</ul>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Aesthetic</th>
+<th>Variable</th>
+<th>Scale decision</th>
+<th>Justification</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>x</td>
+<td>GDP per capita</td>
+<td>Continuous, log-transformed</td>
+<td>GDP per capita is strongly right-skewed, so a log scale spreads out lower- and middle-income countries while still keeping high-income countries visible.</td>
+</tr>
+<tr class="even">
+<td>y</td>
+<td>Life expectancy</td>
+<td>Continuous, linear</td>
+<td>Life expectancy is already measured on a familiar year scale, so a linear axis keeps differences easy to interpret.</td>
+</tr>
+<tr class="odd">
+<td>size</td>
+<td>Population</td>
+<td>Continuous, area-proportional</td>
+<td>Bubble charts should map population to area rather than radius so that larger countries do not look exaggerated.</td>
+</tr>
+<tr class="even">
+<td>color</td>
+<td>Region</td>
+<td>Discrete, qualitative palette</td>
+<td>Region is categorical and unordered, so a qualitative palette is more appropriate than a sequential palette.</td>
+</tr>
+<tr class="odd">
+<td>label</td>
+<td>Selected country code</td>
+<td>Direct annotation, no legend</td>
+<td>Labels are used only for selected countries, so a separate label legend would not add useful information.</td>
+</tr>
+</tbody>
+</table>
 <p><strong><em>Verifier Task</em></strong>: The final plot should use a logarithmic x-axis, a linear y-axis, area-proportional bubble sizes, a qualitative color palette, and direct country-code labels without a label legend.</p>
 </section>
 <section id="set-up-basic-plot" class="level2">
@@ -848,7 +859,7 @@ $pop_2024_not_empty
 <span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">method =</span> <span class="st">"loess"</span>,</span>
 <span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">formula =</span> y <span class="sc">~</span> x,</span>
 <span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">se =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb47-7"><a href="#cb47-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"grey45"</span>,</span>
+<span id="cb47-7"><a href="#cb47-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"grey"</span>,</span>
 <span id="cb47-8"><a href="#cb47-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">linewidth =</span> <span class="dv">1</span></span>
 <span id="cb47-9"><a href="#cb47-9" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
 <span id="cb47-10"><a href="#cb47-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(</span>

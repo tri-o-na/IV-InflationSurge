@@ -134,10 +134,10 @@ head(metadata)
 ```{r}
 #| label: verify-country-code-matches
 metadata_not_in_countries <- metadata |>
-  anti_join(countries, by = "code")
+  filter(!code %in% countries$code)
 
 countries_not_in_metadata <- countries |>
-  anti_join(metadata, by = "code")
+  filter(!code %in% metadata$code)
 
 metadata_not_in_countries
 countries_not_in_metadata
@@ -177,7 +177,8 @@ countries <- countries |>
   drop_na()
 
 head(countries)
-dim(countries)
+nrow(countries)
+ncol(countries) 
 ```
 
 
@@ -224,16 +225,14 @@ countries |>
 # 4. Visualizing the Data
 
 ## 4.1 Scale Audit
+| Aesthetic | Variable | Scale decision | Justification |
+|---|---|---|---|
+| x | GDP per capita | Continuous, log-transformed | GDP per capita is strongly right-skewed, so a log scale spreads out lower- and middle-income countries while still keeping high-income countries visible. |
+| y | Life expectancy | Continuous, linear | Life expectancy is already measured on a familiar year scale, so a linear axis keeps differences easy to interpret. |
+| size | Population | Continuous, area-proportional | Bubble charts should map population to area rather than radius so that larger countries do not look exaggerated. |
+| color | Region | Discrete, qualitative palette | Region is categorical and unordered, so a qualitative palette is more appropriate than a sequential palette. |
+| label | Selected country code | Direct annotation, no legend | Labels are used only for selected countries, so a separate label legend would not add useful information. |
 
-- **x-axis:** We used GDP per capita with a continuous log-transformed scale. This is suitable because GDP per capita is strongly right-skewed, so the log scale makes lower- and middle-income countries easier to compare while still keeping high-income countries visible.
-
-- **y-axis:** We used life expectancy with a continuous linear scale. Since life expectancy is measured in years, a linear scale keeps the differences familiar and easy to interpret.
-
-- **size:** We used population with an area-proportional scale. This is appropriate because the area of each bubble should represent population size, rather than making large countries appear visually exaggerated.
-
-- **color:** We used region with a discrete qualitative palette. Region is categorical and unordered, so a qualitative palette is more suitable than a sequential palette.
-
-- **label:** We used selected country codes as direct annotations. A separate label legend was not needed because only selected countries were labelled.
 
 ***Verifier Task***: The final plot should use a logarithmic x-axis, a linear y-axis, area-proportional bubble sizes, a qualitative color palette, and direct country-code labels without a label legend.
 
@@ -328,7 +327,7 @@ preston_labeled +
     method = "loess",
     formula = y ~ x,
     se = FALSE,
-    color = "grey45",
+    color = "grey",
     linewidth = 1
   ) +
   geom_smooth(
