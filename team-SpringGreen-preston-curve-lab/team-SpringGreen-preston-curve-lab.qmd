@@ -224,14 +224,16 @@ countries |>
 # 4. Visualizing the Data
 
 ## 4.1 Scale Audit
-| Aesthetic | Variable | Scale decision | Justification |
-|---|---|---|---|
-| x | GDP per capita | Continuous, log-transformed | GDP per capita is strongly right-skewed, so a log scale spreads out lower- and middle-income countries while still keeping high-income countries visible. |
-| y | Life expectancy | Continuous, linear | Life expectancy is already measured on a familiar year scale, so a linear axis keeps differences easy to interpret. |
-| size | Population | Continuous, area-proportional | Bubble charts should map population to area rather than radius so that larger countries do not look exaggerated. |
-| color | Region | Discrete, qualitative palette | Region is categorical and unordered, so a qualitative palette is more appropriate than a sequential palette. |
-| label | Selected country code | Direct annotation, no legend | Labels are used only for selected countries, so a separate label legend would not add useful information. |
 
+- **x-axis:** We used GDP per capita with a continuous log-transformed scale. This is suitable because GDP per capita is strongly right-skewed, so the log scale makes lower- and middle-income countries easier to compare while still keeping high-income countries visible.
+
+- **y-axis:** We used life expectancy with a continuous linear scale. Since life expectancy is measured in years, a linear scale keeps the differences familiar and easy to interpret.
+
+- **size:** We used population with an area-proportional scale. This is appropriate because the area of each bubble should represent population size, rather than making large countries appear visually exaggerated.
+
+- **color:** We used region with a discrete qualitative palette. Region is categorical and unordered, so a qualitative palette is more suitable.
+
+- **label:** We used selected country codes as direct annotations. A separate label legend was not needed as only selected countries were labelled.
 
 ***Verifier Task***: The final plot should use a logarithmic x-axis, a linear y-axis, area-proportional bubble sizes, a qualitative color palette, and direct country-code labels without a label legend.
 
@@ -247,14 +249,14 @@ preston_basic <- ggplot(
     x = gdp_per_cap,
     y = life_exp,
   )
-) +
+    ) +
   geom_point(
-    aes(
-      size = pop,
-      color = region
-    ),
-    alpha = 0.6
-  ) +
+  aes(
+    size = pop,
+    color = region
+  ),
+  alpha = 0.6
+    ) +
   labs(
     title = "Life Expectancy Rises with GDP per Capita, but Unevenly",
     x = "GDP per capita",
@@ -266,8 +268,6 @@ preston_basic <- ggplot(
 preston_basic
 ```
 
-* The basic plot maps one bubble to each country.
-* Transparency helps reduce overplotting where many countries have similar GDP per capita and life expectancy values.
 
 ## 4.3 Add Country Labels
 
@@ -287,8 +287,6 @@ preston_labeled <- preston_basic +
 preston_labeled
 ```
 
-* The country-code labels identify selected countries without labeling every point.
-* `show.legend = FALSE` removes the unnecessary text legend.
 
 ## 4.4 Add Trend Curve
 
@@ -310,41 +308,7 @@ preston_trend <- preston_labeled +
 preston_trend
 ```
 
-* The LOESS curve summarizes the overall Preston-curve pattern.
-* Population is used as a weight so that larger countries influence the curve more strongly.
-* The curve is grey because it describes the full dataset rather than one region.
-
-***Verifier Task***: Temporarily compare the weighted and unweighted trend curves.
-
-```{r}
-#| label: verify-weighted-trend-effect
-#| fig-width: 8
-#| fig-height: 5
-preston_labeled +
-  geom_smooth(
-    aes(weight = pop),
-    method = "loess",
-    formula = y ~ x,
-    se = FALSE,
-    color = "grey",
-    linewidth = 1
-  ) +
-  geom_smooth(
-    method = "loess",
-    formula = y ~ x,
-    se = FALSE,
-    color = "black",
-    linetype = "dashed",
-    linewidth = 0.8
-  ) +
-  labs(
-    title = "Temporary Check: Weighted and Unweighted LOESS Curves",
-    caption = "Grey = population-weighted curve. Dashed black = unweighted curve. Remove this plot from the final presentation if not needed."
-  )
-```
-
-* The two curves are not identical because highly populous countries affect the weighted fit more strongly.
-* This temporary check confirms that the `weight = pop` mapping changes the fitted curve.
+***Verifier Task***: The removed temporary plotted curve confirms that the `weight = pop` mapping changes the fitted curve.
 
 ## 4.5 Add Annotations
 
@@ -355,12 +319,11 @@ preston_labeled +
 preston_annotated <- preston_trend +
   labs(
     title = "The Preston Curve in 2024",
-    subtitle = "Countries with higher GDP per capita generally have longer life expectancy, but the relationship flattens among richer countries.",
-    x = "GDP per capita, PPP (constant 2021 international dollars)",
+    x = "GDP per capita, PPP (constant 2021 international $)",
     y = "Life expectancy at birth (years)",
     color = "World Bank region",
     size = "Population",
-    caption = "Source: World Bank, World Development Indicators, 2026 release. GDP is adjusted using purchasing power parity, so values better reflect differences in local price levels."
+    caption = "Source: International Comparison Program (ICP), World Bank (WB); Date published: May 30, 2024."
   )
 
 preston_annotated
@@ -371,6 +334,7 @@ preston_annotated
 
 ## 4.6 Change x-Axis Scale
 
+a.
 ```{r}
 #| label: change-x-axis-scale
 #| fig-width: 8
@@ -385,9 +349,9 @@ preston_log_x <- preston_annotated +
 preston_log_x
 ```
 
-* A logarithmic x-axis spreads the countries more evenly across the GDP-per-capita range.
-* `label_comma()` is preferred here because it prints clear values such as `1,000` without implying that the figure is in current US dollars.
-* `label_currency()` would look familiar, but it may be less precise because the data are constant PPP-adjusted international dollars rather than ordinary current-dollar prices.
+b.
+* `label_comma()` is preferred here because it prints clear integer values as compared to `label_currency()`.
+* `label_currency()` will show the unneccassary dollar sign on the axis values as the axis labels already consists of the unit, thus `label_comma()` is preferred.
 
 ## 4.7 Reason about the Choice of Logarithmic Axis Ticks
 
