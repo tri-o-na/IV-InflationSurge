@@ -486,8 +486,10 @@ preston_axis_top
     * Checked that the R code chunks ran correctly and that the QMD rendered without errors.
 
 * Matthew: Navigator
-    * Read through the task requirements and kept the team on track.
-    * Determined the overall coding strategy for the visualizations.
+    * Read through the task requirements and kept the team on track by organizing and splitting the tasks for each member.
+    * Determined the overall coding strategy for the visualizations
+    * Made sure the explanations answering the tasks questions were relevant and on point.
+    * Checked that the final deliverable has completed all the tasks requirements.
 
 * Triona: Verifier
     * Completed the verifier tasks using independent code or reasoning.
