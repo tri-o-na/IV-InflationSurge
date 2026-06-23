@@ -54,10 +54,6 @@ glimpse(life_raw)
 glimpse(pop_raw)
 ```
 
-* The three World Bank Excel files were imported from the `Data` sheet.
-* The first three rows were skipped because they contain workbook metadata rather than variable names.
-* The 2024 column is used because the 2025 data are not complete yet.
-
 ***Verifier Task***: Confirm that the required columns are present and that the 2024 columns are not empty.
 
 ```{r}
@@ -106,9 +102,6 @@ head(life)
 head(pop)
 ```
 
-* Each indicator tibble is reduced to the country name, country code, and the relevant 2024 value.
-* Renaming the variables at this stage makes the later joins easier to read.
-
 ## 3.3 Merge Indicator Data
 
 ```{r}
@@ -118,11 +111,7 @@ countries <- gdp |>
   inner_join(pop, by = c("name", "code"))
 
 head(countries)
-dim(countries)
 ```
-
-* The three indicator tibbles are merged into one country-level tibble.
-* At this point, each row contains GDP per capita, life expectancy, and population for one country code.
 
 ## 3.4 Import the World Bank Regions
 
@@ -140,9 +129,6 @@ metadata <- read_excel(
 head(metadata)
 ```
 
-* The `Metadata - Countries` sheet maps country codes to World Bank regions.
-* The regional classification is used later for the color aesthetic.
-
 ***Verifier Task***: Check whether all country codes match between the metadata and indicator data.
 
 ```{r}
@@ -157,8 +143,8 @@ metadata_not_in_countries
 countries_not_in_metadata
 ```
 
-* The anti-join outputs help identify whether one table contains country codes not found in the other.
-* Empty outputs would mean the codes match perfectly in that direction.
+* Since there are 0 rows missing, all country codes in `metadata` are present in `countries`.
+* The converse is not true, there is one country code in `countries` that is not present in `metadata`. The unmatched row is `"Not Classified"`, which is a placeholder category and hence could not be assigned to any region.
 
 ## 3.5 Merge Regions with Indicators
 
@@ -183,9 +169,6 @@ head(countries)
 countries_before_region_join == countries_after_region_join
 ```
 
-* A left join is used so the indicator data remain the main table.
-* The row-count check confirms that the join added region information without duplicating or removing entries.
-
 ## 3.6 Remove Missing Data
 
 ```{r}
@@ -197,9 +180,6 @@ head(countries)
 dim(countries)
 ```
 
-* Rows with missing values are removed before plotting.
-* This removes incomplete country records and aggregate regions or income groups that do not have a World Bank region.
-* After this step, each point in the plot represents one country or economy with complete 2024 data.
 
 ## 3.7 Prepare Country Labels
 
@@ -225,8 +205,6 @@ countries |>
   arrange(code)
 ```
 
-* The label column highlights countries at the extremes of GDP per capita, life expectancy, and population.
-* Some countries belong to more than one category, so `distinct()` avoids repeated labels.
 
 ***Verifier Task***: Confirm the final columns and check that no missing values remain.
 
