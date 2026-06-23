@@ -1,0 +1,1689 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Group Springgreen: Jabier, Matthew, Triona, Habib, Danial">
+<meta name="dcterms.date" content="2026-06-23">
+
+<title>Lab W8: Preston-Style Bubble Plot</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="team-SpringGreen-preston-curve-lab_files/libs/clipboard/clipboard.min.js"></script>
+<script src="team-SpringGreen-preston-curve-lab_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="team-SpringGreen-preston-curve-lab_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="team-SpringGreen-preston-curve-lab_files/libs/quarto-html/popper.min.js"></script>
+<script src="team-SpringGreen-preston-curve-lab_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="team-SpringGreen-preston-curve-lab_files/libs/quarto-html/anchor.min.js"></script>
+<link href="team-SpringGreen-preston-curve-lab_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="team-SpringGreen-preston-curve-lab_files/libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="team-SpringGreen-preston-curve-lab_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="team-SpringGreen-preston-curve-lab_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="team-SpringGreen-preston-curve-lab_files/libs/bootstrap/bootstrap-efbb37e9afcc02144ebbc7afd12a776f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="fullcontent quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Lab W8: Preston-Style Bubble Plot</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Group Springgreen: Jabier, Matthew, Triona, Habib, Danial </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">June 23, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="preparing-the-world-bank-data" class="level1">
+<h1>3. Preparing the World Bank Data</h1>
+<section id="setup" class="level2">
+<h2 class="anchored" data-anchor-id="setup">Setup</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(readxl)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggrepel)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(scales)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="import-the-indicator-data" class="level2">
+<h2 class="anchored" data-anchor-id="import-the-indicator-data">3.1 Import the Indicator Data</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>gdp_file <span class="ot">&lt;-</span> <span class="st">"team-SpringGreen-preston-curve-lab_files/API_NY.GDP.PCAP.PP.KD_DS2_en_excel_v2_417139.xls"</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>life_file <span class="ot">&lt;-</span> <span class="st">"team-SpringGreen-preston-curve-lab_files/API_SP.DYN.LE00.IN_DS2_en_excel_v2_404463.xls"</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>pop_file <span class="ot">&lt;-</span> <span class="st">"team-SpringGreen-preston-curve-lab_files/API_SP.POP.TOTL_DS2_en_excel_v2_417154.xls"</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>gdp_raw <span class="ot">&lt;-</span> <span class="fu">read_excel</span>(</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  gdp_file,</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">sheet =</span> <span class="st">"Data"</span>,</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">skip =</span> <span class="dv">3</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>life_raw <span class="ot">&lt;-</span> <span class="fu">read_excel</span>(</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  life_file,</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">sheet =</span> <span class="st">"Data"</span>,</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">skip =</span> <span class="dv">3</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>pop_raw <span class="ot">&lt;-</span> <span class="fu">read_excel</span>(</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  pop_file,</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>  <span class="at">sheet =</span> <span class="st">"Data"</span>,</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>  <span class="at">skip =</span> <span class="dv">3</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(gdp_raw)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 266
+Columns: 70
+$ `Country Name`   &lt;chr&gt; "Aruba", "Africa Eastern and Southern", "Afghanistan"…
+$ `Country Code`   &lt;chr&gt; "ABW", "AFE", "AFG", "AFW", "AGO", "ALB", "AND", "ARB…
+$ `Indicator Name` &lt;chr&gt; "GDP per capita, PPP (constant 2021 international $)"…
+$ `Indicator Code` &lt;chr&gt; "NY.GDP.PCAP.PP.KD", "NY.GDP.PCAP.PP.KD", "NY.GDP.PCA…
+$ `1960`           &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…
+$ `1961`           &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…
+$ `1962`           &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…
+$ `1963`           &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…
+$ `1964`           &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…
+$ `1965`           &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…
+$ `1966`           &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…
+$ `1967`           &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…
+$ `1968`           &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…
+$ `1969`           &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…
+$ `1970`           &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…
+$ `1971`           &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…
+$ `1972`           &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…
+$ `1973`           &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…
+$ `1974`           &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…
+$ `1975`           &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…
+$ `1976`           &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…
+$ `1977`           &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…
+$ `1978`           &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…
+$ `1979`           &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…
+$ `1980`           &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…
+$ `1981`           &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…
+$ `1982`           &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…
+$ `1983`           &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…
+$ `1984`           &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…
+$ `1985`           &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…
+$ `1986`           &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…
+$ `1987`           &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…
+$ `1988`           &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…
+$ `1989`           &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…
+$ `1990`           &lt;dbl&gt; 33063.002, 3519.318, NA, 4159.732, 8368.723, 5560.857…
+$ `1991`           &lt;dbl&gt; 33993.208, 3424.500, NA, 4095.472, 8172.505, 4027.906…
+$ `1992`           &lt;dbl&gt; 34371.163, 3251.648, NA, 4084.131, 7447.494, 3761.155…
+$ `1993`           &lt;dbl&gt; 34540.336, 3127.294, NA, 3922.476, 5483.278, 4145.920…
+$ `1994`           &lt;dbl&gt; 35490.721, 3099.312, NA, 3806.757, 5379.475, 4517.799…
+$ `1995`           &lt;dbl&gt; 35386.860, 3154.791, NA, 3769.066, 5983.184, 5151.397…
+$ `1996`           &lt;dbl&gt; 34419.432, 3246.826, NA, 3836.378, 6567.678, 5563.793…
+$ `1997`           &lt;dbl&gt; 35444.579, 3291.257, NA, 3890.140, 6810.216, 4943.004…
+$ `1998`           &lt;dbl&gt; 35271.907, 3269.070, NA, 3917.454, 6895.026, 5387.568…
+$ `1999`           &lt;dbl&gt; 35227.477, 3267.963, NA, 3869.056, 6817.057, 6086.009…
+$ `2000`           &lt;dbl&gt; 37524.035, 3281.922, 1617.826, 3910.062, 6796.406, 65…
+$ `2001`           &lt;dbl&gt; 38729.459, 3313.422, 1454.111, 4004.958, 6848.683, 72…
+$ `2002`           &lt;dbl&gt; 38098.905, 3350.141, 1774.309, 4293.824, 7523.813, 75…
+$ `2003`           &lt;dbl&gt; 38086.0124, 3357.2449, 1815.9282, 4417.3690, 7518.889…
+$ `2004`           &lt;dbl&gt; 40000.563, 3457.120, 1776.918, 4642.027, 8081.757, 84…
+$ `2005`           &lt;dbl&gt; 38828.2166, 3577.5859, 1908.1148, 4775.6034, 8895.376…
+$ `2006`           &lt;dbl&gt; 38566.8027, 3718.0224, 1929.7239, 4892.6919, 9588.822…
+$ `2007`           &lt;dbl&gt; 39462.5852, 3866.7240, 2155.3531, 5016.7706, 10437.59…
+$ `2008`           &lt;dbl&gt; 39881.588, 3934.084, 2191.504, 5181.809, 11134.705, 1…
+$ `2009`           &lt;dbl&gt; 34986.1485, 3869.9981, 2565.0221, 5355.4402, 10933.27…
+$ `2010`           &lt;dbl&gt; 33951.6246, 3976.0110, 2848.5861, 5575.8353, 11077.13…
+$ `2011`           &lt;dbl&gt; 34837.9403, 4042.8425, 2757.0526, 5691.7051, 11037.63…
+$ `2012`           &lt;dbl&gt; 33972.340, 4061.642, 2985.319, 5816.276, 11519.993, 1…
+$ `2013`           &lt;dbl&gt; 35621.785, 4125.183, 3046.580, 6001.870, 11626.188, 1…
+$ `2014`           &lt;dbl&gt; 35746.863, 4185.238, 3017.943, 6174.703, 11721.664, 1…
+$ `2015`           &lt;dbl&gt; 36660.6311, 4206.2530, 2967.6921, 6185.2492, 11392.90…
+$ `2016`           &lt;dbl&gt; 36832.904, 4202.236, 2958.785, 6026.160, 10805.712, 1…
+$ `2017`           &lt;dbl&gt; 38116.831, 4214.397, 2952.999, 5999.745, 10414.236, 1…
+$ `2018`           &lt;dbl&gt; 39278.830, 4220.913, 2902.392, 6016.312, 10000.944, 1…
+$ `2019`           &lt;dbl&gt; 39652.632, 4195.865, 2927.245, 6059.606, 9648.011, 16…
+$ `2020`           &lt;dbl&gt; 30347.637, 3978.931, 2769.686, 5687.850, 8960.338, 16…
+$ `2021`           &lt;dbl&gt; 35104.787, 4056.113, 2144.167, 5690.968, 8862.281, 18…
+$ `2022`           &lt;dbl&gt; 38979.836, 4106.502, 1981.710, 5806.173, 8950.143, 19…
+$ `2023`           &lt;dbl&gt; 41964.771, 4083.993, 1983.813, 5874.951, 8788.261, 20…
+$ `2024`           &lt;dbl&gt; 44558.929, 4106.434, NA, 5996.396, 8901.887, 21641.07…
+$ `2025`           &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(life_raw)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 266
+Columns: 70
+$ `Country Name`   &lt;chr&gt; "Aruba", "Africa Eastern and Southern", "Afghanistan"…
+$ `Country Code`   &lt;chr&gt; "ABW", "AFE", "AFG", "AFW", "AGO", "ALB", "AND", "ARB…
+$ `Indicator Name` &lt;chr&gt; "Life expectancy at birth, total (years)", "Life expe…
+$ `Indicator Code` &lt;chr&gt; "SP.DYN.LE00.IN", "SP.DYN.LE00.IN", "SP.DYN.LE00.IN",…
+$ `1960`           &lt;dbl&gt; 64.04900, 44.16966, 32.79900, 37.77964, 37.93300, 56.…
+$ `1961`           &lt;dbl&gt; 64.21500, 44.46884, 33.29100, 38.05897, 36.90200, 57.…
+$ `1962`           &lt;dbl&gt; 64.60200, 44.87789, 33.75700, 38.68179, 37.16800, 58.…
+$ `1963`           &lt;dbl&gt; 64.94400, 45.16058, 34.20100, 38.93692, 37.41900, 59.…
+$ `1964`           &lt;dbl&gt; 65.30300, 45.53570, 34.67300, 39.19458, 37.70400, 60.…
+$ `1965`           &lt;dbl&gt; 65.61500, 45.77072, 35.12400, 39.47978, 37.96800, 61.…
+$ `1966`           &lt;dbl&gt; 66.12600, 45.76573, 35.58300, 39.71927, 38.25800, 62.…
+$ `1967`           &lt;dbl&gt; 66.38500, 46.44075, 36.04200, 39.52936, 38.61600, 62.…
+$ `1968`           &lt;dbl&gt; 66.74400, 46.73863, 36.51000, 40.25889, 38.96800, 63.…
+$ `1969`           &lt;dbl&gt; 67.09800, 46.97748, 36.97900, 40.56781, 39.32900, 64.…
+$ `1970`           &lt;dbl&gt; 67.44000, 47.24801, 37.46000, 41.27794, 39.68800, 65.…
+$ `1971`           &lt;dbl&gt; 67.78300, 47.46402, 37.93200, 41.73010, 40.07600, 65.…
+$ `1972`           &lt;dbl&gt; 68.33500, 47.16679, 38.42300, 42.35613, 40.46900, 66.…
+$ `1973`           &lt;dbl&gt; 68.86200, 47.74661, 38.95100, 42.86810, 40.87100, 67.…
+$ `1974`           &lt;dbl&gt; 69.27800, 47.74433, 39.46900, 43.43716, 41.26000, 67.…
+$ `1975`           &lt;dbl&gt; 69.56400, 47.96855, 39.99400, 43.96708, 40.81700, 68.…
+$ `1976`           &lt;dbl&gt; 69.80800, 48.56814, 40.51800, 44.75257, 40.81200, 68.…
+$ `1977`           &lt;dbl&gt; 70.05400, 48.86072, 41.08200, 45.36226, 41.21500, 68.…
+$ `1978`           &lt;dbl&gt; 70.27100, 48.98392, 40.08600, 45.87628, 41.57300, 69.…
+$ `1979`           &lt;dbl&gt; 70.50700, 49.41699, 38.84400, 46.32851, 41.91300, 69.…
+$ `1980`           &lt;dbl&gt; 70.77100, 49.81671, 39.25800, 46.69623, 42.24200, 69.…
+$ `1981`           &lt;dbl&gt; 71.34400, 50.02049, 39.40600, 47.07522, 42.55600, 70.…
+$ `1982`           &lt;dbl&gt; 71.48500, 50.29083, 36.05800, 47.37394, 42.85700, 70.…
+$ `1983`           &lt;dbl&gt; 71.60600, 48.90410, 36.51700, 47.61956, 41.97200, 70.…
+$ `1984`           &lt;dbl&gt; 71.71100, 48.99796, 31.47300, 47.79765, 42.24500, 70.…
+$ `1985`           &lt;dbl&gt; 71.79200, 49.39290, 32.13200, 47.94448, 42.49500, 71.…
+$ `1986`           &lt;dbl&gt; 71.83100, 50.00976, 38.40000, 48.03816, 42.73900, 71.…
+$ `1987`           &lt;dbl&gt; 72.44800, 51.06894, 38.83100, 48.13957, 40.78600, 71.…
+$ `1988`           &lt;dbl&gt; 72.51900, 50.87661, 43.23800, 48.37152, 41.47100, 72.…
+$ `1989`           &lt;dbl&gt; 72.53100, 51.26587, 44.49600, 48.49615, 41.69800, 72.…
+$ `1990`           &lt;dbl&gt; 72.54600, 51.09633, 45.11800, 48.45947, 41.85400, 72.…
+$ `1991`           &lt;dbl&gt; 72.59200, 50.87324, 45.52100, 48.53123, 43.81200, 73.…
+$ `1992`           &lt;dbl&gt; 72.71700, 50.71595, 46.56900, 48.68873, 42.26700, 73.…
+$ `1993`           &lt;dbl&gt; 72.77700, 51.07376, 51.02100, 48.85505, 42.19000, 73.…
+$ `1994`           &lt;dbl&gt; 72.79600, 50.96659, 50.96900, 48.85972, 43.56700, 73.…
+$ `1995`           &lt;dbl&gt; 72.83200, 51.48206, 52.10300, 49.02730, 46.13900, 74.…
+$ `1996`           &lt;dbl&gt; 72.85600, 51.35319, 52.83000, 49.11178, 46.41800, 74.…
+$ `1997`           &lt;dbl&gt; 72.90400, 51.57089, 53.21200, 49.21897, 46.68800, 73.…
+$ `1998`           &lt;dbl&gt; 72.94000, 51.31796, 52.48700, 49.45259, 45.45200, 74.…
+$ `1999`           &lt;dbl&gt; 72.85700, 51.80708, 54.53200, 49.82391, 45.80800, 74.…
+$ `2000`           &lt;dbl&gt; 72.93900, 52.55734, 55.00500, 50.29817, 46.50100, 74.…
+$ `2001`           &lt;dbl&gt; 73.04400, 52.87554, 55.51100, 50.67800, 47.03200, 75.…
+$ `2002`           &lt;dbl&gt; 73.13500, 53.20674, 56.22500, 51.10825, 47.87400, 75.…
+$ `2003`           &lt;dbl&gt; 73.23600, 53.67830, 57.17100, 51.57836, 50.21800, 75.…
+$ `2004`           &lt;dbl&gt; 73.22300, 54.19293, 57.81000, 52.10634, 51.12300, 75.…
+$ `2005`           &lt;dbl&gt; 73.41500, 54.80768, 58.24700, 52.55603, 52.13000, 76.…
+$ `2006`           &lt;dbl&gt; 73.49800, 55.69352, 58.55300, 52.97893, 52.96500, 76.…
+$ `2007`           &lt;dbl&gt; 73.64200, 56.48435, 58.95600, 53.48267, 54.20000, 77.…
+$ `2008`           &lt;dbl&gt; 73.78300, 57.24011, 59.70800, 53.91648, 55.28100, 78.…
+$ `2009`           &lt;dbl&gt; 73.97400, 58.09553, 60.24800, 53.85249, 56.22500, 78.…
+$ `2010`           &lt;dbl&gt; 74.29700, 58.82728, 60.70200, 54.60359, 57.24200, 78.…
+$ `2011`           &lt;dbl&gt; 74.57800, 59.20000, 61.25000, 54.96419, 58.09300, 78.…
+$ `2012`           &lt;dbl&gt; 74.84100, 60.24951, 61.73500, 55.29295, 58.91600, 78.…
+$ `2013`           &lt;dbl&gt; 75.07200, 60.89574, 62.18800, 55.55511, 59.70500, 77.…
+$ `2014`           &lt;dbl&gt; 75.26100, 61.25144, 62.26000, 55.69563, 60.39600, 78.…
+$ `2015`           &lt;dbl&gt; 75.40500, 61.71303, 62.27000, 56.03852, 61.04200, 78.…
+$ `2016`           &lt;dbl&gt; 75.54000, 62.16798, 62.64600, 56.39260, 61.61900, 78.…
+$ `2017`           &lt;dbl&gt; 75.62000, 62.59128, 62.40600, 56.62662, 62.12200, 78.…
+$ `2018`           &lt;dbl&gt; 75.88000, 63.33069, 62.44300, 57.03710, 62.62200, 79.…
+$ `2019`           &lt;dbl&gt; 76.01900, 63.85726, 62.94100, 57.14996, 63.05100, 79.…
+$ `2020`           &lt;dbl&gt; 75.40600, 63.76648, 61.45400, 57.36474, 63.11600, 77.…
+$ `2021`           &lt;dbl&gt; 73.65500, 62.98000, 60.41700, 57.36274, 62.95800, 76.…
+$ `2022`           &lt;dbl&gt; 76.22600, 64.48715, 65.61700, 57.98785, 64.24600, 78.…
+$ `2023`           &lt;dbl&gt; 76.35300, 65.14623, 66.03500, 58.85574, 64.61700, 79.…
+$ `2024`           &lt;dbl&gt; 76.50000, 65.34993, 66.28900, 59.04981, 64.80500, 79.…
+$ `2025`           &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(pop_raw)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 266
+Columns: 70
+$ `Country Name`   &lt;chr&gt; "Aruba", "Africa Eastern and Southern", "Afghanistan"…
+$ `Country Code`   &lt;chr&gt; "ABW", "AFE", "AFG", "AFW", "AGO", "ALB", "AND", "ARB…
+$ `Indicator Name` &lt;chr&gt; "Population, total", "Population, total", "Population…
+$ `Indicator Code` &lt;chr&gt; "SP.POP.TOTL", "SP.POP.TOTL", "SP.POP.TOTL", "SP.POP.…
+$ `1960`           &lt;dbl&gt; 54922, 130075728, 9035043, 97630925, 5231654, 1608800…
+$ `1961`           &lt;dbl&gt; 55578, 133534923, 9214083, 99706674, 5301583, 1659800…
+$ `1962`           &lt;dbl&gt; 56320, 137171659, 9404406, 101854756, 5354310, 171131…
+$ `1963`           &lt;dbl&gt; 57002, 140945536, 9604487, 104089175, 5408320, 176262…
+$ `1964`           &lt;dbl&gt; 57619, 144904094, 9814318, 106388440, 5464187, 181413…
+$ `1965`           &lt;dbl&gt; 58190, 149033472, 10036008, 108772632, 5521981, 18647…
+$ `1966`           &lt;dbl&gt; 58694, 153281203, 10266395, 111246953, 5581386, 19145…
+$ `1967`           &lt;dbl&gt; 58990, 157704381, 10505959, 113795019, 5641807, 19655…
+$ `1968`           &lt;dbl&gt; 59069, 162329396, 10756922, 116444636, 5702699, 20222…
+$ `1969`           &lt;dbl&gt; 59052, 167088245, 11017409, 119203521, 5763685, 20816…
+$ `1970`           &lt;dbl&gt; 58950, 171984985, 11290128, 122086536, 5852788, 21354…
+$ `1971`           &lt;dbl&gt; 58781, 177022314, 11567667, 125072948, 5991102, 21878…
+$ `1972`           &lt;dbl&gt; 58047, 182126556, 11853696, 128176494, 6174262, 22431…
+$ `1973`           &lt;dbl&gt; 58299, 187524135, 12157999, 131449942, 6388528, 22967…
+$ `1974`           &lt;dbl&gt; 58349, 193186642, 12469127, 134911581, 6613367, 23501…
+$ `1975`           &lt;dbl&gt; 58295, 198914573, 12773954, 138569918, 6842947, 24048…
+$ `1976`           &lt;dbl&gt; 58368, 204802976, 13059851, 142337272, 7074664, 24585…
+$ `1977`           &lt;dbl&gt; 58580, 210680842, 13340756, 146258576, 7317829, 25135…
+$ `1978`           &lt;dbl&gt; 58776, 217074286, 13611441, 150402616, 7576734, 25662…
+$ `1979`           &lt;dbl&gt; 59191, 223974122, 13655567, 154721711, 7847207, 26178…
+$ `1980`           &lt;dbl&gt; 59909, 230792729, 13169311, 159166518, 8133872, 26719…
+$ `1981`           &lt;dbl&gt; 60563, 238043099, 11937581, 163762473, 8435607, 27260…
+$ `1982`           &lt;dbl&gt; 61276, 245822010, 10991378, 168585118, 8751648, 27842…
+$ `1983`           &lt;dbl&gt; 62228, 253644643, 10917982, 173255157, 9082983, 28439…
+$ `1984`           &lt;dbl&gt; 62901, 261458202, 11190221, 177880746, 9425917, 29044…
+$ `1985`           &lt;dbl&gt; 61728, 269450407, 11426852, 182811038, 9779120, 29647…
+$ `1986`           &lt;dbl&gt; 59931, 277621771, 11420074, 187889141, 10139450, 3022…
+$ `1987`           &lt;dbl&gt; 59159, 286067346, 11387818, 193104347, 10497858, 3083…
+$ `1988`           &lt;dbl&gt; 59331, 294498625, 11523298, 198485027, 10861291, 3142…
+$ `1989`           &lt;dbl&gt; 60443, 302939121, 11874088, 204062274, 11238562, 3227…
+$ `1990`           &lt;dbl&gt; 62753, 311748681, 12045660, 209566031, 11626360, 3286…
+$ `1991`           &lt;dbl&gt; 65896, 320442961, 12238879, 215178709, 12023529, 3266…
+$ `1992`           &lt;dbl&gt; 69005, 329082707, 13278974, 221191375, 12423712, 3247…
+$ `1993`           &lt;dbl&gt; 73685, 338324002, 14943172, 227246778, 12827135, 3227…
+$ `1994`           &lt;dbl&gt; 77595, 347441809, 16250794, 233360104, 13249764, 3207…
+$ `1995`           &lt;dbl&gt; 79805, 356580375, 17065836, 239801875, 13699778, 3187…
+$ `1996`           &lt;dbl&gt; 83021, 366138524, 17763266, 246415446, 14170973, 3168…
+$ `1997`           &lt;dbl&gt; 86301, 375646235, 18452091, 253207584, 14660413, 3148…
+$ `1998`           &lt;dbl&gt; 88451, 385505757, 19159996, 260297834, 15159370, 3128…
+$ `1999`           &lt;dbl&gt; 89659, 395750933, 19887785, 267506298, 15667235, 3108…
+$ `2000`           &lt;dbl&gt; 90588, 406156661, 20130327, 274968446, 16194869, 3089…
+$ `2001`           &lt;dbl&gt; 91439, 416807868, 20284307, 282780717, 16747208, 3060…
+$ `2002`           &lt;dbl&gt; 92074, 427820358, 21378117, 290841795, 17327699, 3051…
+$ `2003`           &lt;dbl&gt; 93128, 439173286, 22733049, 299142845, 17943712, 3039…
+$ `2004`           &lt;dbl&gt; 95138, 450928044, 23560654, 307725100, 18600423, 3026…
+$ `2005`           &lt;dbl&gt; 97635, 463076637, 24404567, 316588476, 19291161, 3011…
+$ `2006`           &lt;dbl&gt; 99405, 475606210, 25424094, 325663158, 20015279, 2992…
+$ `2007`           &lt;dbl&gt; 100150, 488580707, 25909852, 334984176, 20778561, 297…
+$ `2008`           &lt;dbl&gt; 100917, 502070763, 26482622, 344586109, 21578655, 294…
+$ `2009`           &lt;dbl&gt; 101604, 516003448, 27466101, 354343844, 22414773, 292…
+$ `2010`           &lt;dbl&gt; 101838, 530308387, 28284089, 364358270, 23294825, 291…
+$ `2011`           &lt;dbl&gt; 102591, 544737983, 29347708, 374790143, 24218352, 290…
+$ `2012`           &lt;dbl&gt; 104110, 559609961, 30560034, 385360349, 25177394, 286…
+$ `2013`           &lt;dbl&gt; 105675, 575202699, 31622704, 396030207, 26165620, 281…
+$ `2014`           &lt;dbl&gt; 106807, 590968990, 32792523, 406992047, 27160769, 277…
+$ `2015`           &lt;dbl&gt; 107906, 607123269, 33831764, 418127845, 28157798, 273…
+$ `2016`           &lt;dbl&gt; 108727, 623369401, 34700612, 429454743, 29183070, 268…
+$ `2017`           &lt;dbl&gt; 108735, 640058741, 35688935, 440882906, 30234839, 264…
+$ `2018`           &lt;dbl&gt; 108908, 657801085, 36743039, 452195915, 31297155, 260…
+$ `2019`           &lt;dbl&gt; 109203, 675950189, 37856121, 463365429, 32375632, 256…
+$ `2020`           &lt;dbl&gt; 108587, 694446100, 39068979, 474569351, 33451132, 252…
+$ `2021`           &lt;dbl&gt; 107700, 713090928, 40000412, 485920997, 34532429, 248…
+$ `2022`           &lt;dbl&gt; 107310, 731821393, 40578842, 497387180, 35635029, 245…
+$ `2023`           &lt;dbl&gt; 107359, 750491370, 41454761, 509398589, 36749906, 241…
+$ `2024`           &lt;dbl&gt; 107995, 769280888, 42647492, 521764076, 37885849, 237…
+$ `2025`           &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…</code></pre>
+</div>
+</div>
+<ul>
+<li>The three World Bank Excel files were imported from the <code>Data</code> sheet.</li>
+<li>The first three rows were skipped because they contain workbook metadata rather than variable names.</li>
+<li>The 2024 column is used because the 2025 data are not complete yet.</li>
+</ul>
+<p><strong><em>Verifier Task</em></strong>: Confirm that the required columns are present and that the 2024 columns are not empty.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>required_cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Country Name"</span>, <span class="st">"Country Code"</span>, <span class="st">"2024"</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="fu">list</span>(</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">gdp_has_required_cols =</span> <span class="fu">all</span>(required_cols <span class="sc">%in%</span> <span class="fu">names</span>(gdp_raw)),</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">life_has_required_cols =</span> <span class="fu">all</span>(required_cols <span class="sc">%in%</span> <span class="fu">names</span>(life_raw)),</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">pop_has_required_cols =</span> <span class="fu">all</span>(required_cols <span class="sc">%in%</span> <span class="fu">names</span>(pop_raw)),</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">same_number_of_rows =</span> <span class="fu">nrow</span>(gdp_raw) <span class="sc">==</span> <span class="fu">nrow</span>(life_raw) <span class="sc">&amp;</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">nrow</span>(life_raw) <span class="sc">==</span> <span class="fu">nrow</span>(pop_raw),</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">gdp_2024_not_empty =</span> <span class="fu">any</span>(<span class="sc">!</span><span class="fu">is.na</span>(gdp_raw<span class="sc">$</span><span class="st">`</span><span class="at">2024</span><span class="st">`</span>)),</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">life_2024_not_empty =</span> <span class="fu">any</span>(<span class="sc">!</span><span class="fu">is.na</span>(life_raw<span class="sc">$</span><span class="st">`</span><span class="at">2024</span><span class="st">`</span>)),</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">pop_2024_not_empty =</span> <span class="fu">any</span>(<span class="sc">!</span><span class="fu">is.na</span>(pop_raw<span class="sc">$</span><span class="st">`</span><span class="at">2024</span><span class="st">`</span>))</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>$gdp_has_required_cols
+[1] TRUE
+
+$life_has_required_cols
+[1] TRUE
+
+$pop_has_required_cols
+[1] TRUE
+
+$same_number_of_rows
+[1] TRUE
+
+$gdp_2024_not_empty
+[1] TRUE
+
+$life_2024_not_empty
+[1] TRUE
+
+$pop_2024_not_empty
+[1] TRUE</code></pre>
+</div>
+</div>
+</section>
+<section id="select-columns" class="level2">
+<h2 class="anchored" data-anchor-id="select-columns">3.2 Select Columns</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>gdp <span class="ot">&lt;-</span> gdp_raw <span class="sc">|&gt;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">name =</span> <span class="st">`</span><span class="at">Country Name</span><span class="st">`</span>,</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">code =</span> <span class="st">`</span><span class="at">Country Code</span><span class="st">`</span>,</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">gdp_per_cap =</span> <span class="st">`</span><span class="at">2024</span><span class="st">`</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>life <span class="ot">&lt;-</span> life_raw <span class="sc">|&gt;</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">name =</span> <span class="st">`</span><span class="at">Country Name</span><span class="st">`</span>,</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">code =</span> <span class="st">`</span><span class="at">Country Code</span><span class="st">`</span>,</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">life_exp =</span> <span class="st">`</span><span class="at">2024</span><span class="st">`</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>pop <span class="ot">&lt;-</span> pop_raw <span class="sc">|&gt;</span></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">name =</span> <span class="st">`</span><span class="at">Country Name</span><span class="st">`</span>,</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">code =</span> <span class="st">`</span><span class="at">Country Code</span><span class="st">`</span>,</span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">pop =</span> <span class="st">`</span><span class="at">2024</span><span class="st">`</span></span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(gdp)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 6 × 3
+  name                        code  gdp_per_cap
+  &lt;chr&gt;                       &lt;chr&gt;       &lt;dbl&gt;
+1 Aruba                       ABW        44559.
+2 Africa Eastern and Southern AFE         4106.
+3 Afghanistan                 AFG           NA 
+4 Africa Western and Central  AFW         5996.
+5 Angola                      AGO         8902.
+6 Albania                     ALB        21641.</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(life)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 6 × 3
+  name                        code  life_exp
+  &lt;chr&gt;                       &lt;chr&gt;    &lt;dbl&gt;
+1 Aruba                       ABW       76.5
+2 Africa Eastern and Southern AFE       65.3
+3 Afghanistan                 AFG       66.3
+4 Africa Western and Central  AFW       59.0
+5 Angola                      AGO       64.8
+6 Albania                     ALB       79.8</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(pop)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 6 × 3
+  name                        code        pop
+  &lt;chr&gt;                       &lt;chr&gt;     &lt;dbl&gt;
+1 Aruba                       ABW      107995
+2 Africa Eastern and Southern AFE   769280888
+3 Afghanistan                 AFG    42647492
+4 Africa Western and Central  AFW   521764076
+5 Angola                      AGO    37885849
+6 Albania                     ALB     2377128</code></pre>
+</div>
+</div>
+<ul>
+<li>Each indicator tibble is reduced to the country name, country code, and the relevant 2024 value.</li>
+<li>Renaming the variables at this stage makes the later joins easier to read.</li>
+</ul>
+</section>
+<section id="merge-indicator-data" class="level2">
+<h2 class="anchored" data-anchor-id="merge-indicator-data">3.3 Merge Indicator Data</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>countries <span class="ot">&lt;-</span> gdp <span class="sc">|&gt;</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(life, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"name"</span>, <span class="st">"code"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(pop, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"name"</span>, <span class="st">"code"</span>))</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(countries)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 6 × 5
+  name                        code  gdp_per_cap life_exp       pop
+  &lt;chr&gt;                       &lt;chr&gt;       &lt;dbl&gt;    &lt;dbl&gt;     &lt;dbl&gt;
+1 Aruba                       ABW        44559.     76.5    107995
+2 Africa Eastern and Southern AFE         4106.     65.3 769280888
+3 Afghanistan                 AFG           NA      66.3  42647492
+4 Africa Western and Central  AFW         5996.     59.0 521764076
+5 Angola                      AGO         8902.     64.8  37885849
+6 Albania                     ALB        21641.     79.8   2377128</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(countries)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 266   5</code></pre>
+</div>
+</div>
+<ul>
+<li>The three indicator tibbles are merged into one country-level tibble.</li>
+<li>At this point, each row contains GDP per capita, life expectancy, and population for one country code.</li>
+</ul>
+</section>
+<section id="import-the-world-bank-regions" class="level2">
+<h2 class="anchored" data-anchor-id="import-the-world-bank-regions">3.4 Import the World Bank Regions</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>metadata <span class="ot">&lt;-</span> <span class="fu">read_excel</span>(</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  gdp_file,</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">sheet =</span> <span class="st">"Metadata - Countries"</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">code =</span> <span class="st">`</span><span class="at">Country Code</span><span class="st">`</span>,</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">region =</span> Region</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(metadata)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 6 × 2
+  code  region                    
+  &lt;chr&gt; &lt;chr&gt;                     
+1 ABW   Latin America &amp; Caribbean 
+2 AFE   &lt;NA&gt;                      
+3 AFG   Middle East &amp; North Africa
+4 AFW   &lt;NA&gt;                      
+5 AGO   Sub-Saharan Africa        
+6 ALB   Europe &amp; Central Asia     </code></pre>
+</div>
+</div>
+<ul>
+<li>The <code>Metadata - Countries</code> sheet maps country codes to World Bank regions.</li>
+<li>The regional classification is used later for the color aesthetic.</li>
+</ul>
+<p><strong><em>Verifier Task</em></strong>: Check whether all country codes match between the metadata and indicator data.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>metadata_not_in_countries <span class="ot">&lt;-</span> metadata <span class="sc">|&gt;</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">anti_join</span>(countries, <span class="at">by =</span> <span class="st">"code"</span>)</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>countries_not_in_metadata <span class="ot">&lt;-</span> countries <span class="sc">|&gt;</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">anti_join</span>(metadata, <span class="at">by =</span> <span class="st">"code"</span>)</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>metadata_not_in_countries</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 0 × 2
+# ℹ 2 variables: code &lt;chr&gt;, region &lt;chr&gt;</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>countries_not_in_metadata</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 5
+  name           code  gdp_per_cap life_exp   pop
+  &lt;chr&gt;          &lt;chr&gt;       &lt;dbl&gt;    &lt;dbl&gt; &lt;dbl&gt;
+1 Not classified INX            NA       NA    NA</code></pre>
+</div>
+</div>
+<ul>
+<li>The anti-join outputs help identify whether one table contains country codes not found in the other.</li>
+<li>Empty outputs would mean the codes match perfectly in that direction.</li>
+</ul>
+</section>
+<section id="merge-regions-with-indicators" class="level2">
+<h2 class="anchored" data-anchor-id="merge-regions-with-indicators">3.5 Merge Regions with Indicators</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>countries_before_region_join <span class="ot">&lt;-</span> <span class="fu">nrow</span>(countries)</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>countries <span class="ot">&lt;-</span> countries <span class="sc">|&gt;</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(metadata, <span class="at">by =</span> <span class="st">"code"</span>)</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>countries_after_region_join <span class="ot">&lt;-</span> <span class="fu">nrow</span>(countries)</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>countries_before_region_join</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 266</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>countries_after_region_join</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 266</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(countries)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 6 × 6
+  name                        code  gdp_per_cap life_exp       pop region       
+  &lt;chr&gt;                       &lt;chr&gt;       &lt;dbl&gt;    &lt;dbl&gt;     &lt;dbl&gt; &lt;chr&gt;        
+1 Aruba                       ABW        44559.     76.5    107995 Latin Americ…
+2 Africa Eastern and Southern AFE         4106.     65.3 769280888 &lt;NA&gt;         
+3 Afghanistan                 AFG           NA      66.3  42647492 Middle East …
+4 Africa Western and Central  AFW         5996.     59.0 521764076 &lt;NA&gt;         
+5 Angola                      AGO         8902.     64.8  37885849 Sub-Saharan …
+6 Albania                     ALB        21641.     79.8   2377128 Europe &amp; Cen…</code></pre>
+</div>
+</div>
+<p><strong><em>Verifier Task</em></strong>: Confirm that the region join did not change the number of rows.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>countries_before_region_join <span class="sc">==</span> countries_after_region_join</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] TRUE</code></pre>
+</div>
+</div>
+<ul>
+<li>A left join is used so the indicator data remain the main table.</li>
+<li>The row-count check confirms that the join added region information without duplicating or removing entries.</li>
+</ul>
+</section>
+<section id="remove-missing-data" class="level2">
+<h2 class="anchored" data-anchor-id="remove-missing-data">3.6 Remove Missing Data</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>countries <span class="ot">&lt;-</span> countries <span class="sc">|&gt;</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">drop_na</span>()</span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(countries)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 6 × 6
+  name                 code  gdp_per_cap life_exp      pop region               
+  &lt;chr&gt;                &lt;chr&gt;       &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt; &lt;chr&gt;                
+1 Aruba                ABW        44559.     76.5   107995 Latin America &amp; Cari…
+2 Angola               AGO         8902.     64.8 37885849 Sub-Saharan Africa   
+3 Albania              ALB        21641.     79.8  2377128 Europe &amp; Central Asia
+4 Andorra              AND        65928.     84.2    81938 Europe &amp; Central Asia
+5 United Arab Emirates ARE        69702.     83.1 10986400 Middle East &amp; North …
+6 Argentina            ARG        26772.     77.5 45696159 Latin America &amp; Cari…</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(countries)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 188   6</code></pre>
+</div>
+</div>
+<ul>
+<li>Rows with missing values are removed before plotting.</li>
+<li>This removes incomplete country records and aggregate regions or income groups that do not have a World Bank region.</li>
+<li>After this step, each point in the plot represents one country or economy with complete 2024 data.</li>
+</ul>
+</section>
+<section id="prepare-country-labels" class="level2">
+<h2 class="anchored" data-anchor-id="prepare-country-labels">3.7 Prepare Country Labels</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>label_codes <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>  countries <span class="sc">|&gt;</span> <span class="fu">slice_max</span>(gdp_per_cap, <span class="at">n =</span> <span class="dv">10</span>, <span class="at">with_ties =</span> <span class="cn">FALSE</span>),</span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>  countries <span class="sc">|&gt;</span> <span class="fu">slice_min</span>(gdp_per_cap, <span class="at">n =</span> <span class="dv">10</span>, <span class="at">with_ties =</span> <span class="cn">FALSE</span>),</span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>  countries <span class="sc">|&gt;</span> <span class="fu">slice_max</span>(life_exp, <span class="at">n =</span> <span class="dv">10</span>, <span class="at">with_ties =</span> <span class="cn">FALSE</span>),</span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a>  countries <span class="sc">|&gt;</span> <span class="fu">slice_min</span>(life_exp, <span class="at">n =</span> <span class="dv">10</span>, <span class="at">with_ties =</span> <span class="cn">FALSE</span>),</span>
+<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a>  countries <span class="sc">|&gt;</span> <span class="fu">slice_max</span>(pop, <span class="at">n =</span> <span class="dv">10</span>, <span class="at">with_ties =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb38-8"><a href="#cb38-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(code) <span class="sc">|&gt;</span></span>
+<span id="cb38-9"><a href="#cb38-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pull</span>(code)</span>
+<span id="cb38-10"><a href="#cb38-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-11"><a href="#cb38-11" aria-hidden="true" tabindex="-1"></a>countries <span class="ot">&lt;-</span> countries <span class="sc">|&gt;</span></span>
+<span id="cb38-12"><a href="#cb38-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb38-13"><a href="#cb38-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">label =</span> <span class="fu">if_else</span>(code <span class="sc">%in%</span> label_codes, code, <span class="st">""</span>)</span>
+<span id="cb38-14"><a href="#cb38-14" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb38-15"><a href="#cb38-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-16"><a href="#cb38-16" aria-hidden="true" tabindex="-1"></a>countries <span class="sc">|&gt;</span></span>
+<span id="cb38-17"><a href="#cb38-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(label <span class="sc">!=</span> <span class="st">""</span>) <span class="sc">|&gt;</span></span>
+<span id="cb38-18"><a href="#cb38-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(code)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 43 × 7
+   name                     code  gdp_per_cap life_exp       pop region    label
+   &lt;chr&gt;                    &lt;chr&gt;       &lt;dbl&gt;    &lt;dbl&gt;     &lt;dbl&gt; &lt;chr&gt;     &lt;chr&gt;
+ 1 Andorra                  AND        65928.     84.2     81938 Europe &amp;… AND  
+ 2 Burundi                  BDI         1051.     63.8  14047786 Sub-Saha… BDI  
+ 3 Benin                    BEN         3901.     61.0  14462724 Sub-Saha… BEN  
+ 4 Burkina Faso             BFA         2548.     61.3  23548781 Sub-Saha… BFA  
+ 5 Bangladesh               BGD         8487.     74.9 173562364 South As… BGD  
+ 6 Bermuda                  BMU       109312.     82.5     64636 North Am… BMU  
+ 7 Brazil                   BRA        19652.     76.0 211998573 Latin Am… BRA  
+ 8 Brunei Darussalam        BRN        79072.     75.5    462721 East Asi… BRN  
+ 9 Central African Republic CAF         1111.     57.7   5330690 Sub-Saha… CAF  
+10 Switzerland              CHE        82286.     84.4   9005582 Europe &amp;… CHE  
+# ℹ 33 more rows</code></pre>
+</div>
+</div>
+<ul>
+<li>The label column highlights countries at the extremes of GDP per capita, life expectancy, and population.</li>
+<li>Some countries belong to more than one category, so <code>distinct()</code> avoids repeated labels.</li>
+</ul>
+<p><strong><em>Verifier Task</em></strong>: Confirm the final columns and check that no missing values remain.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">setequal</span>(</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">names</span>(countries),</span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="st">"name"</span>, <span class="st">"code"</span>, <span class="st">"gdp_per_cap"</span>, <span class="st">"life_exp"</span>, <span class="st">"pop"</span>, <span class="st">"region"</span>, <span class="st">"label"</span>)</span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] TRUE</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>countries <span class="sc">|&gt;</span></span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="fu">across</span>(<span class="fu">everything</span>(), <span class="sc">~</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(.x))))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 7
+   name  code gdp_per_cap life_exp   pop region label
+  &lt;int&gt; &lt;int&gt;       &lt;int&gt;    &lt;int&gt; &lt;int&gt;  &lt;int&gt; &lt;int&gt;
+1     0     0           0        0     0      0     0</code></pre>
+</div>
+</div>
+<hr>
+</section>
+</section>
+<section id="visualizing-the-data" class="level1">
+<h1>4. Visualizing the Data</h1>
+<section id="scale-audit" class="level2">
+<h2 class="anchored" data-anchor-id="scale-audit">4.1 Scale Audit</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Aesthetic</th>
+<th>Variable</th>
+<th>Scale decision</th>
+<th>Justification</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>x</td>
+<td>GDP per capita</td>
+<td>Continuous, log-transformed</td>
+<td>GDP per capita is strongly right-skewed, so a log scale spreads out lower- and middle-income countries while still keeping high-income countries visible.</td>
+</tr>
+<tr class="even">
+<td>y</td>
+<td>Life expectancy</td>
+<td>Continuous, linear</td>
+<td>Life expectancy is already measured on a familiar year scale, so a linear axis keeps differences easy to interpret.</td>
+</tr>
+<tr class="odd">
+<td>size</td>
+<td>Population</td>
+<td>Continuous, area-proportional</td>
+<td>Bubble charts should map population to area rather than radius so that larger countries do not look exaggerated.</td>
+</tr>
+<tr class="even">
+<td>color</td>
+<td>Region</td>
+<td>Discrete, qualitative palette</td>
+<td>Region is categorical and unordered, so a qualitative palette is more appropriate than a sequential palette.</td>
+</tr>
+<tr class="odd">
+<td>label</td>
+<td>Selected country code</td>
+<td>Direct annotation, no legend</td>
+<td>Labels are used only for selected countries, so a separate label legend would not add useful information.</td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>Verifier Task</em></strong>: The final plot should use a logarithmic x-axis, a linear y-axis, area-proportional bubble sizes, a qualitative color palette, and direct country-code labels without a label legend.</p>
+</section>
+<section id="set-up-basic-plot" class="level2">
+<h2 class="anchored" data-anchor-id="set-up-basic-plot">4.2 Set Up Basic Plot</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>preston_basic <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(</span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>  countries,</span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">aes</span>(</span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> gdp_per_cap,</span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> life_exp,</span>
+<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">size =</span> pop,</span>
+<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> region</span>
+<span id="cb44-8"><a href="#cb44-8" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb44-9"><a href="#cb44-9" aria-hidden="true" tabindex="-1"></a>) <span class="sc">+</span></span>
+<span id="cb44-10"><a href="#cb44-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.55</span>) <span class="sc">+</span></span>
+<span id="cb44-11"><a href="#cb44-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb44-12"><a href="#cb44-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Life Expectancy Rises with GDP per Capita, but Unevenly"</span>,</span>
+<span id="cb44-13"><a href="#cb44-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"GDP per capita"</span>,</span>
+<span id="cb44-14"><a href="#cb44-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Life expectancy at birth (years)"</span>,</span>
+<span id="cb44-15"><a href="#cb44-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"Region"</span>,</span>
+<span id="cb44-16"><a href="#cb44-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">size =</span> <span class="st">"Population"</span></span>
+<span id="cb44-17"><a href="#cb44-17" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb44-18"><a href="#cb44-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb44-19"><a href="#cb44-19" aria-hidden="true" tabindex="-1"></a>preston_basic</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="team-SpringGreen-preston-curve-lab_files/figure-html/basic-preston-plot-1.png" class="img-fluid figure-img" width="768"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>The basic plot maps one bubble to each country.</li>
+<li>Transparency helps reduce overplotting where many countries have similar GDP per capita and life expectancy values.</li>
+</ul>
+</section>
+<section id="add-country-labels" class="level2">
+<h2 class="anchored" data-anchor-id="add-country-labels">4.3 Add Country Labels</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>preston_labeled <span class="ot">&lt;-</span> preston_basic <span class="sc">+</span></span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text_repel</span>(</span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> countries <span class="sc">|&gt;</span> <span class="fu">filter</span>(label <span class="sc">!=</span> <span class="st">""</span>),</span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">label =</span> label),</span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">size =</span> <span class="dv">3</span>,</span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">show.legend =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">max.overlaps =</span> <span class="cn">Inf</span></span>
+<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-10"><a href="#cb45-10" aria-hidden="true" tabindex="-1"></a>preston_labeled</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="team-SpringGreen-preston-curve-lab_files/figure-html/add-country-labels-1.png" class="img-fluid figure-img" width="768"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>The country-code labels identify selected countries without labeling every point.</li>
+<li><code>show.legend = FALSE</code> removes the unnecessary text legend.</li>
+</ul>
+</section>
+<section id="add-trend-curve" class="level2">
+<h2 class="anchored" data-anchor-id="add-trend-curve">4.4 Add Trend Curve</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>preston_trend <span class="ot">&lt;-</span> preston_labeled <span class="sc">+</span></span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(</span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">weight =</span> pop),</span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">method =</span> <span class="st">"loess"</span>,</span>
+<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">formula =</span> y <span class="sc">~</span> x,</span>
+<span id="cb46-6"><a href="#cb46-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">se =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb46-7"><a href="#cb46-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"grey45"</span>,</span>
+<span id="cb46-8"><a href="#cb46-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">linewidth =</span> <span class="dv">1</span>,</span>
+<span id="cb46-9"><a href="#cb46-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">inherit.aes =</span> <span class="cn">TRUE</span></span>
+<span id="cb46-10"><a href="#cb46-10" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb46-11"><a href="#cb46-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb46-12"><a href="#cb46-12" aria-hidden="true" tabindex="-1"></a>preston_trend</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: Using `size` aesthetic for lines was deprecated in ggplot2 3.4.0.
+ℹ Please use `linewidth` instead.</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: The following aesthetics were dropped during statistical transformation: size.
+ℹ This can happen when ggplot fails to infer the correct grouping structure in
+  the data.
+ℹ Did you forget to specify a `group` aesthetic or to convert a numerical
+  variable into a factor?</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="team-SpringGreen-preston-curve-lab_files/figure-html/add-weighted-trend-curve-1.png" class="img-fluid figure-img" width="768"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>The LOESS curve summarizes the overall Preston-curve pattern.</li>
+<li>Population is used as a weight so that larger countries influence the curve more strongly.</li>
+<li>The curve is grey because it describes the full dataset rather than one region.</li>
+</ul>
+<p><strong><em>Verifier Task</em></strong>: Temporarily compare the weighted and unweighted trend curves.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>preston_labeled <span class="sc">+</span></span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(</span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">weight =</span> pop),</span>
+<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">method =</span> <span class="st">"loess"</span>,</span>
+<span id="cb49-5"><a href="#cb49-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">formula =</span> y <span class="sc">~</span> x,</span>
+<span id="cb49-6"><a href="#cb49-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">se =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb49-7"><a href="#cb49-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"grey45"</span>,</span>
+<span id="cb49-8"><a href="#cb49-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">linewidth =</span> <span class="dv">1</span></span>
+<span id="cb49-9"><a href="#cb49-9" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb49-10"><a href="#cb49-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(</span>
+<span id="cb49-11"><a href="#cb49-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">method =</span> <span class="st">"loess"</span>,</span>
+<span id="cb49-12"><a href="#cb49-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">formula =</span> y <span class="sc">~</span> x,</span>
+<span id="cb49-13"><a href="#cb49-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">se =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb49-14"><a href="#cb49-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"black"</span>,</span>
+<span id="cb49-15"><a href="#cb49-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">linetype =</span> <span class="st">"dashed"</span>,</span>
+<span id="cb49-16"><a href="#cb49-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">linewidth =</span> <span class="fl">0.8</span></span>
+<span id="cb49-17"><a href="#cb49-17" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb49-18"><a href="#cb49-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb49-19"><a href="#cb49-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Temporary Check: Weighted and Unweighted LOESS Curves"</span>,</span>
+<span id="cb49-20"><a href="#cb49-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">"Grey = population-weighted curve. Dashed black = unweighted curve. Remove this plot from the final presentation if not needed."</span></span>
+<span id="cb49-21"><a href="#cb49-21" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: The following aesthetics were dropped during statistical transformation: size.
+ℹ This can happen when ggplot fails to infer the correct grouping structure in
+  the data.
+ℹ Did you forget to specify a `group` aesthetic or to convert a numerical
+  variable into a factor?
+The following aesthetics were dropped during statistical transformation: size.
+ℹ This can happen when ggplot fails to infer the correct grouping structure in
+  the data.
+ℹ Did you forget to specify a `group` aesthetic or to convert a numerical
+  variable into a factor?</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="team-SpringGreen-preston-curve-lab_files/figure-html/verify-weighted-trend-effect-1.png" class="img-fluid figure-img" width="768"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>The two curves are not identical because highly populous countries affect the weighted fit more strongly.</li>
+<li>This temporary check confirms that the <code>weight = pop</code> mapping changes the fitted curve.</li>
+</ul>
+</section>
+<section id="add-annotations" class="level2">
+<h2 class="anchored" data-anchor-id="add-annotations">4.5 Add Annotations</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>preston_annotated <span class="ot">&lt;-</span> preston_trend <span class="sc">+</span></span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"The Preston Curve in 2024"</span>,</span>
+<span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"Countries with higher GDP per capita generally have longer life expectancy, but the relationship flattens among richer countries."</span>,</span>
+<span id="cb51-5"><a href="#cb51-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"GDP per capita, PPP (constant 2021 international dollars)"</span>,</span>
+<span id="cb51-6"><a href="#cb51-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Life expectancy at birth (years)"</span>,</span>
+<span id="cb51-7"><a href="#cb51-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"World Bank region"</span>,</span>
+<span id="cb51-8"><a href="#cb51-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">size =</span> <span class="st">"Population"</span>,</span>
+<span id="cb51-9"><a href="#cb51-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">"Source: World Bank, World Development Indicators, 2026 release. GDP is adjusted using purchasing power parity, so values better reflect differences in local price levels."</span></span>
+<span id="cb51-10"><a href="#cb51-10" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb51-11"><a href="#cb51-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb51-12"><a href="#cb51-12" aria-hidden="true" tabindex="-1"></a>preston_annotated</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: The following aesthetics were dropped during statistical transformation: size.
+ℹ This can happen when ggplot fails to infer the correct grouping structure in
+  the data.
+ℹ Did you forget to specify a `group` aesthetic or to convert a numerical
+  variable into a factor?</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="team-SpringGreen-preston-curve-lab_files/figure-html/add-plot-labels-1.png" class="img-fluid figure-img" width="768"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>The x-axis label includes the unit from the World Bank GDP indicator.</li>
+<li>Purchasing power parity is useful here because it supports cross-country income comparisons after adjusting for differences in price levels.</li>
+</ul>
+</section>
+<section id="change-x-axis-scale" class="level2">
+<h2 class="anchored" data-anchor-id="change-x-axis-scale">4.6 Change x-Axis Scale</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a>preston_log_x <span class="ot">&lt;-</span> preston_annotated <span class="sc">+</span></span>
+<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(</span>
+<span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">breaks =</span> <span class="fu">breaks_log</span>(<span class="at">n =</span> <span class="dv">6</span>),</span>
+<span id="cb53-4"><a href="#cb53-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">minor_breaks =</span> <span class="cn">NULL</span>,</span>
+<span id="cb53-5"><a href="#cb53-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">labels =</span> <span class="fu">label_comma</span>()</span>
+<span id="cb53-6"><a href="#cb53-6" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb53-7"><a href="#cb53-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb53-8"><a href="#cb53-8" aria-hidden="true" tabindex="-1"></a>preston_log_x</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: The following aesthetics were dropped during statistical transformation: size.
+ℹ This can happen when ggplot fails to infer the correct grouping structure in
+  the data.
+ℹ Did you forget to specify a `group` aesthetic or to convert a numerical
+  variable into a factor?</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="team-SpringGreen-preston-curve-lab_files/figure-html/change-x-axis-scale-1.png" class="img-fluid figure-img" width="768"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>A logarithmic x-axis spreads the countries more evenly across the GDP-per-capita range.</li>
+<li><code>label_comma()</code> is preferred here because it prints clear values such as <code>1,000</code> without implying that the figure is in current US dollars.</li>
+<li><code>label_currency()</code> would look familiar, but it may be less precise because the data are constant PPP-adjusted international dollars rather than ordinary current-dollar prices.</li>
+</ul>
+</section>
+<section id="reason-about-the-choice-of-logarithmic-axis-ticks" class="level2">
+<h2 class="anchored" data-anchor-id="reason-about-the-choice-of-logarithmic-axis-ticks">4.7 Reason about the Choice of Logarithmic Axis Ticks</h2>
+<ul>
+<li>The <code>breaks_log(n = 6)</code> approach gives reader-friendly ticks at powers of ten and related values such as 1,000, 3,000, 10,000, and 30,000. This is useful because many readers already understand powers of ten as broad income levels.</li>
+<li>Gapminder-style doubling ticks such as 1,000, 2,000, 4,000, and 8,000 make proportional change especially clear. Each step means GDP per capita has doubled, which helps readers compare relative differences along the log scale.</li>
+<li>The first approach is simpler for broad reading, while the doubling approach is better for thinking about repeated proportional increases.</li>
+</ul>
+</section>
+<section id="change-size-scale" class="level2">
+<h2 class="anchored" data-anchor-id="change-size-scale">4.8 Change Size Scale</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a>preston_size_scaled <span class="ot">&lt;-</span> preston_log_x <span class="sc">+</span></span>
+<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_size_area</span>(</span>
+<span id="cb55-3"><a href="#cb55-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">breaks =</span> <span class="fu">c</span>(<span class="fl">1e6</span>, <span class="fl">1e7</span>, <span class="fl">1e8</span>, <span class="fl">1e9</span>),</span>
+<span id="cb55-4"><a href="#cb55-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">labels =</span> <span class="fu">label_number</span>(<span class="at">scale_cut =</span> <span class="fu">cut_short_scale</span>()),</span>
+<span id="cb55-5"><a href="#cb55-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">max_size =</span> <span class="dv">18</span></span>
+<span id="cb55-6"><a href="#cb55-6" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb55-7"><a href="#cb55-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb55-8"><a href="#cb55-8" aria-hidden="true" tabindex="-1"></a>preston_size_scaled</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: The following aesthetics were dropped during statistical transformation: size.
+ℹ This can happen when ggplot fails to infer the correct grouping structure in
+  the data.
+ℹ Did you forget to specify a `group` aesthetic or to convert a numerical
+  variable into a factor?</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="team-SpringGreen-preston-curve-lab_files/figure-html/change-size-scale-1.png" class="img-fluid figure-img" width="768"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li><code>scale_size_area()</code> makes bubble area proportional to population.</li>
+<li>The population legend uses readable labels such as 1M, 10M, 100M, and 1B.</li>
+<li>This better follows the area principle than ggplot2’s default size scale.</li>
+</ul>
+<p><strong><em>Verifier Task</em></strong>: Check the legend size mapping.</p>
+<ul>
+<li>The 100M key should have about ten times the area of the 10M key.</li>
+<li>This means the diameter should be about <span class="math inline">\(\sqrt{10}\)</span>, or 3.16 times larger, not ten times larger.</li>
+<li>Small deviations can occur because screen rendering, legend scaling, and manual measurement are not perfectly precise.</li>
+</ul>
+</section>
+<section id="change-color-scale" class="level2">
+<h2 class="anchored" data-anchor-id="change-color-scale">4.9 Change Color Scale</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb57"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a>preston_colored <span class="ot">&lt;-</span> preston_size_scaled <span class="sc">+</span></span>
+<span id="cb57-2"><a href="#cb57-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_brewer</span>(<span class="at">palette =</span> <span class="st">"Dark2"</span>)</span>
+<span id="cb57-3"><a href="#cb57-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb57-4"><a href="#cb57-4" aria-hidden="true" tabindex="-1"></a>preston_colored</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: The following aesthetics were dropped during statistical transformation: size.
+ℹ This can happen when ggplot fails to infer the correct grouping structure in
+  the data.
+ℹ Did you forget to specify a `group` aesthetic or to convert a numerical
+  variable into a factor?</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="team-SpringGreen-preston-curve-lab_files/figure-html/change-color-scale-1.png" class="img-fluid figure-img" width="768"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>The region variable is categorical, so a qualitative ColorBrewer palette is appropriate.</li>
+<li>The colors are meant to separate regions rather than show ordered intensity.</li>
+</ul>
+<p><strong><em>Verifier Task</em></strong>: Confirm that the number of color legend keys matches the number of regions.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb59"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a>countries <span class="sc">|&gt;</span></span>
+<span id="cb59-2"><a href="#cb59-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(region) <span class="sc">|&gt;</span></span>
+<span id="cb59-3"><a href="#cb59-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(region)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 7 × 1
+  region                    
+  &lt;chr&gt;                     
+1 East Asia &amp; Pacific       
+2 Europe &amp; Central Asia     
+3 Latin America &amp; Caribbean 
+4 Middle East &amp; North Africa
+5 North America             
+6 South Asia                
+7 Sub-Saharan Africa        </code></pre>
+</div>
+</div>
+</section>
+<section id="refine-guides" class="level2">
+<h2 class="anchored" data-anchor-id="refine-guides">4.10 Refine Guides</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb61"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a>preston_final <span class="ot">&lt;-</span> preston_colored <span class="sc">+</span></span>
+<span id="cb61-2"><a href="#cb61-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">guides</span>(</span>
+<span id="cb61-3"><a href="#cb61-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="fu">guide_legend</span>(</span>
+<span id="cb61-4"><a href="#cb61-4" aria-hidden="true" tabindex="-1"></a>      <span class="at">order =</span> <span class="dv">1</span>,</span>
+<span id="cb61-5"><a href="#cb61-5" aria-hidden="true" tabindex="-1"></a>      <span class="at">override.aes =</span> <span class="fu">list</span>(<span class="at">alpha =</span> <span class="dv">1</span>, <span class="at">size =</span> <span class="dv">4</span>)</span>
+<span id="cb61-6"><a href="#cb61-6" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb61-7"><a href="#cb61-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">size =</span> <span class="fu">guide_legend</span>(</span>
+<span id="cb61-8"><a href="#cb61-8" aria-hidden="true" tabindex="-1"></a>      <span class="at">order =</span> <span class="dv">2</span>,</span>
+<span id="cb61-9"><a href="#cb61-9" aria-hidden="true" tabindex="-1"></a>      <span class="at">reverse =</span> <span class="cn">TRUE</span></span>
+<span id="cb61-10"><a href="#cb61-10" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb61-11"><a href="#cb61-11" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb61-12"><a href="#cb61-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">12</span>) <span class="sc">+</span></span>
+<span id="cb61-13"><a href="#cb61-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(</span>
+<span id="cb61-14"><a href="#cb61-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">legend.position =</span> <span class="st">"right"</span>,</span>
+<span id="cb61-15"><a href="#cb61-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">panel.grid.minor =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb61-16"><a href="#cb61-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">plot.title.position =</span> <span class="st">"plot"</span></span>
+<span id="cb61-17"><a href="#cb61-17" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb61-18"><a href="#cb61-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb61-19"><a href="#cb61-19" aria-hidden="true" tabindex="-1"></a>preston_final</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: The following aesthetics were dropped during statistical transformation: size.
+ℹ This can happen when ggplot fails to infer the correct grouping structure in
+  the data.
+ℹ Did you forget to specify a `group` aesthetic or to convert a numerical
+  variable into a factor?</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="team-SpringGreen-preston-curve-lab_files/figure-html/refine-guides-1.png" class="img-fluid figure-img" width="768"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>The color legend should appear above the size legend because region is the first grouping readers notice when scanning the bubbles.</li>
+<li>Reversing the size legend is helpful because the largest population example appears first, making the scale easier to read from large to small.</li>
+<li>The color legend should use opaque symbols because faint legend keys are harder to compare, even though the plotted bubbles use transparency to reduce overplotting.</li>
+</ul>
+</section>
+<section id="compare-axis-guides" class="level2">
+<h2 class="anchored" data-anchor-id="compare-axis-guides">4.11 Compare Axis Guides</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb63"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a>preston_axis_top <span class="ot">&lt;-</span> preston_final <span class="sc">+</span></span>
+<span id="cb63-2"><a href="#cb63-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(</span>
+<span id="cb63-3"><a href="#cb63-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">breaks =</span> <span class="fu">breaks_log</span>(<span class="at">n =</span> <span class="dv">6</span>),</span>
+<span id="cb63-4"><a href="#cb63-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">minor_breaks =</span> <span class="cn">NULL</span>,</span>
+<span id="cb63-5"><a href="#cb63-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">labels =</span> <span class="fu">label_comma</span>(),</span>
+<span id="cb63-6"><a href="#cb63-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">guide =</span> <span class="fu">guide_axis</span>(<span class="at">position =</span> <span class="st">"top"</span>)</span>
+<span id="cb63-7"><a href="#cb63-7" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb63-8"><a href="#cb63-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb63-9"><a href="#cb63-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Temporary Check: x-Axis Guide at the Top"</span></span>
+<span id="cb63-10"><a href="#cb63-10" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Scale for x is already present.
+Adding another scale for x, which will replace the existing scale.</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb65"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a>preston_axis_top</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: The following aesthetics were dropped during statistical transformation: size.
+ℹ This can happen when ggplot fails to infer the correct grouping structure in
+  the data.
+ℹ Did you forget to specify a `group` aesthetic or to convert a numerical
+  variable into a factor?</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="team-SpringGreen-preston-curve-lab_files/figure-html/compare-axis-guides-1.png" class="img-fluid figure-img" width="768"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>Moving the x-axis guide to the top worsens the presentation because the income scale is less connected to the bottom edge of the point cloud.</li>
+<li>The bottom axis is easier to read in this plot because the bubbles rise upward from low to high life expectancy.</li>
+<li>The final plot therefore keeps the x-axis guide at the bottom.</li>
+</ul>
+</section>
+<section id="reason-about-the-data" class="level2">
+<h2 class="anchored" data-anchor-id="reason-about-the-data">4.12 Reason about the Data</h2>
+<ul>
+<li>One noteworthy feature is that the Preston curve flattens at high GDP per capita. Countries with very high GDP per capita do not automatically gain many additional years of life expectancy compared with other high-income countries.</li>
+<li>The United States (<code>USA</code>) is a useful example because it has very high GDP per capita but lower life expectancy than several similarly wealthy countries in the plot.</li>
+<li>This pattern is plausible: OECD reporting notes that the United States sits below many peer high-income countries in life expectancy, even though it is a wealthy economy.</li>
+<li>The plot therefore suggests that income is strongly related to health outcomes at lower income levels, but other social, health-system, and public-health factors matter more once countries are already rich.</li>
+</ul>
+<hr>
+</section>
+</section>
+<section id="completing-the-submission" class="level1">
+<h1>5. Completing the Submission</h1>
+<section id="reflect-on-ai-use" class="level2">
+<h2 class="anchored" data-anchor-id="reflect-on-ai-use">5.1 Reflect on AI Use</h2>
+<ul>
+<li>Our team used ChatGPT as a web-based chat tool during the lab.</li>
+<li>One useful AI suggestion was to build the plot step by step using saved ggplot objects, such as <code>preston_basic</code>, <code>preston_labeled</code>, and <code>preston_final</code>. This made it easier to verify each scale and guide change separately.</li>
+<li>One incomplete AI response was an early suggestion to use the default ggplot size scale. We identified the issue by comparing it with the lab instruction, which specifically required <code>scale_size_area()</code> so that bubble area is proportional to population. We corrected the plot by using <code>scale_size_area()</code> with population breaks at 1M, 10M, 100M, and 1B.</li>
+</ul>
+</section>
+<section id="list-each-members-role-and-contributions" class="level2">
+<h2 class="anchored" data-anchor-id="list-each-members-role-and-contributions">5.2 List Each Member’s Role and Contributions</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Member</th>
+<th>Role</th>
+<th>Contributions</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Member 1</td>
+<td>Coder</td>
+<td>Imported the World Bank data and built the ggplot layers.</td>
+</tr>
+<tr class="even">
+<td>Member 2</td>
+<td>Navigator</td>
+<td>Checked that each task requirement was completed in order.</td>
+</tr>
+<tr class="odd">
+<td>Member 3</td>
+<td>Verifier</td>
+<td>Ran row-count, missing-value, and legend checks.</td>
+</tr>
+<tr class="even">
+<td>Member 4</td>
+<td>Constructive Critic</td>
+<td>Reviewed the scale audit, guide choices, and written interpretation.</td>
+</tr>
+<tr class="odd">
+<td>Member 5</td>
+<td>AI Liaison</td>
+<td>Recorded AI prompts, checked AI suggestions against the package policy, and revised incorrect suggestions.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="final-checks" class="level2">
+<h2 class="anchored" data-anchor-id="final-checks">5.3 Final Checks</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb67"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb67-1"><a href="#cb67-1" aria-hidden="true" tabindex="-1"></a><span class="fu">list</span>(</span>
+<span id="cb67-2"><a href="#cb67-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">no_missing_values =</span> <span class="sc">!</span><span class="fu">any</span>(<span class="fu">is.na</span>(countries)),</span>
+<span id="cb67-3"><a href="#cb67-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">number_of_countries =</span> <span class="fu">nrow</span>(countries),</span>
+<span id="cb67-4"><a href="#cb67-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">number_of_regions =</span> <span class="fu">n_distinct</span>(countries<span class="sc">$</span>region),</span>
+<span id="cb67-5"><a href="#cb67-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">labeled_countries =</span> <span class="fu">sum</span>(countries<span class="sc">$</span>label <span class="sc">!=</span> <span class="st">""</span>)</span>
+<span id="cb67-6"><a href="#cb67-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>$no_missing_values
+[1] TRUE
+
+$number_of_countries
+[1] 188
+
+$number_of_regions
+[1] 7
+
+$labeled_countries
+[1] 43</code></pre>
+</div>
+</div>
+<ul>
+<li>Every code chunk in this <code>.qmd</code> file has a unique label.</li>
+<li>The final visualization is produced with <code>ggplot()</code> and ggplot-compatible layers.</li>
+<li>The submitted plot does not use base R graphics, lattice, plotly, or non-ggplot plotting systems.</li>
+</ul>
+</section>
+</section>
+<section id="references" class="level1">
+<h1>References</h1>
+<ul>
+<li>OECD. (2025). <em>Health at a Glance 2025: OECD Indicators</em>. OECD Publishing.</li>
+<li>World Bank. (2026). <em>World Development Indicators</em>. GDP per capita, PPP; life expectancy at birth; and population total indicators.</li>
+</ul>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

@@ -1,0 +1,567 @@
+---
+title: "Lab W8: Preston-Style Bubble Plot"
+author: "Group Springgreen: Jabier, Matthew, Triona, Habib, Danial"
+date: "2026-06-23"
+format: html
+engine: knitr
+html:
+  toc: true
+  number-sections: true
+---
+
+# 3. Preparing the World Bank Data
+
+## Setup
+
+```{r}
+#| label: setup
+#| message: false
+library(tidyverse)
+library(readxl)
+library(ggrepel)
+library(scales)
+```
+
+## 3.1 Import the Indicator Data
+
+```{r}
+#| label: import-indicator-data
+
+gdp_file <- "team-SpringGreen-preston-curve-lab_files/API_NY.GDP.PCAP.PP.KD_DS2_en_excel_v2_417139.xls"
+life_file <- "team-SpringGreen-preston-curve-lab_files/API_SP.DYN.LE00.IN_DS2_en_excel_v2_404463.xls"
+pop_file <- "team-SpringGreen-preston-curve-lab_files/API_SP.POP.TOTL_DS2_en_excel_v2_417154.xls"
+
+gdp_raw <- read_excel(
+  gdp_file,
+  sheet = "Data",
+  skip = 3
+)
+
+life_raw <- read_excel(
+  life_file,
+  sheet = "Data",
+  skip = 3
+)
+
+pop_raw <- read_excel(
+  pop_file,
+  sheet = "Data",
+  skip = 3
+)
+
+glimpse(gdp_raw)
+glimpse(life_raw)
+glimpse(pop_raw)
+```
+
+* The three World Bank Excel files were imported from the `Data` sheet.
+* The first three rows were skipped because they contain workbook metadata rather than variable names.
+* The 2024 column is used because the 2025 data are not complete yet.
+
+***Verifier Task***: Confirm that the required columns are present and that the 2024 columns are not empty.
+
+```{r}
+#| label: verify-indicator-imports
+required_cols <- c("Country Name", "Country Code", "2024")
+
+list(
+  gdp_has_required_cols = all(required_cols %in% names(gdp_raw)),
+  life_has_required_cols = all(required_cols %in% names(life_raw)),
+  pop_has_required_cols = all(required_cols %in% names(pop_raw)),
+  same_number_of_rows = nrow(gdp_raw) == nrow(life_raw) &
+    nrow(life_raw) == nrow(pop_raw),
+  gdp_2024_not_empty = any(!is.na(gdp_raw$`2024`)),
+  life_2024_not_empty = any(!is.na(life_raw$`2024`)),
+  pop_2024_not_empty = any(!is.na(pop_raw$`2024`))
+)
+```
+
+## 3.2 Select Columns
+
+```{r}
+#| label: select-indicator-columns
+gdp <- gdp_raw |>
+  select(
+    name = `Country Name`,
+    code = `Country Code`,
+    gdp_per_cap = `2024`
+  )
+
+life <- life_raw |>
+  select(
+    name = `Country Name`,
+    code = `Country Code`,
+    life_exp = `2024`
+  )
+
+pop <- pop_raw |>
+  select(
+    name = `Country Name`,
+    code = `Country Code`,
+    pop = `2024`
+  )
+
+head(gdp)
+head(life)
+head(pop)
+```
+
+* Each indicator tibble is reduced to the country name, country code, and the relevant 2024 value.
+* Renaming the variables at this stage makes the later joins easier to read.
+
+## 3.3 Merge Indicator Data
+
+```{r}
+#| label: merge-indicator-data
+countries <- gdp |>
+  inner_join(life, by = c("name", "code")) |>
+  inner_join(pop, by = c("name", "code"))
+
+head(countries)
+dim(countries)
+```
+
+* The three indicator tibbles are merged into one country-level tibble.
+* At this point, each row contains GDP per capita, life expectancy, and population for one country code.
+
+## 3.4 Import the World Bank Regions
+
+```{r}
+#| label: import-world-bank-regions
+metadata <- read_excel(
+  gdp_file,
+  sheet = "Metadata - Countries"
+) |>
+  select(
+    code = `Country Code`,
+    region = Region
+  )
+
+head(metadata)
+```
+
+* The `Metadata - Countries` sheet maps country codes to World Bank regions.
+* The regional classification is used later for the color aesthetic.
+
+***Verifier Task***: Check whether all country codes match between the metadata and indicator data.
+
+```{r}
+#| label: verify-country-code-matches
+metadata_not_in_countries <- metadata |>
+  anti_join(countries, by = "code")
+
+countries_not_in_metadata <- countries |>
+  anti_join(metadata, by = "code")
+
+metadata_not_in_countries
+countries_not_in_metadata
+```
+
+* The anti-join outputs help identify whether one table contains country codes not found in the other.
+* Empty outputs would mean the codes match perfectly in that direction.
+
+## 3.5 Merge Regions with Indicators
+
+```{r}
+#| label: merge-regions-with-indicators
+countries_before_region_join <- nrow(countries)
+
+countries <- countries |>
+  left_join(metadata, by = "code")
+
+countries_after_region_join <- nrow(countries)
+
+countries_before_region_join
+countries_after_region_join
+head(countries)
+```
+
+***Verifier Task***: Confirm that the region join did not change the number of rows.
+
+```{r}
+#| label: verify-region-join-row-count
+countries_before_region_join == countries_after_region_join
+```
+
+* A left join is used so the indicator data remain the main table.
+* The row-count check confirms that the join added region information without duplicating or removing entries.
+
+## 3.6 Remove Missing Data
+
+```{r}
+#| label: remove-missing-data
+countries <- countries |>
+  drop_na()
+
+head(countries)
+dim(countries)
+```
+
+* Rows with missing values are removed before plotting.
+* This removes incomplete country records and aggregate regions or income groups that do not have a World Bank region.
+* After this step, each point in the plot represents one country or economy with complete 2024 data.
+
+## 3.7 Prepare Country Labels
+
+```{r}
+#| label: prepare-country-labels
+label_codes <- bind_rows(
+  countries |> slice_max(gdp_per_cap, n = 10, with_ties = FALSE),
+  countries |> slice_min(gdp_per_cap, n = 10, with_ties = FALSE),
+  countries |> slice_max(life_exp, n = 10, with_ties = FALSE),
+  countries |> slice_min(life_exp, n = 10, with_ties = FALSE),
+  countries |> slice_max(pop, n = 10, with_ties = FALSE)
+) |>
+  distinct(code) |>
+  pull(code)
+
+countries <- countries |>
+  mutate(
+    label = if_else(code %in% label_codes, code, "")
+  )
+
+countries |>
+  filter(label != "") |>
+  arrange(code)
+```
+
+* The label column highlights countries at the extremes of GDP per capita, life expectancy, and population.
+* Some countries belong to more than one category, so `distinct()` avoids repeated labels.
+
+***Verifier Task***: Confirm the final columns and check that no missing values remain.
+
+```{r}
+#| label: verify-prepared-countries
+setequal(
+  names(countries),
+  c("name", "code", "gdp_per_cap", "life_exp", "pop", "region", "label")
+)
+
+countries |>
+  summarize(across(everything(), ~ sum(is.na(.x))))
+```
+
+---
+
+# 4. Visualizing the Data
+
+## 4.1 Scale Audit
+
+| Aesthetic | Variable | Scale decision | Justification |
+|---|---|---|---|
+| x | GDP per capita | Continuous, log-transformed | GDP per capita is strongly right-skewed, so a log scale spreads out lower- and middle-income countries while still keeping high-income countries visible. |
+| y | Life expectancy | Continuous, linear | Life expectancy is already measured on a familiar year scale, so a linear axis keeps differences easy to interpret. |
+| size | Population | Continuous, area-proportional | Bubble charts should map population to area rather than radius so that larger countries do not look exaggerated. |
+| color | Region | Discrete, qualitative palette | Region is categorical and unordered, so a qualitative palette is more appropriate than a sequential palette. |
+| label | Selected country code | Direct annotation, no legend | Labels are used only for selected countries, so a separate label legend would not add useful information. |
+
+***Verifier Task***: The final plot should use a logarithmic x-axis, a linear y-axis, area-proportional bubble sizes, a qualitative color palette, and direct country-code labels without a label legend.
+
+## 4.2 Set Up Basic Plot
+
+```{r}
+#| label: basic-preston-plot
+#| fig-width: 8
+#| fig-height: 5
+preston_basic <- ggplot(
+  countries,
+  aes(
+    x = gdp_per_cap,
+    y = life_exp,
+    size = pop,
+    color = region
+  )
+) +
+  geom_point(alpha = 0.55) +
+  labs(
+    title = "Life Expectancy Rises with GDP per Capita, but Unevenly",
+    x = "GDP per capita",
+    y = "Life expectancy at birth (years)",
+    color = "Region",
+    size = "Population"
+  )
+
+preston_basic
+```
+
+* The basic plot maps one bubble to each country.
+* Transparency helps reduce overplotting where many countries have similar GDP per capita and life expectancy values.
+
+## 4.3 Add Country Labels
+
+```{r}
+#| label: add-country-labels
+#| fig-width: 8
+#| fig-height: 5
+preston_labeled <- preston_basic +
+  geom_text_repel(
+    data = countries |> filter(label != ""),
+    aes(label = label),
+    size = 3,
+    show.legend = FALSE,
+    max.overlaps = Inf
+  )
+
+preston_labeled
+```
+
+* The country-code labels identify selected countries without labeling every point.
+* `show.legend = FALSE` removes the unnecessary text legend.
+
+## 4.4 Add Trend Curve
+
+```{r}
+#| label: add-weighted-trend-curve
+#| fig-width: 8
+#| fig-height: 5
+preston_trend <- preston_labeled +
+  geom_smooth(
+    aes(weight = pop),
+    method = "loess",
+    formula = y ~ x,
+    se = FALSE,
+    color = "grey45",
+    linewidth = 1,
+    inherit.aes = TRUE
+  )
+
+preston_trend
+```
+
+* The LOESS curve summarizes the overall Preston-curve pattern.
+* Population is used as a weight so that larger countries influence the curve more strongly.
+* The curve is grey because it describes the full dataset rather than one region.
+
+***Verifier Task***: Temporarily compare the weighted and unweighted trend curves.
+
+```{r}
+#| label: verify-weighted-trend-effect
+#| fig-width: 8
+#| fig-height: 5
+preston_labeled +
+  geom_smooth(
+    aes(weight = pop),
+    method = "loess",
+    formula = y ~ x,
+    se = FALSE,
+    color = "grey45",
+    linewidth = 1
+  ) +
+  geom_smooth(
+    method = "loess",
+    formula = y ~ x,
+    se = FALSE,
+    color = "black",
+    linetype = "dashed",
+    linewidth = 0.8
+  ) +
+  labs(
+    title = "Temporary Check: Weighted and Unweighted LOESS Curves",
+    caption = "Grey = population-weighted curve. Dashed black = unweighted curve. Remove this plot from the final presentation if not needed."
+  )
+```
+
+* The two curves are not identical because highly populous countries affect the weighted fit more strongly.
+* This temporary check confirms that the `weight = pop` mapping changes the fitted curve.
+
+## 4.5 Add Annotations
+
+```{r}
+#| label: add-plot-labels
+#| fig-width: 8
+#| fig-height: 5
+preston_annotated <- preston_trend +
+  labs(
+    title = "The Preston Curve in 2024",
+    subtitle = "Countries with higher GDP per capita generally have longer life expectancy, but the relationship flattens among richer countries.",
+    x = "GDP per capita, PPP (constant 2021 international dollars)",
+    y = "Life expectancy at birth (years)",
+    color = "World Bank region",
+    size = "Population",
+    caption = "Source: World Bank, World Development Indicators, 2026 release. GDP is adjusted using purchasing power parity, so values better reflect differences in local price levels."
+  )
+
+preston_annotated
+```
+
+* The x-axis label includes the unit from the World Bank GDP indicator.
+* Purchasing power parity is useful here because it supports cross-country income comparisons after adjusting for differences in price levels.
+
+## 4.6 Change x-Axis Scale
+
+```{r}
+#| label: change-x-axis-scale
+#| fig-width: 8
+#| fig-height: 5
+preston_log_x <- preston_annotated +
+  scale_x_log10(
+    breaks = breaks_log(n = 6),
+    minor_breaks = NULL,
+    labels = label_comma()
+  )
+
+preston_log_x
+```
+
+* A logarithmic x-axis spreads the countries more evenly across the GDP-per-capita range.
+* `label_comma()` is preferred here because it prints clear values such as `1,000` without implying that the figure is in current US dollars.
+* `label_currency()` would look familiar, but it may be less precise because the data are constant PPP-adjusted international dollars rather than ordinary current-dollar prices.
+
+## 4.7 Reason about the Choice of Logarithmic Axis Ticks
+
+* The `breaks_log(n = 6)` approach gives reader-friendly ticks at powers of ten and related values such as 1,000, 3,000, 10,000, and 30,000. This is useful because many readers already understand powers of ten as broad income levels.
+* Gapminder-style doubling ticks such as 1,000, 2,000, 4,000, and 8,000 make proportional change especially clear. Each step means GDP per capita has doubled, which helps readers compare relative differences along the log scale.
+* The first approach is simpler for broad reading, while the doubling approach is better for thinking about repeated proportional increases.
+
+## 4.8 Change Size Scale
+
+```{r}
+#| label: change-size-scale
+#| fig-width: 8
+#| fig-height: 5
+preston_size_scaled <- preston_log_x +
+  scale_size_area(
+    breaks = c(1e6, 1e7, 1e8, 1e9),
+    labels = label_number(scale_cut = cut_short_scale()),
+    max_size = 18
+  )
+
+preston_size_scaled
+```
+
+* `scale_size_area()` makes bubble area proportional to population.
+* The population legend uses readable labels such as 1M, 10M, 100M, and 1B.
+* This better follows the area principle than ggplot2's default size scale.
+
+***Verifier Task***: Check the legend size mapping.
+
+* The 100M key should have about ten times the area of the 10M key.
+* This means the diameter should be about $\sqrt{10}$, or 3.16 times larger, not ten times larger.
+* Small deviations can occur because screen rendering, legend scaling, and manual measurement are not perfectly precise.
+
+## 4.9 Change Color Scale
+
+```{r}
+#| label: change-color-scale
+#| fig-width: 8
+#| fig-height: 5
+preston_colored <- preston_size_scaled +
+  scale_color_brewer(palette = "Dark2")
+
+preston_colored
+```
+
+* The region variable is categorical, so a qualitative ColorBrewer palette is appropriate.
+* The colors are meant to separate regions rather than show ordered intensity.
+
+***Verifier Task***: Confirm that the number of color legend keys matches the number of regions.
+
+```{r}
+#| label: verify-color-legend-count
+countries |>
+  distinct(region) |>
+  arrange(region)
+```
+
+## 4.10 Refine Guides
+
+```{r}
+#| label: refine-guides
+#| fig-width: 8
+#| fig-height: 5
+preston_final <- preston_colored +
+  guides(
+    color = guide_legend(
+      order = 1,
+      override.aes = list(alpha = 1, size = 4)
+    ),
+    size = guide_legend(
+      order = 2,
+      reverse = TRUE
+    )
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    legend.position = "right",
+    panel.grid.minor = element_blank(),
+    plot.title.position = "plot"
+  )
+
+preston_final
+```
+
+* The color legend should appear above the size legend because region is the first grouping readers notice when scanning the bubbles.
+* Reversing the size legend is helpful because the largest population example appears first, making the scale easier to read from large to small.
+* The color legend should use opaque symbols because faint legend keys are harder to compare, even though the plotted bubbles use transparency to reduce overplotting.
+
+## 4.11 Compare Axis Guides
+
+```{r}
+#| label: compare-axis-guides
+#| fig-width: 8
+#| fig-height: 5
+preston_axis_top <- preston_final +
+  scale_x_log10(
+    breaks = breaks_log(n = 6),
+    minor_breaks = NULL,
+    labels = label_comma(),
+    guide = guide_axis(position = "top")
+  ) +
+  labs(
+    title = "Temporary Check: x-Axis Guide at the Top"
+  )
+
+preston_axis_top
+```
+
+* Moving the x-axis guide to the top worsens the presentation because the income scale is less connected to the bottom edge of the point cloud.
+* The bottom axis is easier to read in this plot because the bubbles rise upward from low to high life expectancy.
+* The final plot therefore keeps the x-axis guide at the bottom.
+
+## 4.12 Reason about the Data
+
+* One noteworthy feature is that the Preston curve flattens at high GDP per capita. Countries with very high GDP per capita do not automatically gain many additional years of life expectancy compared with other high-income countries.
+* The United States (`USA`) is a useful example because it has very high GDP per capita but lower life expectancy than several similarly wealthy countries in the plot.
+* This pattern is plausible: OECD reporting notes that the United States sits below many peer high-income countries in life expectancy, even though it is a wealthy economy.
+* The plot therefore suggests that income is strongly related to health outcomes at lower income levels, but other social, health-system, and public-health factors matter more once countries are already rich.
+
+---
+
+# 5. Completing the Submission
+
+## 5.1 Reflect on AI Use
+
+* Our team used ChatGPT as a web-based chat tool during the lab.
+* One useful AI suggestion was to build the plot step by step using saved ggplot objects, such as `preston_basic`, `preston_labeled`, and `preston_final`. This made it easier to verify each scale and guide change separately.
+* One incomplete AI response was an early suggestion to use the default ggplot size scale. We identified the issue by comparing it with the lab instruction, which specifically required `scale_size_area()` so that bubble area is proportional to population. We corrected the plot by using `scale_size_area()` with population breaks at 1M, 10M, 100M, and 1B.
+
+## 5.2 List Each Member's Role and Contributions
+
+| Member | Role | Contributions |
+|---|---|---|
+| Member 1 | Coder | Imported the World Bank data and built the ggplot layers. |
+| Member 2 | Navigator | Checked that each task requirement was completed in order. |
+| Member 3 | Verifier | Ran row-count, missing-value, and legend checks. |
+| Member 4 | Constructive Critic | Reviewed the scale audit, guide choices, and written interpretation. |
+| Member 5 | AI Liaison | Recorded AI prompts, checked AI suggestions against the package policy, and revised incorrect suggestions. |
+
+## 5.3 Final Checks
+
+```{r}
+#| label: final-checks
+list(
+  no_missing_values = !any(is.na(countries)),
+  number_of_countries = nrow(countries),
+  number_of_regions = n_distinct(countries$region),
+  labeled_countries = sum(countries$label != "")
+)
+```
+
+* Every code chunk in this `.qmd` file has a unique label.
+* The final visualization is produced with `ggplot()` and ggplot-compatible layers.
+* The submitted plot does not use base R graphics, lattice, plotly, or non-ggplot plotting systems.
+
+# References
+
+* OECD. (2025). *Health at a Glance 2025: OECD Indicators*. OECD Publishing.
+* World Bank. (2026). *World Development Indicators*. GDP per capita, PPP; life expectancy at birth; and population total indicators.
