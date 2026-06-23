@@ -479,12 +479,28 @@ preston_axis_top
 * One incomplete AI response was an early suggestion to use the default ggplot size scale. We identified the issue by comparing it with the lab instruction, which specifically required `scale_size_area()` so that bubble area is proportional to population. We corrected the plot by using `scale_size_area()` with population breaks at 1M, 10M, 100M, and 1B.
 
 ## 5.2 List Each Member's Role and Contributions
-- **Jabier:** Coder. Imported the World Bank data and built the ggplot layers.
+* Jabier Ho: Coder
+    * Typed and edited the QMD.
+    * Managed the project structure and ensured that the code used project-relative paths where applicable.
+    * Handled merge into the QMD.
+    * Checked that the R code chunks ran correctly and that the QMD rendered without errors.
 
-- **Triona:** Navigator. Checked that each task requirement was completed in the correct order.
+* Matthew: Navigator
+    * Read through the task requirements and kept the team on track.
+    * Determined the overall coding strategy for the visualizations.
 
-- **Matthew:** Verifier. Checked the row counts, missing values, and legend outputs.
+* Triona: Verifier
+    * Completed the verifier tasks using independent code or reasoning.
+    * Cross-checked row counts, missing values, bill-measurement ranges, overplotting counts, and correlations.
+    * Wrote verification notes for the Coder to merge into the QMD for Sections 3 and 4.
 
-- **Habib:** Constructive Critic. Reviewed the scale audit, guide choices, and written interpretation.
+* Habib: Constructive Critic + Reporter
+    * Reviewed the Markdown explanations, verification notes, and AI-assisted snippets before they were merged into the QMD.
+    * Suggested improvements to the clarity, structure, language, and style of the final QMD and rendered HTML.
+    * Wrote the main interpretation paragraphs and summarized the team’s plotting choices and findings.
+    * Checked that the final deliverable was complete and matched the required submission contents.
 
-- **Danial:** AI Liaison. Recorded the team’s AI prompts, checked AI suggestions against the package policy, and revised suggestions that were incorrect or unsuitable.
+* Danial: AI Liaison
+    * Queried the AI assistant for help with code structure, plot formatting, and explanation wording.
+    * Checked whether AI suggestions were useful, incorrect, overcomplicated, or incompatible with the package policy.
+    * Logged the AI interactions and shared the AI log with the Constructive Critic + Reporter for review.
