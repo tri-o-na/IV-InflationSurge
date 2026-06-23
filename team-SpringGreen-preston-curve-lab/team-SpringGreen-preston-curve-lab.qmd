@@ -247,13 +247,15 @@ countries |>
 
 ## 4.1 Scale Audit
 
-| Aesthetic | Variable | Scale decision | Justification |
-|---|---|---|---|
-| x | GDP per capita | Continuous, log-transformed | GDP per capita is strongly right-skewed, so a log scale spreads out lower- and middle-income countries while still keeping high-income countries visible. |
-| y | Life expectancy | Continuous, linear | Life expectancy is already measured on a familiar year scale, so a linear axis keeps differences easy to interpret. |
-| size | Population | Continuous, area-proportional | Bubble charts should map population to area rather than radius so that larger countries do not look exaggerated. |
-| color | Region | Discrete, qualitative palette | Region is categorical and unordered, so a qualitative palette is more appropriate than a sequential palette. |
-| label | Selected country code | Direct annotation, no legend | Labels are used only for selected countries, so a separate label legend would not add useful information. |
+- **x-axis:** We used GDP per capita with a continuous log-transformed scale. This is suitable because GDP per capita is strongly right-skewed, so the log scale makes lower- and middle-income countries easier to compare while still keeping high-income countries visible.
+
+- **y-axis:** We used life expectancy with a continuous linear scale. Since life expectancy is measured in years, a linear scale keeps the differences familiar and easy to interpret.
+
+- **size:** We used population with an area-proportional scale. This is appropriate because the area of each bubble should represent population size, rather than making large countries appear visually exaggerated.
+
+- **color:** We used region with a discrete qualitative palette. Region is categorical and unordered, so a qualitative palette is more suitable than a sequential palette.
+
+- **label:** We used selected country codes as direct annotations. A separate label legend was not needed because only selected countries were labelled.
 
 ***Verifier Task***: The final plot should use a logarithmic x-axis, a linear y-axis, area-proportional bubble sizes, a qualitative color palette, and direct country-code labels without a label legend.
 
@@ -268,11 +270,15 @@ preston_basic <- ggplot(
   aes(
     x = gdp_per_cap,
     y = life_exp,
+  )
+    ) +
+  geom_point(
+  aes(
     size = pop,
     color = region
-  )
-) +
-  geom_point(alpha = 0.55) +
+  ),
+  alpha = 0.6
+    ) +
   labs(
     title = "Life Expectancy Rises with GDP per Capita, but Unevenly",
     x = "GDP per capita",
@@ -501,11 +507,8 @@ preston_final
 #| fig-width: 8
 #| fig-height: 5
 preston_axis_top <- preston_final +
-  scale_x_log10(
-    breaks = breaks_log(n = 6),
-    minor_breaks = NULL,
-    labels = label_comma(),
-    guide = guide_axis(position = "top")
+  guides(
+    x = guide_axis(position = "top")
   ) +
   labs(
     title = "Temporary Check: x-Axis Guide at the Top"
@@ -536,32 +539,12 @@ preston_axis_top
 * One incomplete AI response was an early suggestion to use the default ggplot size scale. We identified the issue by comparing it with the lab instruction, which specifically required `scale_size_area()` so that bubble area is proportional to population. We corrected the plot by using `scale_size_area()` with population breaks at 1M, 10M, 100M, and 1B.
 
 ## 5.2 List Each Member's Role and Contributions
+- **Jabier:** Coder. Imported the World Bank data and built the ggplot layers.
 
-| Member | Role | Contributions |
-|---|---|---|
-| Member 1 | Coder | Imported the World Bank data and built the ggplot layers. |
-| Member 2 | Navigator | Checked that each task requirement was completed in order. |
-| Member 3 | Verifier | Ran row-count, missing-value, and legend checks. |
-| Member 4 | Constructive Critic | Reviewed the scale audit, guide choices, and written interpretation. |
-| Member 5 | AI Liaison | Recorded AI prompts, checked AI suggestions against the package policy, and revised incorrect suggestions. |
+- **Triona:** Navigator. Checked that each task requirement was completed in the correct order.
 
-## 5.3 Final Checks
+- **Matthew:** Verifier. Checked the row counts, missing values, and legend outputs.
 
-```{r}
-#| label: final-checks
-list(
-  no_missing_values = !any(is.na(countries)),
-  number_of_countries = nrow(countries),
-  number_of_regions = n_distinct(countries$region),
-  labeled_countries = sum(countries$label != "")
-)
-```
+- **Habib:** Constructive Critic. Reviewed the scale audit, guide choices, and written interpretation.
 
-* Every code chunk in this `.qmd` file has a unique label.
-* The final visualization is produced with `ggplot()` and ggplot-compatible layers.
-* The submitted plot does not use base R graphics, lattice, plotly, or non-ggplot plotting systems.
-
-# References
-
-* OECD. (2025). *Health at a Glance 2025: OECD Indicators*. OECD Publishing.
-* World Bank. (2026). *World Development Indicators*. GDP per capita, PPP; life expectancy at birth; and population total indicators.
+- **Danial:** AI Liaison. Recorded the team’s AI prompts, checked AI suggestions against the package policy, and revised suggestions that were incorrect or unsuitable.
