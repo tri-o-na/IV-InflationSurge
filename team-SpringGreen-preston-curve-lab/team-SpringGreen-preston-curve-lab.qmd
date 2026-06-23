@@ -482,27 +482,29 @@ preston_axis_top
 * Jabier Ho: Coder
     * Typed and edited the QMD.
     * Managed the project structure and ensured that the code used project-relative paths where applicable.
-    * Handled merge into the QMD.
-    * Checked that the R code chunks ran correctly and that the QMD rendered without errors.
+    * Built the main `ggplot()` layers for the Preston-style bubble plot.
+    * Checked that the R code chunks ran correctly and helped fix rendering errors.
 
 * Matthew: Navigator
     * Read through the task requirements and kept the team on track by organizing and splitting the tasks for each member.
-    * Determined the overall coding strategy for the visualizations
+    * Helped decide the overall workflow for importing, joining, cleaning, and plotting the data.
     * Made sure the explanations answering the tasks questions were relevant and on point.
     * Checked that the final deliverable has completed all the tasks requirements.
 
 * Triona: Verifier
     * Completed the verifier tasks using independent code or reasoning.
-    * Cross-checked row counts, missing values, bill-measurement ranges, overplotting counts, and correlations.
-    * Wrote verification notes for the Coder to merge into the QMD for Sections 3 and 4.
+    * Checked that the imported tibbles contained `Country Name`, `Country Code`, and `2024`.
+    * Verified row counts before and after joining the datasets.
+    * Checked for missing values, unmatched country codes, and the number of region legend keys.
 
 * Habib: Constructive Critic + Reporter
-    * Reviewed the Markdown explanations, verification notes, and AI-assisted snippets before they were merged into the QMD.
-    * Suggested improvements to the clarity, structure, language, and style of the final QMD and rendered HTML.
-    * Wrote the main interpretation paragraphs and summarized the team’s plotting choices and findings.
+    * Reviewed the Markdown explanations, scale audit, guide choices, and written interpretation.
+    * Suggested improvements to the clarity and readability of the final visualization.
+    * Checked whether the labels, legends, and annotations supported the intended message.
     * Checked that the final deliverable was complete and matched the required submission contents.
 
 * Danial: AI Liaison
     * Queried the AI assistant for help with code structure, plot formatting, and explanation wording.
     * Checked whether AI suggestions were useful, incorrect, overcomplicated, or incompatible with the package policy.
-    * Logged the AI interactions and shared the AI log with the Constructive Critic + Reporter for review.
+    * Recorded the AI use reflection and shared relevant AI suggestions with the team for review.
+    * Helped revise AI-generated code when warnings or path errors appeared during rendering.

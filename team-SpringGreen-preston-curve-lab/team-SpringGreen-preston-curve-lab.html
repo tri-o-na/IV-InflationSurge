@@ -708,54 +708,13 @@ $pop_2024_not_empty
 <h1>4. Visualizing the Data</h1>
 <section id="scale-audit" class="level2">
 <h2 class="anchored" data-anchor-id="scale-audit">4.1 Scale Audit</h2>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Aesthetic</th>
-<th>Variable</th>
-<th>Scale decision</th>
-<th>Justification</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>x</td>
-<td>GDP per capita</td>
-<td>Continuous, log-transformed</td>
-<td>GDP per capita is strongly right-skewed, so a log scale spreads out lower- and middle-income countries while still keeping high-income countries visible.</td>
-</tr>
-<tr class="even">
-<td>y</td>
-<td>Life expectancy</td>
-<td>Continuous, linear</td>
-<td>Life expectancy is already measured on a familiar year scale, so a linear axis keeps differences easy to interpret.</td>
-</tr>
-<tr class="odd">
-<td>size</td>
-<td>Population</td>
-<td>Continuous, area-proportional</td>
-<td>Bubble charts should map population to area rather than radius so that larger countries do not look exaggerated.</td>
-</tr>
-<tr class="even">
-<td>color</td>
-<td>Region</td>
-<td>Discrete, qualitative palette</td>
-<td>Region is categorical and unordered, so a qualitative palette is more appropriate than a sequential palette.</td>
-</tr>
-<tr class="odd">
-<td>label</td>
-<td>Selected country code</td>
-<td>Direct annotation, no legend</td>
-<td>Labels are used only for selected countries, so a separate label legend would not add useful information.</td>
-</tr>
-</tbody>
-</table>
+<ul>
+<li><p><strong>x-axis:</strong> We used GDP per capita with a continuous log-transformed scale. This is suitable because GDP per capita is strongly right-skewed, so the log scale makes lower- and middle-income countries easier to compare while still keeping high-income countries visible.</p></li>
+<li><p><strong>y-axis:</strong> We used life expectancy with a continuous linear scale. Since life expectancy is measured in years, a linear scale keeps the differences familiar and easy to interpret.</p></li>
+<li><p><strong>size:</strong> We used population with an area-proportional scale. This is appropriate because the area of each bubble should represent population size, rather than making large countries appear visually exaggerated.</p></li>
+<li><p><strong>color:</strong> We used region with a discrete qualitative palette. Region is categorical and unordered, so a qualitative palette is more suitable.</p></li>
+<li><p><strong>label:</strong> We used selected country codes as direct annotations. A separate label legend was not needed as only selected countries were labelled.</p></li>
+</ul>
 <p><strong><em>Verifier Task</em></strong>: The final plot should use a logarithmic x-axis, a linear y-axis, area-proportional bubble sizes, a qualitative color palette, and direct country-code labels without a label legend.</p>
 </section>
 <section id="set-up-basic-plot" class="level2">
@@ -792,10 +751,6 @@ $pop_2024_not_empty
 </div>
 </div>
 </div>
-<ul>
-<li>The basic plot maps one bubble to each country.</li>
-<li>Transparency helps reduce overplotting where many countries have similar GDP per capita and life expectancy values.</li>
-</ul>
 </section>
 <section id="add-country-labels" class="level2">
 <h2 class="anchored" data-anchor-id="add-country-labels">4.3 Add Country Labels</h2>
@@ -818,10 +773,6 @@ $pop_2024_not_empty
 </div>
 </div>
 </div>
-<ul>
-<li>The country-code labels identify selected countries without labeling every point.</li>
-<li><code>show.legend = FALSE</code> removes the unnecessary text legend.</li>
-</ul>
 </section>
 <section id="add-trend-curve" class="level2">
 <h2 class="anchored" data-anchor-id="add-trend-curve">4.4 Add Trend Curve</h2>
@@ -846,62 +797,22 @@ $pop_2024_not_empty
 </div>
 </div>
 </div>
-<ul>
-<li>The LOESS curve summarizes the overall Preston-curve pattern.</li>
-<li>Population is used as a weight so that larger countries influence the curve more strongly.</li>
-<li>The curve is grey because it describes the full dataset rather than one region.</li>
-</ul>
-<p><strong><em>Verifier Task</em></strong>: Temporarily compare the weighted and unweighted trend curves.</p>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>preston_labeled <span class="sc">+</span></span>
-<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(</span>
-<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">weight =</span> pop),</span>
-<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">method =</span> <span class="st">"loess"</span>,</span>
-<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">formula =</span> y <span class="sc">~</span> x,</span>
-<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">se =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb47-7"><a href="#cb47-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"grey"</span>,</span>
-<span id="cb47-8"><a href="#cb47-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">linewidth =</span> <span class="dv">1</span></span>
-<span id="cb47-9"><a href="#cb47-9" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb47-10"><a href="#cb47-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(</span>
-<span id="cb47-11"><a href="#cb47-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">method =</span> <span class="st">"loess"</span>,</span>
-<span id="cb47-12"><a href="#cb47-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">formula =</span> y <span class="sc">~</span> x,</span>
-<span id="cb47-13"><a href="#cb47-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">se =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb47-14"><a href="#cb47-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"black"</span>,</span>
-<span id="cb47-15"><a href="#cb47-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">linetype =</span> <span class="st">"dashed"</span>,</span>
-<span id="cb47-16"><a href="#cb47-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">linewidth =</span> <span class="fl">0.8</span></span>
-<span id="cb47-17"><a href="#cb47-17" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb47-18"><a href="#cb47-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb47-19"><a href="#cb47-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Temporary Check: Weighted and Unweighted LOESS Curves"</span>,</span>
-<span id="cb47-20"><a href="#cb47-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">"Grey = population-weighted curve. Dashed black = unweighted curve. Remove this plot from the final presentation if not needed."</span></span>
-<span id="cb47-21"><a href="#cb47-21" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="team-SpringGreen-preston-curve-lab_files/figure-html/verify-weighted-trend-effect-1.png" class="img-fluid figure-img" width="768"></p>
-</figure>
-</div>
-</div>
-</div>
-<ul>
-<li>The two curves are not identical because highly populous countries affect the weighted fit more strongly.</li>
-<li>This temporary check confirms that the <code>weight = pop</code> mapping changes the fitted curve.</li>
-</ul>
+<p><strong><em>Verifier Task</em></strong>: The removed temporary plotted curve confirms that the <code>weight = pop</code> mapping changes the fitted curve.</p>
 </section>
 <section id="add-annotations" class="level2">
 <h2 class="anchored" data-anchor-id="add-annotations">4.5 Add Annotations</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>preston_annotated <span class="ot">&lt;-</span> preston_trend <span class="sc">+</span></span>
-<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"The Preston Curve in 2024"</span>,</span>
-<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"Countries with higher GDP per capita generally have longer life expectancy, but the relationship flattens among richer countries."</span>,</span>
-<span id="cb48-5"><a href="#cb48-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"GDP per capita, PPP (constant 2021 international dollars)"</span>,</span>
-<span id="cb48-6"><a href="#cb48-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Life expectancy at birth (years)"</span>,</span>
-<span id="cb48-7"><a href="#cb48-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"World Bank region"</span>,</span>
-<span id="cb48-8"><a href="#cb48-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">size =</span> <span class="st">"Population"</span>,</span>
-<span id="cb48-9"><a href="#cb48-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">"Source: World Bank, World Development Indicators, 2026 release. GDP is adjusted using purchasing power parity, so values better reflect differences in local price levels."</span></span>
-<span id="cb48-10"><a href="#cb48-10" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb48-11"><a href="#cb48-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb48-12"><a href="#cb48-12" aria-hidden="true" tabindex="-1"></a>preston_annotated</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>preston_annotated <span class="ot">&lt;-</span> preston_trend <span class="sc">+</span></span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"The Preston Curve in 2024"</span>,</span>
+<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"GDP per capita, PPP (constant 2021 international $)"</span>,</span>
+<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Life expectancy at birth (years)"</span>,</span>
+<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"World Bank region"</span>,</span>
+<span id="cb47-7"><a href="#cb47-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">size =</span> <span class="st">"Population"</span>,</span>
+<span id="cb47-8"><a href="#cb47-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">"Source: International Comparison Program (ICP), World Bank (WB); Date published: May 30, 2024."</span></span>
+<span id="cb47-9"><a href="#cb47-9" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb47-10"><a href="#cb47-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-11"><a href="#cb47-11" aria-hidden="true" tabindex="-1"></a>preston_annotated</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -917,15 +828,18 @@ $pop_2024_not_empty
 </section>
 <section id="change-x-axis-scale" class="level2">
 <h2 class="anchored" data-anchor-id="change-x-axis-scale">4.6 Change x-Axis Scale</h2>
+<ol type="a">
+<li></li>
+</ol>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>preston_log_x <span class="ot">&lt;-</span> preston_annotated <span class="sc">+</span></span>
-<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(</span>
-<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">breaks =</span> <span class="fu">breaks_log</span>(<span class="at">n =</span> <span class="dv">6</span>),</span>
-<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">minor_breaks =</span> <span class="cn">NULL</span>,</span>
-<span id="cb49-5"><a href="#cb49-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">labels =</span> <span class="fu">label_comma</span>()</span>
-<span id="cb49-6"><a href="#cb49-6" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb49-7"><a href="#cb49-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb49-8"><a href="#cb49-8" aria-hidden="true" tabindex="-1"></a>preston_log_x</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>preston_log_x <span class="ot">&lt;-</span> preston_annotated <span class="sc">+</span></span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(</span>
+<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">breaks =</span> <span class="fu">breaks_log</span>(<span class="at">n =</span> <span class="dv">6</span>),</span>
+<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">minor_breaks =</span> <span class="cn">NULL</span>,</span>
+<span id="cb48-5"><a href="#cb48-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">labels =</span> <span class="fu">label_comma</span>()</span>
+<span id="cb48-6"><a href="#cb48-6" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb48-7"><a href="#cb48-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb48-8"><a href="#cb48-8" aria-hidden="true" tabindex="-1"></a>preston_log_x</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -934,31 +848,33 @@ $pop_2024_not_empty
 </div>
 </div>
 </div>
+<ol start="2" type="a">
+<li></li>
+</ol>
 <ul>
-<li>A logarithmic x-axis spreads the countries more evenly across the GDP-per-capita range.</li>
-<li><code>label_comma()</code> is preferred here because it prints clear values such as <code>1,000</code> without implying that the figure is in current US dollars.</li>
-<li><code>label_currency()</code> would look familiar, but it may be less precise because the data are constant PPP-adjusted international dollars rather than ordinary current-dollar prices.</li>
+<li><code>label_comma()</code> is preferred here because it prints clear integer values as compared to <code>label_currency()</code>.</li>
+<li><code>label_currency()</code> will show the unneccassary dollar sign on the axis values as the axis labels already consists of the unit, thus <code>label_comma()</code> is preferred.</li>
 </ul>
 </section>
 <section id="reason-about-the-choice-of-logarithmic-axis-ticks" class="level2">
 <h2 class="anchored" data-anchor-id="reason-about-the-choice-of-logarithmic-axis-ticks">4.7 Reason about the Choice of Logarithmic Axis Ticks</h2>
 <ul>
-<li>The <code>breaks_log(n = 6)</code> approach gives reader-friendly ticks at powers of ten and related values such as 1,000, 3,000, 10,000, and 30,000. This is useful because many readers already understand powers of ten as broad income levels.</li>
-<li>Gapminder-style doubling ticks such as 1,000, 2,000, 4,000, and 8,000 make proportional change especially clear. Each step means GDP per capita has doubled, which helps readers compare relative differences along the log scale.</li>
-<li>The first approach is simpler for broad reading, while the doubling approach is better for thinking about repeated proportional increases.</li>
+<li>The <code>breaks_log(n = 6)</code> approach gives reader-friendly tick marks such as 1,000, 3,000, 10,000, and 30,000. This is useful because these values are familiar and easy to read as broad GDP per capita levels.</li>
+<li>Gapminder-style doubling ticks such as 1,000, 2,000, 4,000, and 8,000 make proportional change clearer. Each step shows that GDP per capita has doubled, which helps readers compare relative differences along the log scale.</li>
+<li>For this plot, the <code>breaks_log(n = 6)</code> approach is simpler and easier for general readers, while the doubling approach is better when the main aim is to highlight repeated proportional increases.</li>
 </ul>
 </section>
 <section id="change-size-scale" class="level2">
 <h2 class="anchored" data-anchor-id="change-size-scale">4.8 Change Size Scale</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>preston_size_scaled <span class="ot">&lt;-</span> preston_log_x <span class="sc">+</span></span>
-<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_size_area</span>(</span>
-<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">breaks =</span> <span class="fu">c</span>(<span class="fl">1e6</span>, <span class="fl">1e7</span>, <span class="fl">1e8</span>, <span class="fl">1e9</span>),</span>
-<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">labels =</span> <span class="fu">label_number</span>(<span class="at">scale_cut =</span> <span class="fu">cut_short_scale</span>()),</span>
-<span id="cb50-5"><a href="#cb50-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">max_size =</span> <span class="dv">18</span></span>
-<span id="cb50-6"><a href="#cb50-6" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb50-7"><a href="#cb50-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb50-8"><a href="#cb50-8" aria-hidden="true" tabindex="-1"></a>preston_size_scaled</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>preston_size_scaled <span class="ot">&lt;-</span> preston_log_x <span class="sc">+</span></span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_size_area</span>(</span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">breaks =</span> <span class="fu">c</span>(<span class="fl">1e6</span>, <span class="fl">1e7</span>, <span class="fl">1e8</span>, <span class="fl">1e9</span>),</span>
+<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">labels =</span> <span class="fu">label_number</span>(<span class="at">scale_cut =</span> <span class="fu">cut_short_scale</span>()),</span>
+<span id="cb49-5"><a href="#cb49-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">max_size =</span> <span class="dv">18</span></span>
+<span id="cb49-6"><a href="#cb49-6" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb49-7"><a href="#cb49-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb49-8"><a href="#cb49-8" aria-hidden="true" tabindex="-1"></a>preston_size_scaled</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -968,24 +884,24 @@ $pop_2024_not_empty
 </div>
 </div>
 <ul>
-<li><code>scale_size_area()</code> makes bubble area proportional to population.</li>
-<li>The population legend uses readable labels such as 1M, 10M, 100M, and 1B.</li>
-<li>This better follows the area principle than ggplot2’s default size scale.</li>
+<li><code>scale_size_area()</code> makes the bubble area proportional to population, which is more appropriate for representing population size.</li>
+<li>The population legend uses readable labels such as 1M, 10M, 100M, and 1B, making it easier for readers to interpret the bubble sizes.</li>
+<li>This follows the area principle because readers visually compare the area of circles when interpreting bubble size.</li>
 </ul>
-<p><strong><em>Verifier Task</em></strong>: Check the legend size mapping.</p>
+<p><strong>Verifier Task</strong>: Check the legend size mapping.</p>
 <ul>
 <li>The 100M key should have about ten times the area of the 10M key.</li>
 <li>This means the diameter should be about <span class="math inline">\(\sqrt{10}\)</span>, or 3.16 times larger, not ten times larger.</li>
-<li>Small deviations can occur because screen rendering, legend scaling, and manual measurement are not perfectly precise.</li>
+<li>Small differences may occur because screen rendering, legend scaling, and manual measurement are not perfectly precise.</li>
 </ul>
 </section>
 <section id="change-color-scale" class="level2">
 <h2 class="anchored" data-anchor-id="change-color-scale">4.9 Change Color Scale</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>preston_colored <span class="ot">&lt;-</span> preston_size_scaled <span class="sc">+</span></span>
-<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_brewer</span>(<span class="at">palette =</span> <span class="st">"Dark2"</span>)</span>
-<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a>preston_colored</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>preston_colored <span class="ot">&lt;-</span> preston_size_scaled <span class="sc">+</span></span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_brewer</span>(<span class="at">type =</span> <span class="st">"qual"</span>, <span class="at">palette =</span> <span class="st">"Dark2"</span>)</span>
+<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a>preston_colored</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -995,14 +911,15 @@ $pop_2024_not_empty
 </div>
 </div>
 <ul>
-<li>The region variable is categorical, so a qualitative ColorBrewer palette is appropriate.</li>
-<li>The colors are meant to separate regions rather than show ordered intensity.</li>
+<li>The <code>region</code> variable is categorical, so a qualitative ColorBrewer palette is appropriate.</li>
+<li>The colours are used to distinguish regions, not to show ordered intensity or numerical magnitude.</li>
+<li>The output confirms that there are 7 World Bank regions, matching the 7 colour legend keys shown in the plot.</li>
 </ul>
 <p><strong><em>Verifier Task</em></strong>: Confirm that the number of color legend keys matches the number of regions.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a>countries <span class="sc">|&gt;</span></span>
-<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(region) <span class="sc">|&gt;</span></span>
-<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(region)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>countries <span class="sc">|&gt;</span></span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(region) <span class="sc">|&gt;</span></span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(region)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 7 × 1
   region                    
@@ -1020,63 +937,64 @@ $pop_2024_not_empty
 <section id="refine-guides" class="level2">
 <h2 class="anchored" data-anchor-id="refine-guides">4.10 Refine Guides</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a>preston_final <span class="ot">&lt;-</span> preston_colored <span class="sc">+</span></span>
-<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">guides</span>(</span>
-<span id="cb54-3"><a href="#cb54-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="fu">guide_legend</span>(</span>
-<span id="cb54-4"><a href="#cb54-4" aria-hidden="true" tabindex="-1"></a>      <span class="at">order =</span> <span class="dv">1</span>,</span>
-<span id="cb54-5"><a href="#cb54-5" aria-hidden="true" tabindex="-1"></a>      <span class="at">override.aes =</span> <span class="fu">list</span>(<span class="at">alpha =</span> <span class="dv">1</span>, <span class="at">size =</span> <span class="dv">4</span>)</span>
-<span id="cb54-6"><a href="#cb54-6" aria-hidden="true" tabindex="-1"></a>    ),</span>
-<span id="cb54-7"><a href="#cb54-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">size =</span> <span class="fu">guide_legend</span>(</span>
-<span id="cb54-8"><a href="#cb54-8" aria-hidden="true" tabindex="-1"></a>      <span class="at">order =</span> <span class="dv">2</span>,</span>
-<span id="cb54-9"><a href="#cb54-9" aria-hidden="true" tabindex="-1"></a>      <span class="at">reverse =</span> <span class="cn">TRUE</span></span>
-<span id="cb54-10"><a href="#cb54-10" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb54-11"><a href="#cb54-11" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb54-12"><a href="#cb54-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">12</span>) <span class="sc">+</span></span>
-<span id="cb54-13"><a href="#cb54-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(</span>
-<span id="cb54-14"><a href="#cb54-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">legend.position =</span> <span class="st">"right"</span>,</span>
-<span id="cb54-15"><a href="#cb54-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">panel.grid.minor =</span> <span class="fu">element_blank</span>(),</span>
-<span id="cb54-16"><a href="#cb54-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">plot.title.position =</span> <span class="st">"plot"</span></span>
-<span id="cb54-17"><a href="#cb54-17" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb54-18"><a href="#cb54-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb54-19"><a href="#cb54-19" aria-hidden="true" tabindex="-1"></a>preston_final</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a>preston_final <span class="ot">&lt;-</span> preston_colored <span class="sc">+</span></span>
+<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">guides</span>(</span>
+<span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="fu">guide_legend</span>(</span>
+<span id="cb53-4"><a href="#cb53-4" aria-hidden="true" tabindex="-1"></a>      <span class="at">order =</span> <span class="dv">1</span>,</span>
+<span id="cb53-5"><a href="#cb53-5" aria-hidden="true" tabindex="-1"></a>      <span class="at">override.aes =</span> <span class="fu">list</span>(<span class="at">alpha =</span> <span class="dv">1</span>, <span class="at">size =</span> <span class="dv">4</span>)</span>
+<span id="cb53-6"><a href="#cb53-6" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb53-7"><a href="#cb53-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">size =</span> <span class="fu">guide_legend</span>(</span>
+<span id="cb53-8"><a href="#cb53-8" aria-hidden="true" tabindex="-1"></a>      <span class="at">order =</span> <span class="dv">2</span>,</span>
+<span id="cb53-9"><a href="#cb53-9" aria-hidden="true" tabindex="-1"></a>      <span class="at">reverse =</span> <span class="cn">TRUE</span></span>
+<span id="cb53-10"><a href="#cb53-10" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb53-11"><a href="#cb53-11" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb53-12"><a href="#cb53-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">12</span>) <span class="sc">+</span></span>
+<span id="cb53-13"><a href="#cb53-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(</span>
+<span id="cb53-14"><a href="#cb53-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">legend.position =</span> <span class="st">"right"</span>,</span>
+<span id="cb53-15"><a href="#cb53-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">panel.grid.minor =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb53-16"><a href="#cb53-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">plot.title.position =</span> <span class="st">"plot"</span></span>
+<span id="cb53-17"><a href="#cb53-17" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb53-18"><a href="#cb53-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb53-19"><a href="#cb53-19" aria-hidden="true" tabindex="-1"></a>preston_final</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="team-SpringGreen-preston-curve-lab_files/figure-html/refine-guides-1.png" class="img-fluid figure-img" width="768"></p>
+<p><img src="team-SpringGreen-preston-curve-lab_files/figure-html/refine-guides-1.png" class="img-fluid figure-img" width="960"></p>
 </figure>
 </div>
 </div>
 </div>
 <ul>
-<li>The color legend should appear above the size legend because region is the first grouping readers notice when scanning the bubbles.</li>
-<li>Reversing the size legend is helpful because the largest population example appears first, making the scale easier to read from large to small.</li>
-<li>The color legend should use opaque symbols because faint legend keys are harder to compare, even though the plotted bubbles use transparency to reduce overplotting.</li>
+<li>The colour legend should appear above the size legend because region is the main grouping variable readers use when comparing countries.</li>
+<li>Reversing the size legend is helpful because the largest population example appears first, making the population scale easier to read from large to small.</li>
+<li>The colour legend should use opaque symbols because faint legend keys are harder to compare, even though the plotted bubbles use transparency to reduce overplotting.</li>
 </ul>
 </section>
 <section id="compare-axis-guides" class="level2">
 <h2 class="anchored" data-anchor-id="compare-axis-guides">4.11 Compare Axis Guides</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a>preston_axis_top <span class="ot">&lt;-</span> preston_final <span class="sc">+</span></span>
-<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">guides</span>(</span>
-<span id="cb55-3"><a href="#cb55-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="fu">guide_axis</span>(<span class="at">position =</span> <span class="st">"top"</span>)</span>
-<span id="cb55-4"><a href="#cb55-4" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb55-5"><a href="#cb55-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb55-6"><a href="#cb55-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Temporary Check: x-Axis Guide at the Top"</span></span>
-<span id="cb55-7"><a href="#cb55-7" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb55-8"><a href="#cb55-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb55-9"><a href="#cb55-9" aria-hidden="true" tabindex="-1"></a>preston_axis_top</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a>preston_axis_top <span class="ot">&lt;-</span> preston_final <span class="sc">+</span></span>
+<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">guides</span>(</span>
+<span id="cb54-3"><a href="#cb54-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="fu">guide_axis</span>(<span class="at">position =</span> <span class="st">"top"</span>)</span>
+<span id="cb54-4"><a href="#cb54-4" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb54-5"><a href="#cb54-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb54-6"><a href="#cb54-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Temporary Check: x-Axis Guide at the Top"</span></span>
+<span id="cb54-7"><a href="#cb54-7" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb54-8"><a href="#cb54-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb54-9"><a href="#cb54-9" aria-hidden="true" tabindex="-1"></a>preston_axis_top</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="team-SpringGreen-preston-curve-lab_files/figure-html/compare-axis-guides-1.png" class="img-fluid figure-img" width="768"></p>
+<p><img src="team-SpringGreen-preston-curve-lab_files/figure-html/compare-axis-guides-1.png" class="img-fluid figure-img" width="960"></p>
 </figure>
 </div>
 </div>
 </div>
 <ul>
-<li>Moving the x-axis guide to the top worsens the presentation because the income scale is less connected to the bottom edge of the point cloud.</li>
-<li>The bottom axis is easier to read in this plot because the bubbles rise upward from low to high life expectancy.</li>
-<li>The final plot therefore keeps the x-axis guide at the bottom.</li>
+<li>Moving the x-axis guide to the top makes the plot less effective because the income scale feels separated from the main point cloud.</li>
+<li>The bottom x-axis is easier to read because readers naturally scan the plot from left to right and bottom to top.</li>
+<li>Since GDP per capita is the main horizontal scale, keeping it at the bottom gives the chart a more familiar and balanced layout.</li>
+<li>Therefore, the final plot keeps the x-axis guide at the bottom.</li>
 </ul>
 </section>
 <section id="reason-about-the-data" class="level2">
@@ -1084,10 +1002,9 @@ $pop_2024_not_empty
 <ul>
 <li>One noteworthy feature is that the Preston curve flattens at high GDP per capita. Countries with very high GDP per capita do not automatically gain many additional years of life expectancy compared with other high-income countries.</li>
 <li>The United States (<code>USA</code>) is a useful example because it has very high GDP per capita but lower life expectancy than several similarly wealthy countries in the plot.</li>
-<li>This pattern is plausible: OECD reporting notes that the United States sits below many peer high-income countries in life expectancy, even though it is a wealthy economy.</li>
+<li>This pattern is plausible: OECD reporting shows that life expectancy in the United States was 78.4 years, which was 2.7 years below the OECD average.</li>
 <li>The plot therefore suggests that income is strongly related to health outcomes at lower income levels, but other social, health-system, and public-health factors matter more once countries are already rich.</li>
 </ul>
-<hr>
 </section>
 </section>
 <section id="completing-the-submission" class="level1">
@@ -1103,11 +1020,41 @@ $pop_2024_not_empty
 <section id="list-each-members-role-and-contributions" class="level2">
 <h2 class="anchored" data-anchor-id="list-each-members-role-and-contributions">5.2 List Each Member’s Role and Contributions</h2>
 <ul>
-<li><p><strong>Jabier:</strong> Coder. Imported the World Bank data and built the ggplot layers.</p></li>
-<li><p><strong>Triona:</strong> Navigator. Checked that each task requirement was completed in the correct order.</p></li>
-<li><p><strong>Matthew:</strong> Verifier. Checked the row counts, missing values, and legend outputs.</p></li>
-<li><p><strong>Habib:</strong> Constructive Critic. Reviewed the scale audit, guide choices, and written interpretation.</p></li>
-<li><p><strong>Danial:</strong> AI Liaison. Recorded the team’s AI prompts, checked AI suggestions against the package policy, and revised suggestions that were incorrect or unsuitable.</p></li>
+<li>Jabier Ho: Coder
+<ul>
+<li>Typed and edited the QMD.</li>
+<li>Managed the project structure and ensured that the code used project-relative paths where applicable.</li>
+<li>Built the main <code>ggplot()</code> layers for the Preston-style bubble plot.</li>
+<li>Checked that the R code chunks ran correctly and helped fix rendering errors.</li>
+</ul></li>
+<li>Matthew: Navigator
+<ul>
+<li>Read through the task requirements and kept the team on track by organizing and splitting the tasks for each member.</li>
+<li>Helped decide the overall workflow for importing, joining, cleaning, and plotting the data.</li>
+<li>Made sure the explanations answering the tasks questions were relevant and on point.</li>
+<li>Checked that the final deliverable has completed all the tasks requirements.</li>
+</ul></li>
+<li>Triona: Verifier
+<ul>
+<li>Completed the verifier tasks using independent code or reasoning.</li>
+<li>Checked that the imported tibbles contained <code>Country Name</code>, <code>Country Code</code>, and <code>2024</code>.</li>
+<li>Verified row counts before and after joining the datasets.</li>
+<li>Checked for missing values, unmatched country codes, and the number of region legend keys.</li>
+</ul></li>
+<li>Habib: Constructive Critic + Reporter
+<ul>
+<li>Reviewed the Markdown explanations, scale audit, guide choices, and written interpretation.</li>
+<li>Suggested improvements to the clarity and readability of the final visualization.</li>
+<li>Checked whether the labels, legends, and annotations supported the intended message.</li>
+<li>Checked that the final deliverable was complete and matched the required submission contents.</li>
+</ul></li>
+<li>Danial: AI Liaison
+<ul>
+<li>Queried the AI assistant for help with code structure, plot formatting, and explanation wording.</li>
+<li>Checked whether AI suggestions were useful, incorrect, overcomplicated, or incompatible with the package policy.</li>
+<li>Recorded the AI use reflection and shared relevant AI suggestions with the team for review.</li>
+<li>Helped revise AI-generated code when warnings or path errors appeared during rendering.</li>
+</ul></li>
 </ul>
 </section>
 </section>
