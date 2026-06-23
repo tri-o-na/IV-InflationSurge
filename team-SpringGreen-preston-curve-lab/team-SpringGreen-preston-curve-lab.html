@@ -75,35 +75,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="team-SpringGreen-preston-curve-lab_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="team-SpringGreen-preston-curve-lab_files/libs/bootstrap/bootstrap-efbb37e9afcc02144ebbc7afd12a776f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 
-  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
-  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
-
-<script type="text/javascript">
-const typesetMath = (el) => {
-  if (window.MathJax) {
-    // MathJax Typeset
-    window.MathJax.typeset([el]);
-  } else if (window.katex) {
-    // KaTeX Render
-    var mathElements = el.getElementsByClassName("math");
-    var macros = [];
-    for (var i = 0; i < mathElements.length; i++) {
-      var texText = mathElements[i].firstChild;
-      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
-        window.katex.render(texText.data, mathElements[i], {
-          displayMode: mathElements[i].classList.contains('display'),
-          throwOnError: false,
-          macros: macros,
-          fleqn: false
-        });
-      }
-    }
-  }
-}
-window.Quarto = {
-  typesetMath
-};
-</script>
 
 </head>
 
@@ -639,7 +610,7 @@ $pop_2024_not_empty
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 188</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ncol</span>(countries) </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ncol</span>(countries)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 6</code></pre>
 </div>
@@ -708,14 +679,55 @@ $pop_2024_not_empty
 <h1>4. Visualizing the Data</h1>
 <section id="scale-audit" class="level2">
 <h2 class="anchored" data-anchor-id="scale-audit">4.1 Scale Audit</h2>
-<ul>
-<li><p><strong>x-axis:</strong> We used GDP per capita with a continuous log-transformed scale. This is suitable because GDP per capita is strongly right-skewed, so the log scale makes lower- and middle-income countries easier to compare while still keeping high-income countries visible.</p></li>
-<li><p><strong>y-axis:</strong> We used life expectancy with a continuous linear scale. Since life expectancy is measured in years, a linear scale keeps the differences familiar and easy to interpret.</p></li>
-<li><p><strong>size:</strong> We used population with an area-proportional scale. This is appropriate because the area of each bubble should represent population size, rather than making large countries appear visually exaggerated.</p></li>
-<li><p><strong>color:</strong> We used region with a discrete qualitative palette. Region is categorical and unordered, so a qualitative palette is more suitable.</p></li>
-<li><p><strong>label:</strong> We used selected country codes as direct annotations. A separate label legend was not needed as only selected countries were labelled.</p></li>
-</ul>
-<p><strong><em>Verifier Task</em></strong>: The final plot should use a logarithmic x-axis, a linear y-axis, area-proportional bubble sizes, a qualitative color palette, and direct country-code labels without a label legend.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Aesthetic</th>
+<th>Variable</th>
+<th>Scale decision</th>
+<th>Justification</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>x</td>
+<td>GDP per capita</td>
+<td>Continuous, log-transformed</td>
+<td>GDP per capita is strongly right-skewed, so a log scale spreads out lower- and middle-income countries while still keeping high-income countries visible.</td>
+</tr>
+<tr class="even">
+<td>y</td>
+<td>Life expectancy</td>
+<td>Continuous, linear</td>
+<td>Life expectancy is already measured on a familiar year scale, so a linear axis keeps differences easy to interpret.</td>
+</tr>
+<tr class="odd">
+<td>size</td>
+<td>Population</td>
+<td>Continuous, area-proportional</td>
+<td>Bubble charts should map population to area rather than radius so that larger countries do not look exaggerated.</td>
+</tr>
+<tr class="even">
+<td>color</td>
+<td>Region</td>
+<td>Discrete, qualitative palette</td>
+<td>Region is categorical and unordered, so a qualitative palette is more appropriate than a sequential palette.</td>
+</tr>
+<tr class="odd">
+<td>label</td>
+<td>Selected country code</td>
+<td>Direct annotation, no legend</td>
+<td>Labels are used only for selected countries, so a separate label legend would not add useful information.</td>
+</tr>
+</tbody>
+</table>
+<p><strong><em>Verifier Task</em></strong>: All was implemented as planned: logarithmic x-axis, a linear y-axis, area-proportional bubble sizes, a qualitative color palette, and direct country-code labels without a label legend.</p>
 </section>
 <section id="set-up-basic-plot" class="level2">
 <h2 class="anchored" data-anchor-id="set-up-basic-plot">4.2 Set Up Basic Plot</h2>
@@ -861,7 +873,7 @@ $pop_2024_not_empty
 <ul>
 <li>The <code>breaks_log(n = 6)</code> approach gives reader-friendly tick marks such as 1,000, 3,000, 10,000, and 30,000. This is useful because these values are familiar and easy to read as broad GDP per capita levels.</li>
 <li>Gapminder-style doubling ticks such as 1,000, 2,000, 4,000, and 8,000 make proportional change clearer. Each step shows that GDP per capita has doubled, which helps readers compare relative differences along the log scale.</li>
-<li>For this plot, the <code>breaks_log(n = 6)</code> approach is simpler and easier for general readers, while the doubling approach is better when the main aim is to highlight repeated proportional increases.</li>
+<li>Therefore for this plot, the <code>breaks_log(n = 6)</code> approach is simpler and easier for general readers, while the doubling approach is better when the main target is to highlight proportional increases.</li>
 </ul>
 </section>
 <section id="change-size-scale" class="level2">
@@ -883,16 +895,10 @@ $pop_2024_not_empty
 </div>
 </div>
 </div>
-<ul>
-<li><code>scale_size_area()</code> makes the bubble area proportional to population, which is more appropriate for representing population size.</li>
-<li>The population legend uses readable labels such as 1M, 10M, 100M, and 1B, making it easier for readers to interpret the bubble sizes.</li>
-<li>This follows the area principle because readers visually compare the area of circles when interpreting bubble size.</li>
-</ul>
 <p><strong>Verifier Task</strong>: Check the legend size mapping.</p>
 <ul>
-<li>The 100M key should have about ten times the area of the 10M key.</li>
-<li>This means the diameter should be about <span class="math inline">\(\sqrt{10}\)</span>, or 3.16 times larger, not ten times larger.</li>
-<li>Small differences may occur because screen rendering, legend scaling, and manual measurement are not perfectly precise.</li>
+<li>The 100M key should have about ten times the area of the 10M key based on physically measuring the diameters of the screen.</li>
+<li>There are small differences because of screen rendering, legend scaling, and manual measurements are not perfectly precise.</li>
 </ul>
 </section>
 <section id="change-color-scale" class="level2">
@@ -910,12 +916,7 @@ $pop_2024_not_empty
 </div>
 </div>
 </div>
-<ul>
-<li>The <code>region</code> variable is categorical, so a qualitative ColorBrewer palette is appropriate.</li>
-<li>The colours are used to distinguish regions, not to show ordered intensity or numerical magnitude.</li>
-<li>The output confirms that there are 7 World Bank regions, matching the 7 colour legend keys shown in the plot.</li>
-</ul>
-<p><strong><em>Verifier Task</em></strong>: Confirm that the number of color legend keys matches the number of regions.</p>
+<p><strong><em>Verifier Task</em></strong>: The number of color legend keys matches the number of regions.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>countries <span class="sc">|&gt;</span></span>
 <span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(region) <span class="sc">|&gt;</span></span>
@@ -964,18 +965,18 @@ $pop_2024_not_empty
 </div>
 </div>
 </div>
-<ul>
+<ol type="a">
 <li>The colour legend should appear above the size legend because region is the main grouping variable readers use when comparing countries.</li>
 <li>Reversing the size legend is helpful because the largest population example appears first, making the population scale easier to read from large to small.</li>
 <li>The colour legend should use opaque symbols because faint legend keys are harder to compare, even though the plotted bubbles use transparency to reduce overplotting.</li>
-</ul>
+</ol>
 </section>
 <section id="compare-axis-guides" class="level2">
 <h2 class="anchored" data-anchor-id="compare-axis-guides">4.11 Compare Axis Guides</h2>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a>preston_axis_top <span class="ot">&lt;-</span> preston_final <span class="sc">+</span></span>
 <span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">guides</span>(</span>
-<span id="cb54-3"><a href="#cb54-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="fu">guide_axis</span>(<span class="at">position =</span> <span class="st">"top"</span>)</span>
+<span id="cb54-3"><a href="#cb54-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="fu">guide_axis</span>(<span class="at">position =</span> <span class="st">"bottom"</span>)</span>
 <span id="cb54-4"><a href="#cb54-4" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
 <span id="cb54-5"><a href="#cb54-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
 <span id="cb54-6"><a href="#cb54-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Temporary Check: x-Axis Guide at the Top"</span></span>
@@ -1057,6 +1058,12 @@ $pop_2024_not_empty
 </ul></li>
 </ul>
 </section>
+</section>
+<section id="references" class="level1">
+<h1>References</h1>
+<ul>
+<li>OECD. (2025) Health at a Glance 2025. Source: https://www.oecd.org/en/publications/health-at-a-glance-2025_8f9e3f98-en/full-report/life-expectancy-at-birth_8a8dee48.html#figure-d1e20358-43fe60ce7e</li>
+</ul>
 </section>
 
 </main>
