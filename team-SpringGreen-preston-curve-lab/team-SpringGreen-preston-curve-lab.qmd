@@ -26,7 +26,6 @@ library(scales)
 
 ```{r}
 #| label: import-indicator-data
-
 gdp_file <- "team-SpringGreen-preston-curve-lab_files/API_NY.GDP.PCAP.PP.KD_DS2_en_excel_v2_417139.xls"
 life_file <- "team-SpringGreen-preston-curve-lab_files/API_SP.DYN.LE00.IN_DS2_en_excel_v2_404463.xls"
 pop_file <- "team-SpringGreen-preston-curve-lab_files/API_SP.POP.TOTL_DS2_en_excel_v2_417154.xls"
@@ -248,14 +247,14 @@ preston_basic <- ggplot(
     x = gdp_per_cap,
     y = life_exp,
   )
-    ) +
+) +
   geom_point(
-  aes(
-    size = pop,
-    color = region
-  ),
-  alpha = 0.6
-    ) +
+    aes(
+      size = pop,
+      color = region
+    ),
+    alpha = 0.6
+  ) +
   labs(
     title = "Life Expectancy Rises with GDP per Capita, but Unevenly",
     x = "GDP per capita",
@@ -392,9 +391,9 @@ preston_log_x
 
 ## 4.7 Reason about the Choice of Logarithmic Axis Ticks
 
-* The `breaks_log(n = 6)` approach gives reader-friendly ticks at powers of ten and related values such as 1,000, 3,000, 10,000, and 30,000. This is useful because many readers already understand powers of ten as broad income levels.
-* Gapminder-style doubling ticks such as 1,000, 2,000, 4,000, and 8,000 make proportional change especially clear. Each step means GDP per capita has doubled, which helps readers compare relative differences along the log scale.
-* The first approach is simpler for broad reading, while the doubling approach is better for thinking about repeated proportional increases.
+* The `breaks_log(n = 6)` approach gives reader-friendly tick marks such as 1,000, 3,000, 10,000, and 30,000. This is useful because these values are familiar and easy to read as broad GDP per capita levels.
+* Gapminder-style doubling ticks such as 1,000, 2,000, 4,000, and 8,000 make proportional change clearer. Each step shows that GDP per capita has doubled, which helps readers compare relative differences along the log scale.
+* For this plot, the `breaks_log(n = 6)` approach is simpler and easier for general readers, while the doubling approach is better when the main aim is to highlight repeated proportional increases.
 
 ## 4.8 Change Size Scale
 
@@ -412,15 +411,15 @@ preston_size_scaled <- preston_log_x +
 preston_size_scaled
 ```
 
-* `scale_size_area()` makes bubble area proportional to population.
-* The population legend uses readable labels such as 1M, 10M, 100M, and 1B.
-* This better follows the area principle than ggplot2's default size scale.
+* `scale_size_area()` makes the bubble area proportional to population, which is more appropriate for representing population size.
+* The population legend uses readable labels such as 1M, 10M, 100M, and 1B, making it easier for readers to interpret the bubble sizes.
+* This follows the area principle because readers visually compare the area of circles when interpreting bubble size.
 
-***Verifier Task***: Check the legend size mapping.
+**Verifier Task**: Check the legend size mapping.
 
 * The 100M key should have about ten times the area of the 10M key.
 * This means the diameter should be about $\sqrt{10}$, or 3.16 times larger, not ten times larger.
-* Small deviations can occur because screen rendering, legend scaling, and manual measurement are not perfectly precise.
+* Small differences may occur because screen rendering, legend scaling, and manual measurement are not perfectly precise.
 
 ## 4.9 Change Color Scale
 
@@ -429,13 +428,14 @@ preston_size_scaled
 #| fig-width: 8
 #| fig-height: 5
 preston_colored <- preston_size_scaled +
-  scale_color_brewer(palette = "Dark2")
+  scale_color_brewer(type = "qual", palette = "Dark2")
 
 preston_colored
 ```
 
-* The region variable is categorical, so a qualitative ColorBrewer palette is appropriate.
-* The colors are meant to separate regions rather than show ordered intensity.
+* The `region` variable is categorical, so a qualitative ColorBrewer palette is appropriate.
+* The colours are used to distinguish regions, not to show ordered intensity or numerical magnitude.
+* The output confirms that there are 7 World Bank regions, matching the 7 colour legend keys shown in the plot.
 
 ***Verifier Task***: Confirm that the number of color legend keys matches the number of regions.
 
@@ -450,8 +450,8 @@ countries |>
 
 ```{r}
 #| label: refine-guides
-#| fig-width: 8
-#| fig-height: 5
+#| fig-width: 10
+#| fig-height: 6
 preston_final <- preston_colored +
   guides(
     color = guide_legend(
@@ -473,16 +473,16 @@ preston_final <- preston_colored +
 preston_final
 ```
 
-* The color legend should appear above the size legend because region is the first grouping readers notice when scanning the bubbles.
-* Reversing the size legend is helpful because the largest population example appears first, making the scale easier to read from large to small.
-* The color legend should use opaque symbols because faint legend keys are harder to compare, even though the plotted bubbles use transparency to reduce overplotting.
+* The colour legend should appear above the size legend because region is the main grouping variable readers use when comparing countries.
+* Reversing the size legend is helpful because the largest population example appears first, making the population scale easier to read from large to small.
+* The colour legend should use opaque symbols because faint legend keys are harder to compare, even though the plotted bubbles use transparency to reduce overplotting.
 
 ## 4.11 Compare Axis Guides
 
 ```{r}
 #| label: compare-axis-guides
-#| fig-width: 8
-#| fig-height: 5
+#| fig-width: 10
+#| fig-height: 6
 preston_axis_top <- preston_final +
   guides(
     x = guide_axis(position = "top")
@@ -494,18 +494,17 @@ preston_axis_top <- preston_final +
 preston_axis_top
 ```
 
-* Moving the x-axis guide to the top worsens the presentation because the income scale is less connected to the bottom edge of the point cloud.
-* The bottom axis is easier to read in this plot because the bubbles rise upward from low to high life expectancy.
-* The final plot therefore keeps the x-axis guide at the bottom.
+* Moving the x-axis guide to the top makes the plot less effective because the income scale feels separated from the main point cloud.
+* The bottom x-axis is easier to read because readers naturally scan the plot from left to right and bottom to top.
+* Since GDP per capita is the main horizontal scale, keeping it at the bottom gives the chart a more familiar and balanced layout.
+* Therefore, the final plot keeps the x-axis guide at the bottom.
 
 ## 4.12 Reason about the Data
 
 * One noteworthy feature is that the Preston curve flattens at high GDP per capita. Countries with very high GDP per capita do not automatically gain many additional years of life expectancy compared with other high-income countries.
 * The United States (`USA`) is a useful example because it has very high GDP per capita but lower life expectancy than several similarly wealthy countries in the plot.
-* This pattern is plausible: OECD reporting notes that the United States sits below many peer high-income countries in life expectancy, even though it is a wealthy economy.
+* This pattern is plausible: OECD reporting shows that life expectancy in the United States was 78.4 years, which was 2.7 years below the OECD average.
 * The plot therefore suggests that income is strongly related to health outcomes at lower income levels, but other social, health-system, and public-health factors matter more once countries are already rich.
-
----
 
 # 5. Completing the Submission
 
