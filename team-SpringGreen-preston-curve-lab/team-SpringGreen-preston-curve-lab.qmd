@@ -177,7 +177,7 @@ countries <- countries |>
 
 head(countries)
 nrow(countries)
-ncol(countries) 
+ncol(countries)
 ```
 
 
@@ -440,7 +440,7 @@ c. The colour legend should use opaque symbols because faint legend keys are har
 #| fig-height: 6
 preston_axis_top <- preston_final +
   guides(
-    x = guide_axis(position = "top")
+    x = guide_axis(position = "bottom")
   ) +
   labs(
     title = "Temporary Check: x-Axis Guide at the Top"
