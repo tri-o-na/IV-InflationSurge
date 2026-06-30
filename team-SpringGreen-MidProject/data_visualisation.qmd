@@ -1,0 +1,477 @@
+---
+title: "CPI Visualization Redesign: Draft Charts"
+format:
+  html:
+    toc: true
+    embed-resources: true
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+## Background
+This document drafts the different possible redesigned CPI charts after the cleaned monthly dataset has been created. The main chart follows the planned redesign direction: a faceted lollipop chart comparing percentage change since January 2020 across three groups.
+
+The chart uses percentage change, not raw prices or index values, because the source files mix BLS average price series and CPI index series.
+
+## Setup
+
+```{r}
+library(tidyverse)
+```
+
+## Read cleaned CPI data
+
+```{r}
+cpi_monthly_clean <- read_csv(
+  "data/processed/cpi_monthly_clean.csv",
+  show_col_types = FALSE
+) |>
+  mutate(
+    date = as.Date(date),
+    group = factor(
+      group,
+      levels = c(
+        "Essential food",
+        "Essential energy and utilities",
+        "Vehicle and travel costs"
+      )
+    )
+  )
+
+cpi_monthly_clean
+```
+
+## Prepare December 2023 values
+
+```{r}
+#| label: prepare-chart-data
+
+cpi_monthly_clean <- cpi_monthly_clean |>
+  mutate(
+    date = as.Date(date),
+    group = factor(
+      group,
+      levels = c(
+        "Essential food",
+        "Essential energy and utilities",
+        "Vehicle and travel costs"
+      )
+    )
+  )
+
+final_month <- max(cpi_monthly_clean$date, na.rm = TRUE)
+
+final_values <- cpi_monthly_clean |>
+  filter(date == final_month) |>
+  mutate(
+    final_pct = pct_change_since_jan2020,
+    final_label = paste0(round(final_pct, 1), "%")
+  ) |>
+  arrange(group, desc(final_pct))
+
+cpi_monthly_clean <- cpi_monthly_clean |>
+  left_join(
+    final_values |>
+      select(item, final_pct),
+    by = "item"
+  )
+
+group_palette <- c(
+  "Essential food" = "#6B8F71",
+  "Essential energy and utilities" = "#C96F4A",
+  "Vehicle and travel costs" = "#5B7FA6"
+)
+```
+
+## Preview final values
+
+```{r}
+#| label: preview-final-values
+
+final_values |>
+  select(group, item, final_pct) |>
+  arrange(group, desc(final_pct))
+```
+
+## Main draft chart: faceted lollipop chart
+
+```{r}
+group_palette <- c(
+  "Essential food" = "#6C8F6B",
+  "Essential energy and utilities" = "#C46A45",
+  "Vehicle and travel costs" = "#5E7FA3"
+)
+```
+
+```{r}
+#| label: faceted-lollipop
+#| fig-width: 10
+#| fig-height: 7
+
+ggplot(
+  final_values,
+  aes(
+    x = final_pct,
+    y = fct_reorder(item, final_pct),
+    color = group
+  )
+) +
+  geom_vline(
+    xintercept = 0,
+    linewidth = 0.4,
+    color = "grey70"
+  ) +
+  geom_segment(
+    aes(
+      x = 0,
+      xend = final_pct,
+      yend = fct_reorder(item, final_pct)
+    ),
+    linewidth = 1.2
+  ) +
+  geom_point(size = 3.8) +
+  geom_text(
+    aes(
+      label = final_label,
+      x = final_pct + 2
+    ),
+    hjust = 0,
+    size = 3.5,
+    color = "grey20"
+  ) +
+  facet_wrap(
+    vars(group),
+    scales = "free_y",
+    ncol = 1
+  ) +
+  scale_color_manual(values = group_palette) +
+  scale_x_continuous(
+    labels = function(x) paste0(x, "%"),
+    expand = expansion(mult = c(0.02, 0.18))
+  ) +
+  labs(
+    title = "Which household prices rose fastest after 2020?",
+    subtitle = "Percentage change from January 2020 to December 2023",
+    x = "Change since January 2020",
+    y = NULL,
+    color = NULL,
+    caption = "Source: U.S. Bureau of Labor Statistics CPI series"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    legend.position = "none",
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor = element_blank(),
+    strip.text = element_text(face = "bold", hjust = 0),
+    plot.title = element_text(face = "bold"),
+    plot.subtitle = element_text(color = "grey30")
+  )
+```
+
+## Alternative draft chart: monthly trend lines
+```{r}
+#| label: monthly-trend-lines
+#| fig-width: 11
+#| fig-height: 7
+
+label_points <- cpi_monthly_clean |>
+  filter(date == final_month)
+
+ggplot(
+  cpi_monthly_clean,
+  aes(
+    x = date,
+    y = pct_change_since_jan2020,
+    group = item,
+    color = group
+  )
+) +
+  geom_hline(
+    yintercept = 0,
+    linewidth = 0.4,
+    color = "grey75"
+  ) +
+  geom_line(linewidth = 0.8, alpha = 0.85) +
+  geom_text(
+    data = label_points,
+    aes(label = item),
+    hjust = -0.05,
+    size = 2.8,
+    show.legend = FALSE
+  ) +
+  facet_wrap(
+    vars(group),
+    ncol = 1
+  ) +
+  scale_color_manual(values = group_palette) +
+  scale_y_continuous(
+    labels = function(x) paste0(x, "%")
+  ) +
+  scale_x_date(
+    date_breaks = "1 year",
+    date_labels = "%Y",
+    expand = expansion(mult = c(0.02, 0.18))
+  ) +
+  labs(
+    title = "Price changes did not rise at the same pace",
+    subtitle = "Monthly percentage change since January 2020",
+    x = NULL,
+    y = "Change since January 2020",
+    color = NULL,
+    caption = "Source: U.S. Bureau of Labor Statistics CPI series"
+  ) +
+  coord_cartesian(clip = "off") +
+  theme_minimal(base_size = 12) +
+  theme(
+    legend.position = "none",
+    panel.grid.minor = element_blank(),
+    strip.text = element_text(face = "bold", hjust = 0),
+    plot.title = element_text(face = "bold"),
+    plot.subtitle = element_text(color = "grey30"),
+    plot.margin = margin(10, 90, 10, 10)
+  )
+```
+
+## Alternative draft chart: faceted horizontal bar chart
+
+```{r}
+#| label: faceted-horizontal-bar
+#| fig-width: 10
+#| fig-height: 7
+
+ggplot(
+  final_values,
+  aes(
+    x = final_pct,
+    y = fct_reorder(item, final_pct),
+    fill = group
+  )
+) +
+  geom_col(width = 0.65) +
+  geom_text(
+    aes(
+      label = final_label,
+      x = final_pct + 2
+    ),
+    hjust = 0,
+    size = 3.5,
+    color = "grey20"
+  ) +
+  facet_wrap(
+    vars(group),
+    scales = "free_y",
+    ncol = 1
+  ) +
+  scale_fill_manual(values = group_palette) +
+  scale_x_continuous(
+    labels = function(x) paste0(x, "%"),
+    expand = expansion(mult = c(0.02, 0.18))
+  ) +
+  labs(
+    title = "Price changes were uneven across household items",
+    subtitle = "Percentage change from January 2020 to December 2023",
+    x = "Change since January 2020",
+    y = NULL,
+    fill = NULL,
+    caption = "Source: U.S. Bureau of Labor Statistics CPI series"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    legend.position = "none",
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor = element_blank(),
+    strip.text = element_text(face = "bold", hjust = 0),
+    plot.title = element_text(face = "bold"),
+    plot.subtitle = element_text(color = "grey30")
+  )
+```
+
+## Alternative draft chart: all-items ranked dot plot
+
+```{r}
+#| label: ranked-dot-plot
+#| fig-width: 9
+#| fig-height: 6
+
+ggplot(
+  final_values,
+  aes(
+    x = final_pct,
+    y = fct_reorder(item, final_pct),
+    color = group
+  )
+) +
+  geom_vline(
+    xintercept = 0,
+    linewidth = 0.4,
+    color = "grey70"
+  ) +
+  geom_point(size = 4) +
+  geom_text(
+    aes(
+      label = final_label,
+      x = final_pct + 2
+    ),
+    hjust = 0,
+    size = 3.4,
+    color = "grey20"
+  ) +
+  scale_color_manual(values = group_palette) +
+  scale_x_continuous(
+    labels = function(x) paste0(x, "%"),
+    expand = expansion(mult = c(0.02, 0.18))
+  ) +
+  labs(
+    title = "Some prices rose much faster than others",
+    subtitle = "Ranked by percentage change from January 2020 to December 2023",
+    x = "Change since January 2020",
+    y = NULL,
+    color = NULL,
+    caption = "Source: U.S. Bureau of Labor Statistics CPI series"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor = element_blank(),
+    legend.position = "bottom",
+    plot.title = element_text(face = "bold"),
+    plot.subtitle = element_text(color = "grey30")
+  )
+```
+
+## Alternative draft chart: Monthly Heatmap
+
+```{r}
+#| label: monthly-heatmap
+#| fig-width: 11
+#| fig-height: 7
+
+heatmap_data <- cpi_monthly_clean |>
+  mutate(
+    month_label = paste0(substr(month, 1, 3), " ", year),
+    month_label = factor(month_label, levels = unique(month_label)),
+    item = fct_reorder(item, final_pct)
+  )
+
+ggplot(
+  heatmap_data,
+  aes(
+    x = month_label,
+    y = item,
+    fill = pct_change_since_jan2020
+  )
+) +
+  geom_tile(color = "white", linewidth = 0.2) +
+  facet_wrap(
+    vars(group),
+    scales = "free_y",
+    ncol = 1
+  ) +
+  scale_fill_gradient2(
+    low = "#3B6EA8",
+    mid = "white",
+    high = "#C96F4A",
+    midpoint = 0,
+    labels = function(x) paste0(x, "%")
+  ) +
+  labs(
+    title = "Monthly price pressure varied by item",
+    subtitle = "Each cell shows percentage change since January 2020",
+    x = NULL,
+    y = NULL,
+    fill = "Change",
+    caption = "Source: U.S. Bureau of Labor Statistics CPI series"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    panel.grid = element_blank(),
+    axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5),
+    strip.text = element_text(face = "bold", hjust = 0),
+    plot.title = element_text(face = "bold"),
+    plot.subtitle = element_text(color = "grey30")
+  )
+```
+
+## Alternative draft chart: Slope chart using rebased index
+
+```{r}
+#| label: slope-chart
+#| fig-width: 10
+#| fig-height: 7
+
+slope_data <- cpi_monthly_clean |>
+  filter(date %in% c(min(date), max(date))) |>
+  mutate(
+    period = if_else(date == min(date), "Jan 2020", "Dec 2023"),
+    period = factor(period, levels = c("Jan 2020", "Dec 2023")),
+    rebased_index = 100 + pct_change_since_jan2020
+  )
+
+slope_labels <- slope_data |>
+  filter(period == "Dec 2023") |>
+  mutate(
+    end_label = paste0(item, " (", round(rebased_index, 1), ")")
+  )
+
+ggplot(
+  slope_data,
+  aes(
+    x = period,
+    y = rebased_index,
+    group = item,
+    color = group
+  )
+) +
+  geom_line(linewidth = 0.9, alpha = 0.85) +
+  geom_point(size = 2.8) +
+  geom_text(
+    data = slope_labels,
+    aes(label = end_label),
+    hjust = -0.05,
+    size = 3,
+    show.legend = FALSE
+  ) +
+  facet_wrap(
+    vars(group),
+    ncol = 1
+  ) +
+  scale_color_manual(values = group_palette) +
+  scale_x_discrete(
+    limits = c("Jan 2020", "Dec 2023"),
+    expand = expansion(mult = c(0.08, 0.45))
+  ) +
+  labs(
+    title = "Every item starts at the same indexed baseline",
+    subtitle = "January 2020 = 100; December 2023 shows the ending indexed value",
+    x = NULL,
+    y = "Rebased index",
+    color = NULL,
+    caption = "Source: U.S. Bureau of Labor Statistics CPI series"
+  ) +
+  coord_cartesian(clip = "off") +
+  theme_minimal(base_size = 12) +
+  theme(
+    legend.position = "none",
+    panel.grid.minor = element_blank(),
+    strip.text = element_text(face = "bold", hjust = 0),
+    plot.title = element_text(face = "bold"),
+    plot.subtitle = element_text(color = "grey30"),
+    plot.margin = margin(10, 140, 10, 10)
+  )
+```
+
+## Supporting table
+
+```{r}
+final_values |>
+  arrange(group, desc(final_pct)) |>
+  select(
+    group,
+    item,
+    series_type,
+    final_pct
+  ) |>
+  mutate(final_pct = paste0(round(final_pct, 1), "%"))
+```
