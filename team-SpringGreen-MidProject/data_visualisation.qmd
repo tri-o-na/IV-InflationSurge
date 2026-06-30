@@ -37,6 +37,19 @@ cpi_monthly_clean <- read_csv(
         "Essential energy and utilities",
         "Vehicle and travel costs"
       )
+    ),
+    group_label = case_when(
+      group == "Essential food" ~ "Essential food (Average Price)",
+      group == "Essential energy and utilities" ~ "Essential energy and utilities (Average Price)",
+      group == "Vehicle and travel costs" ~ "Vehicle and travel costs (CPI)"
+    ),
+    group_label = factor(
+      group_label,
+      levels = c(
+        "Essential food (Average Price)",
+        "Essential energy and utilities (Average Price)",
+        "Vehicle and travel costs (CPI)"
+      )
     )
   )
 
@@ -47,19 +60,6 @@ cpi_monthly_clean
 
 ```{r}
 #| label: prepare-chart-data
-
-cpi_monthly_clean <- cpi_monthly_clean |>
-  mutate(
-    date = as.Date(date),
-    group = factor(
-      group,
-      levels = c(
-        "Essential food",
-        "Essential energy and utilities",
-        "Vehicle and travel costs"
-      )
-    )
-  )
 
 final_month <- max(cpi_monthly_clean$date, na.rm = TRUE)
 
@@ -142,7 +142,7 @@ ggplot(
     color = "grey20"
   ) +
   facet_wrap(
-    vars(group),
+    vars(group_label),
     scales = "free_y",
     ncol = 1
   ) +
@@ -202,7 +202,7 @@ ggplot(
     show.legend = FALSE
   ) +
   facet_wrap(
-    vars(group),
+    vars(group_label),
     ncol = 1
   ) +
   scale_color_manual(values = group_palette) +
@@ -260,7 +260,7 @@ ggplot(
     color = "grey20"
   ) +
   facet_wrap(
-    vars(group),
+    vars(group_label),
     scales = "free_y",
     ncol = 1
   ) +
@@ -365,7 +365,7 @@ ggplot(
 ) +
   geom_tile(color = "white", linewidth = 0.2) +
   facet_wrap(
-    vars(group),
+    vars(group_label),
     scales = "free_y",
     ncol = 1
   ) +
@@ -434,7 +434,7 @@ ggplot(
     show.legend = FALSE
   ) +
   facet_wrap(
-    vars(group),
+    vars(group_label),
     ncol = 1
   ) +
   scale_color_manual(values = group_palette) +
