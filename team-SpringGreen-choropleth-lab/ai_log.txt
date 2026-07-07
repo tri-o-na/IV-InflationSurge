@@ -1,0 +1,64 @@
+AI Model: ChatGPT
+
+Prompt: We are importing GDP and life expectancy data from our lab's World Bank Excel files, but we need to keep rows with partial missing data and only drop rows with missing region. How can we filter selectively instead of using drop_na() on everything?
+We have columns like region, gdp_per_cap, country, country_code, life_exp.
+
+Response:
+Instead of `drop_na()` (which removes a row if ANY column is missing), think about what you actually want to filter on:
+
+- You want to remove rows where `region` is NA
+- You want to KEEP rows where `gdp_per_cap` or `life_exp` is NA
+
+Look at `filter()` combined with `!is.na()` on just the one column you care about, rather than a blanket `drop_na()`. Try it on just the region column first and check your row count — you're expecting 217.
+
+For example, the general pattern looks like this:
+
+```r
+country_stats <- gdp_data %>%
+  left_join(life_data, by = "code") %>%
+  left_join(country_metadata, by = "code") %>%
+  filter(!is.na(region))
+```
+
+Check `nrow(country_stats)` after this step — if you get more than 217, you may still have some aggregate rows with a non-missing region; if you get fewer, you may have accidentally filtered on the wrong column.
+
+Prompt: How do we import the geojson boundary file and keep only the code and status columns without losing the geometry?
+
+Response:
+Remember that geometry is a "sticky" column in `sf` objects — most dplyr verbs won't drop it even if you don't name it. You need a verb that lets you select and rename columns, then a separate step to clean up values, since `ISO_A3` needs to become `code` and `WB_STATUS` needs to become `status`.
+
+Something like this pattern should work:
+
+```r
+country_boundaries <- st_read(boundary_path) %>%
+  select(code = ISO_A3, status = WB_STATUS)
+```
+
+`select()` picks out only the columns you name and renames them at the same time (`new_name = old_name`) — geometry sticks around automatically even though it isn't listed. If you also need to clean values afterward (for example, turning empty strings into `NA`), add a `mutate()` step after the `select()`:
+
+```r
+country_boundaries <- st_read(boundary_path) %>%
+  select(code = ISO_A3, status = WB_STATUS) %>%
+  mutate(code = na_if(code, ""))
+```
+
+Check that `country_boundaries` is still an `sf` object (`inherits(country_boundaries, "sf")`), that it has 284 rows, and that the geometry type is uniformly MULTIPOLYGON.
+
+Prompt: st_is_valid() shows some invalid geometries before we simplify. Do we fix each one manually or is there a function for this?
+
+Response:
+There's a dedicated `sf` function for exactly this — it repairs self-intersections and other topology errors automatically, no manual editing of individual polygons needed.
+
+```r
+invalid_before <- sum(!st_is_valid(country_boundaries))
+
+country_boundaries <- country_boundaries %>%
+  st_make_valid()
+
+invalid_after <- sum(!st_is_valid(country_boundaries))
+```
+
+Check `invalid_before` (should be 5) and `invalid_after` (should be 0). Also confirm the row count and geometry types didn't change — the repair should only fix topology, not add or remove features.
+
+
+

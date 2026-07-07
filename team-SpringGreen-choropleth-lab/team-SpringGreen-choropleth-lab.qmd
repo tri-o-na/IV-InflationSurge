@@ -98,10 +98,8 @@ boundary_path <- "WB_GAD_ADM0_complete.geojson"
 
 
 country_boundaries <- st_read(boundary_path, quiet = TRUE) |>
-  transmute(
-    code = na_if(ISO_A3, ""),
-    status = WB_STATUS
-  )
+  select(code = ISO_A3, status = WB_STATUS) |>
+  mutate(code = na_if(code, ""))
 
 country_boundaries
 ```
