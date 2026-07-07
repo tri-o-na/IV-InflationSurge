@@ -708,7 +708,8 @@ Compared with the Preston-curve scatter plot, the map is better for showing geog
 # 4. Completing the Submission
 
 ## 4.1 Reflect on AI Use
-
+* We used ChatGPT as our team's AI tool. A useful suggestion from the AI was 
+* The team still reviewed the output carefully because AI suggestions can be incomplete or incompatible with the package policy. For example, 
 
 ## 4.2 List Each Member's Role and Contributions
 * Jabier: Coder + AI Liaison
