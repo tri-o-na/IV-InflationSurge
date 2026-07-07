@@ -446,9 +446,9 @@ repeating attributes for all sub-geometries for which they may not be constant</
 </div>
 <section id="b-choosing-one-code-other-than-aus" class="level3">
 <h3 class="anchored" data-anchor-id="b-choosing-one-code-other-than-aus">3.8b Choosing one code other than AUS</h3>
-<p>I chose <code>FRA</code> because the boundary file separates mainland France from Clipperton Island, and Clipperton is under direct French authority.</p>
 <ul>
-<li>The code <code>FRA</code> is shared by France and Clipperton Island, a small uninhabited island in the eastern Pacific. They share one code because Clipperton is administered by France, even though it is geographically far from mainland France. Background information: https://www.insee.fr/en/metadonnees/definition/c1842.</li>
+<li><p>I chose <code>FRA</code> because the boundary file separates mainland France from Clipperton Island, and Clipperton is under direct French authority.</p></li>
+<li><p>The code <code>FRA</code> is shared by France and Clipperton Island, a small uninhabited island in the eastern Pacific. They share one code because Clipperton is administered by France, even though it is geographically far from mainland France. Background information: https://www.insee.fr/en/metadonnees/definition/c1842.</p></li>
 </ul>
 </section>
 <section id="c-merging-same-code-features" class="level3">
@@ -593,7 +593,7 @@ Geodetic CRS:  WGS 84
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(countries) <span class="sc">+</span></span>
 <span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_sf</span>() <span class="sc">+</span></span>
 <span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb56-4"><a href="#cb56-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Default Longitude-Latitude Map"</span></span>
+<span id="cb56-4"><a href="#cb56-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Default Longitude-Latitude Map"</span>,</span>
 <span id="cb56-5"><a href="#cb56-5" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
@@ -608,7 +608,7 @@ Geodetic CRS:  WGS 84
 <span id="cb57-2"><a href="#cb57-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_sf</span>() <span class="sc">+</span></span>
 <span id="cb57-3"><a href="#cb57-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_sf</span>(<span class="at">crs =</span> <span class="st">"EPSG:8857"</span>) <span class="sc">+</span></span>
 <span id="cb57-4"><a href="#cb57-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb57-5"><a href="#cb57-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Equal Earth Projection"</span></span>
+<span id="cb57-5"><a href="#cb57-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Equal Earth Projection"</span>,</span>
 <span id="cb57-6"><a href="#cb57-6" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
@@ -636,7 +636,7 @@ Geodetic CRS:  WGS 84
 <ul>
 <li>The default map uses WGS 84 longitude-latitude coordinates, it is also known as Equirectangular projection.</li>
 <li>Equal Earth is the better choice for a global choropleth map because it preserves area more fairly. This matters because choropleth maps use filled land areas, so strong area distortion can make some regions look visually more important than they are.</li>
-<li>Sinusoidal is also equal-area, but its outer meridians curve strongly and make the map look more visually compressed near the edges.cFor this task, Equal Earth is more suitable because the figure compares country-level values across the whole world.</li>
+<li>Sinusoidal is also equal-area, but its outer meridians curve strongly and make the map look more visually compressed near the edges. For this task, Equal Earth is more suitable because the figure compares country-level values across the whole world.</li>
 </ul>
 </section>
 <section id="draft-a-first-choropleth-map" class="level2">
@@ -644,10 +644,7 @@ Geodetic CRS:  WGS 84
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb59"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(countries) <span class="sc">+</span></span>
 <span id="cb59-2"><a href="#cb59-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_sf</span>(<span class="fu">aes</span>(<span class="at">fill =</span> gdp_per_cap)) <span class="sc">+</span></span>
-<span id="cb59-3"><a href="#cb59-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_sf</span>(<span class="at">crs =</span> <span class="st">"EPSG:8857"</span>) <span class="sc">+</span></span>
-<span id="cb59-4"><a href="#cb59-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb59-5"><a href="#cb59-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">"Source: World Bank."</span></span>
-<span id="cb59-6"><a href="#cb59-6" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb59-3"><a href="#cb59-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_sf</span>(<span class="at">crs =</span> <span class="st">"EPSG:8857"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -704,8 +701,8 @@ Geodetic CRS:  WGS 84
 <span id="cb60-42"><a href="#cb60-42" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
 <span id="cb60-43"><a href="#cb60-43" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(</span>
 <span id="cb60-44"><a href="#cb60-44" aria-hidden="true" tabindex="-1"></a>    <span class="at">values =</span> <span class="fu">c</span>(</span>
-<span id="cb60-45"><a href="#cb60-45" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Missing"</span> <span class="ot">=</span> <span class="st">"grey35"</span>,</span>
-<span id="cb60-46"><a href="#cb60-46" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Undetermined"</span> <span class="ot">=</span> <span class="st">"grey35"</span></span>
+<span id="cb60-45"><a href="#cb60-45" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Missing"</span> <span class="ot">=</span> <span class="st">"grey88"</span>,</span>
+<span id="cb60-46"><a href="#cb60-46" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Undetermined"</span> <span class="ot">=</span> <span class="st">"grey55"</span></span>
 <span id="cb60-47"><a href="#cb60-47" aria-hidden="true" tabindex="-1"></a>    ),</span>
 <span id="cb60-48"><a href="#cb60-48" aria-hidden="true" tabindex="-1"></a>    <span class="at">name =</span> <span class="cn">NULL</span>,</span>
 <span id="cb60-49"><a href="#cb60-49" aria-hidden="true" tabindex="-1"></a>    <span class="at">guide =</span> <span class="fu">guide_legend</span>(</span>
@@ -829,7 +826,7 @@ Geodetic CRS:  WGS 84
 <span id="cb63-65"><a href="#cb63-65" aria-hidden="true" tabindex="-1"></a>        <span class="at">size =</span> <span class="fl">2.1</span>,</span>
 <span id="cb63-66"><a href="#cb63-66" aria-hidden="true" tabindex="-1"></a>        <span class="at">color =</span> <span class="st">"black"</span>,</span>
 <span id="cb63-67"><a href="#cb63-67" aria-hidden="true" tabindex="-1"></a>        <span class="at">bg.color =</span> <span class="st">"white"</span>,</span>
-<span id="cb63-68"><a href="#cb63-68" aria-hidden="true" tabindex="-1"></a>        <span class="at">bg.r =</span> <span class="fl">0.08</span>,</span>
+<span id="cb63-68"><a href="#cb63-68" aria-hidden="true" tabindex="-1"></a>        <span class="at">bg.r =</span> <span class="fl">0.15</span>,</span>
 <span id="cb63-69"><a href="#cb63-69" aria-hidden="true" tabindex="-1"></a>        <span class="at">fontface =</span> <span class="st">"bold"</span></span>
 <span id="cb63-70"><a href="#cb63-70" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
 <span id="cb63-71"><a href="#cb63-71" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_fill_fermenter</span>(</span>
@@ -848,8 +845,8 @@ Geodetic CRS:  WGS 84
 <span id="cb63-84"><a href="#cb63-84" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
 <span id="cb63-85"><a href="#cb63-85" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_color_manual</span>(</span>
 <span id="cb63-86"><a href="#cb63-86" aria-hidden="true" tabindex="-1"></a>      <span class="at">values =</span> <span class="fu">c</span>(</span>
-<span id="cb63-87"><a href="#cb63-87" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Missing"</span> <span class="ot">=</span> <span class="st">"grey35"</span>,</span>
-<span id="cb63-88"><a href="#cb63-88" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Undetermined"</span> <span class="ot">=</span> <span class="st">"grey35"</span></span>
+<span id="cb63-87"><a href="#cb63-87" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Missing"</span> <span class="ot">=</span> <span class="st">"grey88"</span>,</span>
+<span id="cb63-88"><a href="#cb63-88" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Undetermined"</span> <span class="ot">=</span> <span class="st">"grey55"</span></span>
 <span id="cb63-89"><a href="#cb63-89" aria-hidden="true" tabindex="-1"></a>      ),</span>
 <span id="cb63-90"><a href="#cb63-90" aria-hidden="true" tabindex="-1"></a>      <span class="at">name =</span> <span class="cn">NULL</span>,</span>
 <span id="cb63-91"><a href="#cb63-91" aria-hidden="true" tabindex="-1"></a>      <span class="at">guide =</span> missing_guide</span>
@@ -881,16 +878,16 @@ Geodetic CRS:  WGS 84
 <span id="cb64-4"><a href="#cb64-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">palette =</span> <span class="st">"YlGnBu"</span>,</span>
 <span id="cb64-5"><a href="#cb64-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">breaks =</span> <span class="fu">c</span>(<span class="dv">50</span>, <span class="dv">60</span>, <span class="dv">70</span>, <span class="dv">75</span>, <span class="dv">80</span>, <span class="dv">85</span>),</span>
 <span id="cb64-6"><a href="#cb64-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">legend_title =</span> <span class="st">"Life expectancy at birth (years)"</span>,</span>
-<span id="cb64-7"><a href="#cb64-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">show_missing_legend =</span> <span class="cn">FALSE</span></span>
+<span id="cb64-7"><a href="#cb64-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">show_missing_legend =</span> <span class="cn">TRUE</span></span>
 <span id="cb64-8"><a href="#cb64-8" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb64-9"><a href="#cb64-9" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb64-10"><a href="#cb64-10" aria-hidden="true" tabindex="-1"></a>gdp_map <span class="ot">&lt;-</span> <span class="fu">make_choropleth</span>(</span>
 <span id="cb64-11"><a href="#cb64-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> countries,</span>
 <span id="cb64-12"><a href="#cb64-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">variable =</span> gdp_per_cap,</span>
-<span id="cb64-13"><a href="#cb64-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">palette =</span> <span class="st">"YlOrRd"</span>,</span>
+<span id="cb64-13"><a href="#cb64-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">palette =</span> <span class="st">"OrRd"</span>,</span>
 <span id="cb64-14"><a href="#cb64-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">breaks =</span> <span class="fu">c</span>(<span class="dv">2000</span>, <span class="dv">5000</span>, <span class="dv">10000</span>, <span class="dv">20000</span>, <span class="dv">50000</span>, <span class="dv">100000</span>),</span>
 <span id="cb64-15"><a href="#cb64-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">legend_title =</span> <span class="st">"GDP per capita, PPP (constant 2021 international $)"</span>,</span>
-<span id="cb64-16"><a href="#cb64-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">show_missing_legend =</span> <span class="cn">TRUE</span></span>
+<span id="cb64-16"><a href="#cb64-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">show_missing_legend =</span> <span class="cn">FALSE</span></span>
 <span id="cb64-17"><a href="#cb64-17" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb64-18"><a href="#cb64-18" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb64-19"><a href="#cb64-19" aria-hidden="true" tabindex="-1"></a>final_map <span class="ot">&lt;-</span> (life_map <span class="sc">/</span> gdp_map) <span class="sc">+</span></span>
@@ -920,33 +917,12 @@ Geodetic CRS:  WGS 84
 </div>
 </div>
 </div>
-</section>
-<section id="verifier-checklist" class="level2">
-<h2 class="anchored" data-anchor-id="verifier-checklist">3.13 Verifier Checklist</h2>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb65"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(</span>
-<span id="cb65-2"><a href="#cb65-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">rows_in_countries =</span> <span class="fu">nrow</span>(countries),</span>
-<span id="cb65-3"><a href="#cb65-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">is_sf =</span> <span class="fu">inherits</span>(countries, <span class="st">"sf"</span>),</span>
-<span id="cb65-4"><a href="#cb65-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">labels_used =</span> <span class="fu">nrow</span>(country_labels),</span>
-<span id="cb65-5"><a href="#cb65-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">missing_life_values =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(countries<span class="sc">$</span>life_exp)),</span>
-<span id="cb65-6"><a href="#cb65-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">missing_gdp_values =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(countries<span class="sc">$</span>gdp_per_cap)),</span>
-<span id="cb65-7"><a href="#cb65-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">undetermined_areas =</span> <span class="fu">sum</span>(countries<span class="sc">$</span>status <span class="sc">==</span> <span class="st">"Non-determined legal status area"</span>),</span>
-<span id="cb65-8"><a href="#cb65-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">all_multipolygon =</span> <span class="fu">all</span>(<span class="fu">st_geometry_type</span>(countries) <span class="sc">==</span> <span class="st">"MULTIPOLYGON"</span>)</span>
-<span id="cb65-9"><a href="#cb65-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 1 × 7
-  rows_in_countries is_sf labels_used missing_life_values missing_gdp_values
-              &lt;int&gt; &lt;lgl&gt;       &lt;int&gt;               &lt;int&gt;              &lt;int&gt;
-1               264 TRUE           40                  48                 76
-# ℹ 2 more variables: undetermined_areas &lt;int&gt;, all_multipolygon &lt;lgl&gt;</code></pre>
-</div>
-</div>
 <p><strong><em>Verifier Task</em></strong>: The final figure was checked against the task requirements.</p>
 <ul>
 <li>The figure uses two vertically stacked maps.</li>
 <li>Both panels use the Equal Earth projection.</li>
 <li>The maps are clipped from 56°S to 84°N.</li>
-<li>Missing data and undetermined areas use two different gray fills.</li>
+<li>Missing data and undetermined areas use two different colour fills.</li>
 <li>The gray legend appears only once.</li>
 <li>Country borders remain visible.</li>
 <li>The 40 largest countries are labelled with country codes.</li>
@@ -954,13 +930,14 @@ Geodetic CRS:  WGS 84
 <li>The title names the 2024 data year.</li>
 <li>The caption defines undetermined areas and credits the World Bank.</li>
 <li>The visible globe area uses a light blue background, while the surrounding figure background is white.</li>
+<li>Based on the width of the lines and borders used which are all minimal, the non-data ink is reduced.</li>
 <li>The left and right globe edges are framed, while the top and bottom cropped edges are left open.</li>
 </ul>
 </section>
 <section id="reflection-snippet" class="level2">
 <h2 class="anchored" data-anchor-id="reflection-snippet">3.14 Reflection Snippet</h2>
-<p>The maps show a broad association between national income and life expectancy. Higher-income countries tend to have longer life expectancy, while many lower-income countries, especially in parts of Sub-Saharan Africa, show shorter life expectancy and lower GDP per capita. The two-panel layout also makes missing data visible instead of silently removing those countries.</p>
-<p>Compared with the Preston-curve scatter plot, the map is better for showing geography and regional clustering. A reader can quickly see where high or low values are concentrated across the world. However, the map is weaker for judging the exact relationship between GDP per capita and life expectancy because the two variables are separated into different panels. The Preston curve makes the statistical relationship clearer, while the choropleth map makes the spatial pattern clearer.</p>
+<p>The maps show a broad association between national income and life expectancy. We can conclude that higher-income countries tend to have longer life expectancy, while many lower-income countries, especially in parts of African region such as Congo, Sudan &amp; Niger, show shorter life expectancy and lower GDP per capita. The two-panel layout also makes missing data visible instead of removing those countries.</p>
+<p>Compared to the Preston-curve scatter plot, the advantage of the plotted map is better for showing geographical area and regional clustering so readers can quickly see where high or low values are concentrated across the world. However, the disadvantage of the map is not as good for comparing the relationship between GDP per capita and life expectancy because the two variables are separated into different panels as compared to having them on the same axis. In a nutshell, the Preston curve makes the statistical relationship clearer, while the choropleth map makes the spatial pattern clearer.</p>
 </section>
 </section>
 

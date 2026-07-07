@@ -252,32 +252,34 @@ duplicate_codes <- country_boundaries |>
 duplicate_codes
 ```
 
-
-For part 3.8b, you can use this example. I chose `FRA` because the boundary file separates mainland France from Clipperton Island, and Clipperton is under direct French authority. 
+### 3.8b Choosing one code other than AUS
+* I chose `FRA` because the boundary file separates mainland France from Clipperton Island, and Clipperton is under direct French authority. 
 
 * The code `FRA` is shared by France and Clipperton Island, a small uninhabited island in the eastern Pacific. They share one code because Clipperton is administered by France, even though it is geographically far from mainland France. Background information: https://www.insee.fr/en/metadonnees/definition/c1842.
 
+
+### 3.8c Merging same code features
 ```{r}
 #| label: merge-country-code-features
-country_boundaries <- country_boundaries |>
-  mutate(
-    merge_id = if_else(
-      is.na(code),
-      paste0("missing_code_", row_number()),
-      code
-    )
-  ) |>
-  group_by(merge_id) |>
+coded_boundaries <- country_boundaries |>
+  filter(!is.na(code)) |>
+  group_by(code) |>
   summarize(
-    code = first(code),
     status = case_when(
       n() == 1 ~ first(status),
       any(status == "Member State") ~ "Contains a Member State",
       TRUE ~ "Does Not Contain a Member State"
     ),
     .groups = "drop"
-  ) |>
-  select(-merge_id) |>
+  )
+
+uncoded_boundaries <- country_boundaries |>
+  filter(is.na(code))
+
+country_boundaries <- bind_rows(
+  coded_boundaries,
+  uncoded_boundaries
+) |>
   st_cast("MULTIPOLYGON")
 
 country_boundaries
@@ -308,16 +310,9 @@ tibble(
 
 ```{r}
 #| label: join-statistics-boundaries
-unmatched_stats <- country_stats |>
-  anti_join(
-    country_boundaries |> st_drop_geometry(),
-    by = "code"
-  )
-
 countries <- country_boundaries |>
   left_join(country_stats, by = "code")
 
-unmatched_stats
 countries
 ```
 
@@ -325,13 +320,27 @@ countries
 ***Verifier Task***: Confirm that the joined object is still an `sf` object with 264 features.
 
 ```{r}
-#| label: verify-joined-countries
+#| label: verify-joined-statistics-boundaries
+unmatched_stats <- country_stats |>
+  anti_join(
+    country_boundaries |>
+      st_drop_geometry() |>
+      select(code),
+    by = "code"
+  )
+
+unmatched_stats
+```
+
+```{r}
+#| label: confirm-countries-sf-object
+
 tibble(
   is_sf = inherits(countries, "sf"),
-  rows = nrow(countries),
+  features = nrow(countries),
   has_name = "name" %in% names(countries),
-  has_gdp = "gdp_per_cap" %in% names(countries),
-  has_life = "life_exp" %in% names(countries)
+  has_gdp_per_cap = "gdp_per_cap" %in% names(countries),
+  has_life_exp = "life_exp" %in% names(countries)
 )
 ```
 
@@ -346,7 +355,6 @@ ggplot(countries) +
   geom_sf() +
   labs(
     title = "Default Longitude-Latitude Map",
-    caption = "Source: World Bank."
   )
 ```
 
@@ -360,27 +368,25 @@ ggplot(countries) +
   coord_sf(crs = "EPSG:8857") +
   labs(
     title = "Equal Earth Projection",
-    caption = "Source: World Bank."
   )
 ```
 
 
 ```{r}
-#| label: projection-robinson
+#| label: projection-sinusoidal
 #| fig-width: 8
 #| fig-height: 4
 ggplot(countries) +
   geom_sf() +
-  coord_sf(crs = "+proj=robin") +
+  coord_sf(crs = "ESRI:54008") +
   labs(
-    title = "Robinson Projection",
-    caption = "Source: World Bank."
+    title = "Sinusoidal Projection"
   )
 ```
 
-* The default map uses WGS 84 longitude-latitude coordinates. When drawn on a rectangular plot, it behaves like a Plate Carrée-style map, which stretches high-latitude areas.
+* The default map uses WGS 84 longitude-latitude coordinates, it is also known as Equirectangular projection.
 * Equal Earth is the better choice for a global choropleth map because it preserves area more fairly. This matters because choropleth maps use filled land areas, so strong area distortion can make some regions look visually more important than they are.
-* Robinson gives a familiar world-map shape, but it is not equal-area. For this task, Equal Earth is more suitable because the figure compares country-level values across the whole world.
+* Sinusoidal is also equal-area, but its outer meridians curve strongly and make the map look more visually compressed near the edges. For this task, Equal Earth is more suitable because the figure compares country-level values across the whole world.
 
 ## 3.11 Draft a First Choropleth Map
 ```{r}
