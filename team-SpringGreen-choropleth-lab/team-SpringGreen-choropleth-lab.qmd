@@ -8,6 +8,15 @@ html:
     toc: true
     number-sections: true
 ---
+# 3.1 Identify Suitable Fill Variables for Choropleth Maps
+
+| Variable | Variable type | Suitable as fill color? Why or why not? | Would the result be a choropleth map? Why or why not? |
+|----------|---------------|--------------------------------------------|--------------------------------------------------------|
+| GDP per capita | Quantitative, intensive | Yes, it is a continuous numeric value that doesn't depend on the size or population of a region, so a light to dark gradient accurately represents relative magnitude across areas. | Yes, mapping GDP per capita by country/region with color intensity representing its value is a classic choropleth map. |
+| Life expectancy | Quantitative, intensive | Yes, it is also a continuous, intensive measure (average/rate), making it directly comparable across regions of different sizes using a color gradient. | Yes, a map shaded by life expectancy per region is a standard choropleth map. |
+| Region | Categorical, nominal | No, regions have no numeric order or magnitude, so a sequential gradient would be misleading cause it implies more or less. A qualitative (unordered) color palette should be used instead, one hue per category. | No, coloring areas purely by category label functions as a categorical/qualitative map rather than a choropleth in the statistical sense, since there's no ordered scale being conveyed. |
+| Population | Quantitative, extensive | Not really, population is an extensive quantity that scales with the area's size, so shading by raw population count often just reflects which regions are larger or more subdivided, rather than a meaningful comparison. A gradient here can visually overrepresent large/more populated regions, misleading viewers | Not ideal as raw counts, this often produces a misleading choropleth, since visual area combined with a size-dependent variable double-encodes "bigness." It becomes more suitable as a choropleth if converted to population density, which better supports valid area-based color comparison. |
+
 
 # 3.2 Maps of Wealth and Life Expectancy
 
@@ -85,12 +94,8 @@ country_stats |>
 ```{r}
 #| label: import-country-boundaries
 #| cache: true
-boundary_path <- list.files(
-  pattern = "^WB_GAD_ADM0_complete\\.geojson$",
-  full.names = TRUE
-)
+boundary_path <- "WB_GAD_ADM0_complete.geojson"
 
-stopifnot(length(boundary_path) == 1)
 
 country_boundaries <- st_read(boundary_path, quiet = TRUE) |>
   transmute(
@@ -699,3 +704,29 @@ tibble(
 The maps show a broad association between national income and life expectancy. Higher-income countries tend to have longer life expectancy, while many lower-income countries, especially in parts of Sub-Saharan Africa, show shorter life expectancy and lower GDP per capita. The two-panel layout also makes missing data visible instead of silently removing those countries.
 
 Compared with the Preston-curve scatter plot, the map is better for showing geography and regional clustering. A reader can quickly see where high or low values are concentrated across the world. However, the map is weaker for judging the exact relationship between GDP per capita and life expectancy because the two variables are separated into different panels. The Preston curve makes the statistical relationship clearer, while the choropleth map makes the spatial pattern clearer.
+
+# 4. Completing the Submission
+
+## 4.1 Reflect on AI Use
+
+
+## 4.2 List Each Member's Role and Contributions
+* Jabier: Coder + AI Liaison
+  * Typed and edited the canonical QMD file. Checked that the code chunks ran and that the QMD rendered without errors.
+  * Asked the AI assistant for help with code structure and explanations.
+  * Logged the AI interactions and identified which suggestions were useful.
+
+* Matthew: Navigator + Verifier
+  * Read the task instructions and kept the team on track.
+  * Verified the code and outputs for each task, checking for correctness and consistency.
+  * Checked that all required questions were attempted.
+
+* Triona: Constructive Critic + Reporter
+  * Reviewed explanations and verification notes for clarity and completeness.
+  * Suggested improvements to the code comments and interpretation sections.
+  * Suggested improvements to the interpretation and reflection sections.
+  * Acted as the team spokesperson for the instructor checkpoint.
+
+* Habib: did not come
+
+* Danial: did not come
