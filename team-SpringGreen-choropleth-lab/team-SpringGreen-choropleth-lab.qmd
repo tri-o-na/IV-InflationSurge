@@ -85,22 +85,15 @@ country_stats |>
 ```{r}
 #| label: import-country-boundaries
 #| cache: true
-boundary_path <- list.files(
-  pattern = "^WB_GAD_ADM0_complete\\.geojson$",
-  full.names = TRUE
-)
+boundary_path <- "WB_GAD_ADM0_complete.geojson"
 
-stopifnot(length(boundary_path) == 1)
 
 country_boundaries <- st_read(boundary_path, quiet = TRUE) |>
-  transmute(
-    code = na_if(ISO_A3, ""),
-    status = WB_STATUS
-  )
+  select(code = ISO_A3, status = WB_STATUS) |>
+  mutate(code = na_if(code, ""))
 
 country_boundaries
 ```
-
 
 ***Verifier Task***: Confirm that the boundary object is an `sf` object with multipolygon longitude-latitude geometry.
 
@@ -681,3 +674,30 @@ final_map
 The maps show a broad association between national income and life expectancy. We can conclude that higher-income countries tend to have longer life expectancy, while many lower-income countries, especially in parts of African region such as Congo, Sudan & Niger, show shorter life expectancy and lower GDP per capita. The two-panel layout also makes missing data visible instead of removing those countries.
 
 Compared to the Preston-curve scatter plot, the advantage of the  plotted map is better for showing geographical area and regional clustering so readers can quickly see where high or low values are concentrated across the world. However, the disadvantage of the map is not as good for comparing the relationship between GDP per capita and life expectancy because the two variables are separated into different panels as compared to having them on the same axis. In a nutshell, the Preston curve makes the statistical relationship clearer, while the choropleth map makes the spatial pattern clearer.
+
+# 4. Completing the Submission
+
+## 4.1 Reflect on AI Use
+* We used ChatGPT as our team's AI tool. A useful suggestion from the AI was 
+* The team still reviewed the output carefully because AI suggestions can be incomplete or incompatible with the package policy. For example, 
+
+## 4.2 List Each Member's Role and Contributions
+* Jabier: Coder + AI Liaison
+  * Typed and edited the canonical QMD file. Checked that the code chunks ran and that the QMD rendered without errors.
+  * Asked the AI assistant for help with code structure and explanations.
+  * Logged the AI interactions and identified which suggestions were useful.
+
+* Matthew: Navigator + Verifier
+  * Read the task instructions and kept the team on track.
+  * Verified the code and outputs for each task, checking for correctness and consistency.
+  * Checked that all required questions were attempted.
+
+* Triona: Constructive Critic + Reporter
+  * Reviewed explanations and verification notes for clarity and completeness.
+  * Suggested improvements to the code comments and interpretation sections.
+  * Suggested improvements to the interpretation and reflection sections.
+  * Acted as the team spokesperson for the instructor checkpoint.
+
+* Habib: did not come
+
+* Danial: did not come
