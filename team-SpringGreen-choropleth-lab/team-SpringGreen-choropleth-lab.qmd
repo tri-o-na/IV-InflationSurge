@@ -8,15 +8,6 @@ html:
     toc: true
     number-sections: true
 ---
-# 3.1 Identify Suitable Fill Variables for Choropleth Maps
-
-| Variable | Variable type | Suitable as fill color? Why or why not? | Would the result be a choropleth map? Why or why not? |
-|----------|---------------|--------------------------------------------|--------------------------------------------------------|
-| GDP per capita | Quantitative, intensive | Yes, it is a continuous numeric value that doesn't depend on the size or population of a region, so a light to dark gradient accurately represents relative magnitude across areas. | Yes, mapping GDP per capita by country/region with color intensity representing its value is a classic choropleth map. |
-| Life expectancy | Quantitative, intensive | Yes, it is also a continuous, intensive measure (average/rate), making it directly comparable across regions of different sizes using a color gradient. | Yes, a map shaded by life expectancy per region is a standard choropleth map. |
-| Region | Categorical, nominal | No, regions have no numeric order or magnitude, so a sequential gradient would be misleading cause it implies more or less. A qualitative (unordered) color palette should be used instead, one hue per category. | No, coloring areas purely by category label functions as a categorical/qualitative map rather than a choropleth in the statistical sense, since there's no ordered scale being conveyed. |
-| Population | Quantitative, extensive | Not really, population is an extensive quantity that scales with the area's size, so shading by raw population count often just reflects which regions are larger or more subdivided, rather than a meaningful comparison. A gradient here can visually overrepresent large/more populated regions, misleading viewers | Not ideal as raw counts, this often produces a misleading choropleth, since visual area combined with a size-dependent variable double-encodes "bigness." It becomes more suitable as a choropleth if converted to population density, which better supports valid area-based color comparison. |
-
 
 # 3.2 Maps of Wealth and Life Expectancy
 
@@ -94,12 +85,18 @@ country_stats |>
 ```{r}
 #| label: import-country-boundaries
 #| cache: true
-boundary_path <- "WB_GAD_ADM0_complete.geojson"
+boundary_path <- list.files(
+  pattern = "^WB_GAD_ADM0_complete\\.geojson$",
+  full.names = TRUE
+)
 
+stopifnot(length(boundary_path) == 1)
 
 country_boundaries <- st_read(boundary_path, quiet = TRUE) |>
-  select(code = ISO_A3, status = WB_STATUS) |>
-  mutate(code = na_if(code, ""))
+  transmute(
+    code = na_if(ISO_A3, ""),
+    status = WB_STATUS
+  )
 
 country_boundaries
 ```
@@ -262,33 +259,32 @@ duplicate_codes <- country_boundaries |>
 duplicate_codes
 ```
 
-### 3.8b Choosing one code other than AUS
-I chose `FRA` because the boundary file separates mainland France from Clipperton Island, and Clipperton is under direct French authority. 
+
+For part 3.8b, you can use this example. I chose `FRA` because the boundary file separates mainland France from Clipperton Island, and Clipperton is under direct French authority. 
 
 * The code `FRA` is shared by France and Clipperton Island, a small uninhabited island in the eastern Pacific. They share one code because Clipperton is administered by France, even though it is geographically far from mainland France. Background information: https://www.insee.fr/en/metadonnees/definition/c1842.
 
-### 3.8c Merging same code features
 ```{r}
 #| label: merge-country-code-features
-coded_boundaries <- country_boundaries |>
-  filter(!is.na(code)) |>
-  group_by(code) |>
+country_boundaries <- country_boundaries |>
+  mutate(
+    merge_id = if_else(
+      is.na(code),
+      paste0("missing_code_", row_number()),
+      code
+    )
+  ) |>
+  group_by(merge_id) |>
   summarize(
+    code = first(code),
     status = case_when(
       n() == 1 ~ first(status),
       any(status == "Member State") ~ "Contains a Member State",
       TRUE ~ "Does Not Contain a Member State"
     ),
     .groups = "drop"
-  )
-
-uncoded_boundaries <- country_boundaries |>
-  filter(is.na(code))
-
-country_boundaries <- bind_rows(
-  coded_boundaries,
-  uncoded_boundaries
-) |>
+  ) |>
+  select(-merge_id) |>
   st_cast("MULTIPOLYGON")
 
 country_boundaries
@@ -319,9 +315,16 @@ tibble(
 
 ```{r}
 #| label: join-statistics-boundaries
+unmatched_stats <- country_stats |>
+  anti_join(
+    country_boundaries |> st_drop_geometry(),
+    by = "code"
+  )
+
 countries <- country_boundaries |>
   left_join(country_stats, by = "code")
 
+unmatched_stats
 countries
 ```
 
@@ -329,28 +332,16 @@ countries
 ***Verifier Task***: Confirm that the joined object is still an `sf` object with 264 features.
 
 ```{r}
-#| label: verify-joined-statistics-boundaries
-unmatched_stats <- country_stats |>
-  anti_join(
-    country_boundaries |>
-      st_drop_geometry() |>
-      select(code),
-    by = "code"
-  )
-
-unmatched_stats
-```
-
-```{r}
-#| label: confirm-countries-sf-object
+#| label: verify-joined-countries
 tibble(
   is_sf = inherits(countries, "sf"),
-  features = nrow(countries),
+  rows = nrow(countries),
   has_name = "name" %in% names(countries),
-  has_gdp_per_cap = "gdp_per_cap" %in% names(countries),
-  has_life_exp = "life_exp" %in% names(countries)
+  has_gdp = "gdp_per_cap" %in% names(countries),
+  has_life = "life_exp" %in% names(countries)
 )
 ```
+
 
 ## 3.10 Compare Map Projections
 
@@ -361,7 +352,8 @@ tibble(
 ggplot(countries) +
   geom_sf() +
   labs(
-    title = "Default Longitude-Latitude Map"
+    title = "Default Longitude-Latitude Map",
+    caption = "Source: World Bank."
   )
 ```
 
@@ -374,26 +366,28 @@ ggplot(countries) +
   geom_sf() +
   coord_sf(crs = "EPSG:8857") +
   labs(
-    title = "Equal Earth Projection"
+    title = "Equal Earth Projection",
+    caption = "Source: World Bank."
   )
 ```
 
 
 ```{r}
-#| label: projection-sinusoidal
+#| label: projection-robinson
 #| fig-width: 8
 #| fig-height: 4
 ggplot(countries) +
   geom_sf() +
-  coord_sf(crs = "ESRI:54008") +
+  coord_sf(crs = "+proj=robin") +
   labs(
-    title = "Sinusoidal Projection"
+    title = "Robinson Projection",
+    caption = "Source: World Bank."
   )
 ```
 
-* The default map uses WGS 84 longitude-latitude coordinates, it is also known as Equirectangular projection.
+* The default map uses WGS 84 longitude-latitude coordinates. When drawn on a rectangular plot, it behaves like a Plate Carrée-style map, which stretches high-latitude areas.
 * Equal Earth is the better choice for a global choropleth map because it preserves area more fairly. This matters because choropleth maps use filled land areas, so strong area distortion can make some regions look visually more important than they are.
-* Sinusoidal is also equal-area, but its outer meridians curve strongly and make the map look more visually compressed near the edges.cFor this task, Equal Earth is more suitable because the figure compares country-level values across the whole world.
+* Robinson gives a familiar world-map shape, but it is not equal-area. For this task, Equal Earth is more suitable because the figure compares country-level values across the whole world.
 
 ## 3.11 Draft a First Choropleth Map
 ```{r}
@@ -402,10 +396,7 @@ ggplot(countries) +
 #| fig-height: 4
 ggplot(countries) +
   geom_sf(aes(fill = gdp_per_cap)) +
-  coord_sf(crs = "EPSG:8857") +
-  labs(
-    caption = "Source: World Bank."
-  )
+  coord_sf(crs = "EPSG:8857")
 ```
 
 
@@ -460,8 +451,8 @@ ggplot() +
   ) +
   scale_color_manual(
     values = c(
-      "Missing" = "grey35",
-      "Undetermined" = "grey35"
+      "Missing" = "grey88",
+      "Undetermined" = "grey55"
     ),
     name = NULL,
     guide = guide_legend(
@@ -580,7 +571,7 @@ make_choropleth <- function(
         size = 2.1,
         color = "black",
         bg.color = "white",
-        bg.r = 0.08,
+        bg.r = 0.15,
         fontface = "bold"
     ) +
     scale_fill_fermenter(
@@ -599,8 +590,8 @@ make_choropleth <- function(
     ) +
     scale_color_manual(
       values = c(
-        "Missing" = "grey35",
-        "Undetermined" = "grey35"
+        "Missing" = "grey88",
+        "Undetermined" = "grey55"
       ),
       name = NULL,
       guide = missing_guide
@@ -637,16 +628,16 @@ life_map <- make_choropleth(
   palette = "YlGnBu",
   breaks = c(50, 60, 70, 75, 80, 85),
   legend_title = "Life expectancy at birth (years)",
-  show_missing_legend = FALSE
+  show_missing_legend = TRUE
 )
 
 gdp_map <- make_choropleth(
   data = countries,
   variable = gdp_per_cap,
-  palette = "YlOrRd",
+  palette = "OrRd",
   breaks = c(2000, 5000, 10000, 20000, 50000, 100000),
   legend_title = "GDP per capita, PPP (constant 2021 international $)",
-  show_missing_legend = TRUE
+  show_missing_legend = FALSE
 )
 
 final_map <- (life_map / gdp_map) +
@@ -670,28 +661,12 @@ final_map <- (life_map / gdp_map) +
 final_map
 ```
 
-
-## 3.13 Verifier Checklist
-
-```{r}
-#| label: verify-final-map-data
-tibble(
-  rows_in_countries = nrow(countries),
-  is_sf = inherits(countries, "sf"),
-  labels_used = nrow(country_labels),
-  missing_life_values = sum(is.na(countries$life_exp)),
-  missing_gdp_values = sum(is.na(countries$gdp_per_cap)),
-  undetermined_areas = sum(countries$status == "Non-determined legal status area"),
-  all_multipolygon = all(st_geometry_type(countries) == "MULTIPOLYGON")
-)
-```
-
 ***Verifier Task***: The final figure was checked against the task requirements.
 
 * The figure uses two vertically stacked maps.
 * Both panels use the Equal Earth projection.
 * The maps are clipped from 56°S to 84°N.
-* Missing data and undetermined areas use two different gray fills.
+* Missing data and undetermined areas use two different colour fills.
 * The gray legend appears only once.
 * Country borders remain visible.
 * The 40 largest countries are labelled with country codes.
@@ -699,36 +674,10 @@ tibble(
 * The title names the 2024 data year.
 * The caption defines undetermined areas and credits the World Bank.
 * The visible globe area uses a light blue background, while the surrounding figure background is white.
+* Based on the width of the lines and borders used which are all minimal, the non-data ink is reduced. 
 * The left and right globe edges are framed, while the top and bottom cropped edges are left open.
 
 ## 3.14 Reflection Snippet
-The maps show a broad association between national income and life expectancy. Higher-income countries tend to have longer life expectancy, while many lower-income countries, especially in parts of Sub-Saharan Africa, show shorter life expectancy and lower GDP per capita. The two-panel layout also makes missing data visible instead of silently removing those countries.
+The maps show a broad association between national income and life expectancy. We can conclude that higher-income countries tend to have longer life expectancy, while many lower-income countries, especially in parts of African region such as Congo, Sudan & Niger, show shorter life expectancy and lower GDP per capita. The two-panel layout also makes missing data visible instead of removing those countries.
 
-Compared with the Preston-curve scatter plot, the map is better for showing geography and regional clustering. A reader can quickly see where high or low values are concentrated across the world. However, the map is weaker for judging the exact relationship between GDP per capita and life expectancy because the two variables are separated into different panels. The Preston curve makes the statistical relationship clearer, while the choropleth map makes the spatial pattern clearer.
-
-# 4. Completing the Submission
-
-## 4.1 Reflect on AI Use
-* We used ChatGPT as our team's AI tool. A useful suggestion from the AI was 
-* The team still reviewed the output carefully because AI suggestions can be incomplete or incompatible with the package policy. For example, 
-
-## 4.2 List Each Member's Role and Contributions
-* Jabier: Coder + AI Liaison
-  * Typed and edited the canonical QMD file. Checked that the code chunks ran and that the QMD rendered without errors.
-  * Asked the AI assistant for help with code structure and explanations.
-  * Logged the AI interactions and identified which suggestions were useful.
-
-* Matthew: Navigator + Verifier
-  * Read the task instructions and kept the team on track.
-  * Verified the code and outputs for each task, checking for correctness and consistency.
-  * Checked that all required questions were attempted.
-
-* Triona: Constructive Critic + Reporter
-  * Reviewed explanations and verification notes for clarity and completeness.
-  * Suggested improvements to the code comments and interpretation sections.
-  * Suggested improvements to the interpretation and reflection sections.
-  * Acted as the team spokesperson for the instructor checkpoint.
-
-* Habib: did not come
-
-* Danial: did not come
+Compared to the Preston-curve scatter plot, the advantage of the  plotted map is better for showing geographical area and regional clustering so readers can quickly see where high or low values are concentrated across the world. However, the disadvantage of the map is not as good for comparing the relationship between GDP per capita and life expectancy because the two variables are separated into different panels as compared to having them on the same axis. In a nutshell, the Preston curve makes the statistical relationship clearer, while the choropleth map makes the spatial pattern clearer.
