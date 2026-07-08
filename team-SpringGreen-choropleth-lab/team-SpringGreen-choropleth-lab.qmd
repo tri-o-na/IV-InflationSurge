@@ -398,6 +398,8 @@ ggplot(countries) +
   coord_sf(crs = "EPSG:8857")
 ```
 
+
+
 ## 3.12 Distinguish Data, Missing Values, and Undetermined Areas
 
 ```{r}
@@ -476,15 +478,13 @@ undetermined_fill <- "grey55"
 border_color <- "white"
 globe_fill <- "#eaf6fb"
 
+lat_seq <- seq(-70, 90, by = 0.5)
+
 globe_edges <- st_sf(
   edge = c("left", "right"),
   geometry = st_sfc(
-    st_linestring(
-      matrix(c(-180, -56, -180, 84), ncol = 2, byrow = TRUE)
-    ),
-    st_linestring(
-      matrix(c(180, -56, 180, 84), ncol = 2, byrow = TRUE)
-    ),
+    st_linestring(cbind(rep(-180, length(lat_seq)), lat_seq)),
+    st_linestring(cbind(rep(180, length(lat_seq)), lat_seq)),
     crs = 4326
   )
 )
