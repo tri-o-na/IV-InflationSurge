@@ -217,20 +217,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="import-the-boundaries-as-sf-objects" class="level2">
 <h2 class="anchored" data-anchor-id="import-the-boundaries-as-sf-objects">3.4 Import the Boundaries as sf Objects</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>boundary_path <span class="ot">&lt;-</span> <span class="fu">list.files</span>(</span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">pattern =</span> <span class="st">"^WB_GAD_ADM0_complete</span><span class="sc">\\</span><span class="st">.geojson$"</span>,</span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">full.names =</span> <span class="cn">TRUE</span></span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">length</span>(boundary_path) <span class="sc">==</span> <span class="dv">1</span>)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>boundary_path <span class="ot">&lt;-</span> <span class="st">"WB_GAD_ADM0_complete.geojson"</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>country_boundaries <span class="ot">&lt;-</span> <span class="fu">st_read</span>(boundary_path, <span class="at">quiet =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="at">code =</span> ISO_A3, <span class="at">status =</span> WB_STATUS) <span class="sc">|&gt;</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">code =</span> <span class="fu">na_if</span>(code, <span class="st">""</span>))</span>
 <span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>country_boundaries <span class="ot">&lt;-</span> <span class="fu">st_read</span>(boundary_path, <span class="at">quiet =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
-<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(</span>
-<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">code =</span> <span class="fu">na_if</span>(ISO_A3, <span class="st">""</span>),</span>
-<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">status =</span> WB_STATUS</span>
-<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>country_boundaries</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>country_boundaries</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Simple feature collection with 284 features and 2 fields
 Geometry type: MULTIPOLYGON
@@ -938,6 +932,43 @@ Geodetic CRS:  WGS 84
 <h2 class="anchored" data-anchor-id="reflection-snippet">3.14 Reflection Snippet</h2>
 <p>The maps show a broad association between national income and life expectancy. We can conclude that higher-income countries tend to have longer life expectancy, while many lower-income countries, especially in parts of African region such as Congo, Sudan &amp; Niger, show shorter life expectancy and lower GDP per capita. The two-panel layout also makes missing data visible instead of removing those countries.</p>
 <p>Compared to the Preston-curve scatter plot, the advantage of the plotted map is better for showing geographical area and regional clustering so readers can quickly see where high or low values are concentrated across the world. However, the disadvantage of the map is not as good for comparing the relationship between GDP per capita and life expectancy because the two variables are separated into different panels as compared to having them on the same axis. In a nutshell, the Preston curve makes the statistical relationship clearer, while the choropleth map makes the spatial pattern clearer.</p>
+</section>
+</section>
+<section id="completing-the-submission" class="level1">
+<h1>4. Completing the Submission</h1>
+<section id="reflect-on-ai-use" class="level2">
+<h2 class="anchored" data-anchor-id="reflect-on-ai-use">4.1 Reflect on AI Use</h2>
+<ul>
+<li>We used ChatGPT as our team’s AI tool. A useful suggestion from the AI was it suggesting different examples of it using the syntax. Like when prompting about how npts() works, it written examples of the targeted end result and how the code syntax was used.</li>
+<li>The team still reviewed the output carefully because AI suggestions can be incomplete or incompatible with the package policy. For example, the AI suggested a different library (geojsonsf) to read geojson file.</li>
+<li>Overall, the AI greatly assisted our understanding in terms of learning how the R code works and help answer gaps in our understanding.</li>
+</ul>
+</section>
+<section id="list-each-members-role-and-contributions" class="level2">
+<h2 class="anchored" data-anchor-id="list-each-members-role-and-contributions">4.2 List Each Member’s Role and Contributions</h2>
+<ul>
+<li><p>Jabier: Coder + AI Liaison</p>
+<ul>
+<li>Typed and edited the canonical QMD file. Checked that the code chunks ran and that the QMD rendered without errors.</li>
+<li>Asked the AI assistant for help with code structure and explanations.</li>
+<li>Logged the AI interactions and identified which suggestions were useful.</li>
+</ul></li>
+<li><p>Matthew: Navigator + Verifier</p>
+<ul>
+<li>Read the task instructions and kept the team on track.</li>
+<li>Verified the code and outputs for each task, checking for correctness and consistency.</li>
+<li>Checked that all required questions were attempted.</li>
+</ul></li>
+<li><p>Triona: Constructive Critic + Reporter</p>
+<ul>
+<li>Reviewed explanations and verification notes for clarity and completeness.</li>
+<li>Suggested improvements to the code comments and interpretation sections.</li>
+<li>Suggested improvements to the interpretation and reflection sections.</li>
+<li>Acted as the team spokesperson for the instructor checkpoint.</li>
+</ul></li>
+<li><p>Habib: did not come</p></li>
+<li><p>Danial: did not come</p></li>
+</ul>
 </section>
 </section>
 

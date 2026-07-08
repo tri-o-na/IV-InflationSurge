@@ -398,8 +398,6 @@ ggplot(countries) +
   coord_sf(crs = "EPSG:8857")
 ```
 
-
-
 ## 3.12 Distinguish Data, Missing Values, and Undetermined Areas
 
 ```{r}
@@ -684,8 +682,9 @@ Compared to the Preston-curve scatter plot, the advantage of the  plotted map is
 # 4. Completing the Submission
 
 ## 4.1 Reflect on AI Use
-* We used ChatGPT as our team's AI tool. A useful suggestion from the AI was 
-* The team still reviewed the output carefully because AI suggestions can be incomplete or incompatible with the package policy. For example, 
+* We used ChatGPT as our team's AI tool. A useful suggestion from the AI was it suggesting different examples of it using the syntax. Like when prompting about how npts() works, it written examples of the targeted end result and how the code syntax was used.
+* The team still reviewed the output carefully because AI suggestions can be incomplete or incompatible with the package policy. For example, the AI suggested a different library (geojsonsf) to read geojson file. 
+* Overall, the AI greatly assisted our understanding in terms of learning how the R code works and help answer gaps in our understanding. 
 
 ## 4.2 List Each Member's Role and Contributions
 * Jabier: Coder + AI Liaison
