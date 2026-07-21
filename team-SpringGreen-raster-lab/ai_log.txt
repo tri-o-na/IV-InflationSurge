@@ -1,0 +1,1763 @@
+AI Model: ChatGPT
+
+Prompt: What is a NetCDF file used for in information visualisation?
+
+Response:
+A NetCDF (Network Common Data Form) file is a self-describing, platform-independent file format designed to store multidimensional scientific data. In information visualization, it is commonly used as the input format for visualizing spatial and temporal datasets.
+
+Why NetCDF is useful for visualization
+
+NetCDF is especially valuable because it stores not only the data but also metadata that describes what the data represents. This makes it easier for visualization software to interpret the dataset automatically.
+
+A NetCDF file might contain:
+
+Variables: temperature, rainfall, wind speed, ocean salinity, air pressure, etc.
+Dimensions: latitude, longitude, altitude/depth, and time.
+Metadata: units (e.g., °C), coordinate systems, variable names, and descriptions.
+
+For example, a climate dataset might have dimensions:
+
+Time × Latitude × Longitude
+
+
+with each point containing a temperature value.
+
+Common visualization types
+
+NetCDF files are often visualized as:
+
+Heat maps showing temperature or rainfall across a geographic region.
+Contour maps displaying pressure or elevation.
+Time-series animations showing how weather or ocean conditions evolve.
+3D volume visualizations for atmospheric or oceanographic data.
+Vector field plots showing wind or ocean currents.
+Cross-sectional plots through the atmosphere or ocean.
+Typical applications
+
+NetCDF is widely used in fields such as:
+
+Meteorology (weather forecasts)
+Climate science
+Oceanography
+Environmental monitoring
+Hydrology
+Remote sensing
+Earth system modeling
+
+For example, a weather forecast model may output a NetCDF file containing hourly temperature predictions for every point on a grid covering the Earth. A visualization tool can then animate the temperature changes over several days.
+
+Example structure
+
+A simplified NetCDF dataset might look like:
+
+Dimension	Size
+Time	24 hours
+Latitude	181 points
+Longitude	360 points
+
+Variables:
+
+Variable	Dimensions	Units
+Temperature	Time × Latitude × Longitude	°C
+Pressure	Time × Latitude × Longitude	hPa
+Wind_U	Time × Latitude × Longitude	m/s
+Wind_V	Time × Latitude × Longitude	m/s
+Software used to visualize NetCDF
+
+Many scientific visualization tools can read NetCDF files directly, including:
+
+Panoply
+ParaView
+MATLAB
+Python (using libraries such as xarray, netCDF4, Matplotlib, Cartopy, and HoloViews)
+QGIS (with appropriate plugins)
+ArcGIS Pro
+Why it's popular
+
+NetCDF has become a standard in scientific visualization because it:
+
+Efficiently stores very large multidimensional datasets.
+Preserves metadata needed for correct interpretation.
+Supports subsets of large datasets without loading everything into memory.
+Is supported by a broad ecosystem of scientific software.
+
+In short, NetCDF is less a visualization format than a data storage format optimized for multidimensional scientific data, making it an ideal source for creating maps, animations, charts, and interactive visualizations of environmental and geospatial phenomena.
+
+Prompt: How can I use read_stars() to read netcdf files
+
+Response:
+In R, read_stars() from the stars package can read NetCDF (.nc) files directly because it uses the GDAL library underneath. NetCDF files are often treated as raster datasets with multiple variables ("subdatasets").
+
+1. Install and load the package
+install.packages("stars")
+library(stars)
+
+2. Read a NetCDF file
+
+If the file contains a single variable:
+
+nc <- read_stars("temperature.nc")
+
+
+You can inspect it with:
+
+print(nc)
+plot(nc)
+
+3. List the variables (subdatasets)
+
+Many NetCDF files contain several variables (e.g., temperature, precipitation, humidity). First, inspect the file:
+
+library(sf)
+
+gdal_utils("info", "temperature.nc")
+
+
+or
+
+sf::gdal_subdatasets("temperature.nc")
+
+
+You might see something like:
+
+NETCDF:"temperature.nc":temperature
+NETCDF:"temperature.nc":precipitation
+NETCDF:"temperature.nc":pressure
+
+4. Read a specific variable
+
+Specify the subdataset:
+
+temp <- read_stars('NETCDF:"temperature.nc":temperature')
+
+
+or
+
+rain <- read_stars('NETCDF:"temperature.nc":precipitation')
+
+5. Read a specific time slice
+
+Many NetCDF files have dimensions like:
+
+longitude
+latitude
+time
+
+You can inspect the dimensions:
+
+st_dimensions(temp)
+
+
+Example output:
+
+      from  to offset delta refsys point values
+x       1 360
+y       1 180
+time    1 365
+
+
+To select the first time step:
+
+temp1 <- temp[,,,1]
+
+
+or, if the dimensions are named:
+
+temp1 <- temp[time = 1]
+
+6. Plot the data
+plot(temp1)
+
+
+or plot multiple time slices:
+
+plot(temp[time = 1:6])
+
+7. Convert to a data frame
+
+This is useful for creating custom visualizations with ggplot2:
+
+df <- as.data.frame(temp1, xy = TRUE)
+head(df)
+
+
+Example output:
+
+x	y	temperature
+120.5	-35.5	18.4
+121.5	-35.5	18.7
+...	...	...
+
+You can then plot it with:
+
+library(ggplot2)
+
+ggplot(df, aes(x, y, fill = temperature)) +
+    geom_raster() +
+    coord_equal()
+
+Example workflow
+library(stars)
+
+# Read the temperature variable
+temp <- read_stars('NETCDF:"climate.nc":temperature')
+
+# Inspect dimensions
+st_dimensions(temp)
+
+# Select first day
+day1 <- temp[time = 1]
+
+# Plot
+plot(day1)
+
+Common issues
+Multiple variables: Use the NETCDF:"file.nc":variable_name syntax to select the desired variable.
+Large files: Use the proxy = TRUE argument to avoid loading the entire dataset into memory:
+temp <- read_stars("climate.nc", proxy = TRUE)
+
+Data will be read lazily as needed.
+Dimension order: NetCDF files may use dimensions such as time, level, latitude, and longitude. Use st_dimensions() to see their names and order before subsetting.
+
+This workflow works well for many gridded datasets, such as weather forecasts, climate model outputs, satellite products, and environmental observations stored in NetCDF format.
+
+Prompt: how do I pass a full month long netcdf files?
+
+Response:
+If your NetCDF file already contains an entire month of data (for example, one time step per hour or per day), you generally pass the whole file to read_stars(). The time dimension is preserved, and you can work with all time steps together or subset them later.
+
+For example:
+
+library(stars)
+
+month <- read_stars("July2024.nc")
+
+
+If the file has a variable named temperature:
+
+month <- read_stars('NETCDF:"July2024.nc":temperature')
+
+
+You can inspect the dimensions:
+
+st_dimensions(month)
+
+
+You might see something like:
+
+      from to
+x        1 720
+y        1 360
+time     1 744
+
+
+where 744 is the number of hourly observations in a 31-day month.
+
+Working with all time steps
+
+The object contains every time slice:
+
+month
+
+
+You can plot all slices (not recommended for hundreds of hours):
+
+plot(month)
+
+
+Or select specific times:
+
+# First hour
+month[time = 1]
+
+# First day (24 hourly observations)
+month[time = 1:24]
+
+# Last day
+month[time = 721:744]
+
+If you have one NetCDF file per day
+
+Suppose you have:
+
+2024-07-01.nc
+2024-07-02.nc
+...
+2024-07-31.nc
+
+
+Read them all with:
+
+library(stars)
+
+files <- list.files(
+  "data/",
+  pattern = "\\.nc$",
+  full.names = TRUE
+)
+
+month <- lapply(files, read_stars)
+
+
+You can then combine them, depending on whether they represent different time slices of the same variable.
+
+For very large monthly files
+
+A month's worth of hourly global climate data can be several gigabytes. In that case, use a proxy object:
+
+month <- read_stars("July2024.nc", proxy = TRUE)
+
+
+This doesn't load the data immediately. Instead, it reads from disk only when you:
+
+plot the data,
+subset it,
+perform calculations.
+
+This is much more memory-efficient.
+
+If your goal is an animation
+
+If you want to visualize the month as an animation, keep the full time dimension:
+
+month <- read_stars("July2024.nc")
+
+times <- st_get_dimension_values(month, "time")
+
+for (i in seq_along(times)) {
+  plot(month[time = i], main = times[i])
+}
+
+
+If you can share:
+
+the output of st_dimensions(your_data), or
+the result of gdalinfo your_file.nc,
+
+I can show you the exact indexing for your specific NetCDF file.
+
+Prompt: how do I use st_get_dimension_values() function?
+
+Response:
+st_get_dimension_values() is used to retrieve the values associated with a particular dimension in a stars object. This is especially useful for NetCDF files, where dimensions often include time, latitude, and longitude.
+
+Syntax
+st_get_dimension_values(x, which)
+
+
+where:
+
+x is your stars object.
+which is the name (or index) of the dimension you want.
+Example 1: Get all time values
+
+Suppose you've read a NetCDF file:
+
+library(stars)
+
+temp <- read_stars('NETCDF:"July2024.nc":temperature')
+
+
+First, inspect the dimensions:
+
+st_dimensions(temp)
+
+
+You might see:
+
+      from   to offset delta
+x        1  360
+y        1  180
+time     1  744
+
+
+Now retrieve the actual timestamps:
+
+times <- st_get_dimension_values(temp, "time")
+
+
+View the first few:
+
+head(times)
+
+
+Output:
+
+[1] "2024-07-01 00:00:00 UTC"
+[2] "2024-07-01 01:00:00 UTC"
+[3] "2024-07-01 02:00:00 UTC"
+...
+
+
+You can also inspect the last few values:
+
+tail(times)
+
+Example 2: Get latitude values
+lat <- st_get_dimension_values(temp, "y")
+head(lat)
+
+
+Output might be:
+
+[1] -89.75 -89.25 -88.75 ...
+
+
+Similarly for longitude:
+
+lon <- st_get_dimension_values(temp, "x")
+
+Example 3: Use the values for subsetting
+
+Suppose you want the data for 15 July 2024 at 12:00.
+
+times <- st_get_dimension_values(temp, "time")
+
+which(times == as.POSIXct("2024-07-15 12:00:00", tz = "UTC"))
+
+
+This returns the index:
+
+[1] 349
+
+
+Then subset:
+
+slice <- temp[time = 349]
+plot(slice)
+
+Example 4: Find a date by condition
+times <- st_get_dimension_values(temp, "time")
+
+july20 <- which(as.Date(times) == as.Date("2024-07-20"))
+
+temp[time = july20]
+
+
+This returns all time slices on July 20.
+
+Example 5: Loop through all times
+times <- st_get_dimension_values(temp, "time")
+
+for (i in seq_along(times)) {
+    plot(temp[time = i], main = times[i])
+}
+
+
+This plots one map for each time step.
+
+Common workflow
+library(stars)
+
+temp <- read_stars("temperature.nc")
+
+# Inspect dimensions
+st_dimensions(temp)
+
+# Get all timestamps
+times <- st_get_dimension_values(temp, "time")
+
+# Check first few timestamps
+head(times)
+
+# Plot the first time slice
+plot(temp[time = 1])
+
+# Plot the 100th time slice
+plot(temp[time = 100])
+
+If st_get_dimension_values() returns NULL
+
+Some NetCDF files don't include explicit coordinate values for a dimension (or the values aren't exposed by GDAL). In that case:
+
+Check the available dimensions:
+st_dimensions(temp)
+
+Inspect the full dimension metadata:
+d <- st_dimensions(temp)
+d$time
+
+If the file contains only from, to, offset, and delta, you can reconstruct the values manually. For example, if offset is the first timestamp and delta is one hour:
+times <- seq(
+  from = d$time$offset,
+  by = d$time$delta,
+  length.out = d$time$to - d$time$from + 1
+)
+
+
+If you're working with a specific NetCDF file, you can paste the output of:
+
+st_dimensions(your_stars_object)
+
+
+and I can show you exactly how to extract and use its time, latitude, and longitude values.
+
+Prompt: How do I use st_apply()? Within my netcdf files, there is daily anomaly and ice values. How can I use st_apply to calculate the mean for the anomaly and mean for ice across the entire month?
+
+Response:
+st_apply() is the right function when you want to apply a function (such as mean, sum, max, etc.) across one or more dimensions of a stars object.
+
+For a monthly NetCDF file, the most common goal is:
+
+For each grid cell, calculate the mean across all days in the month.
+
+That means you want to collapse the time dimension while keeping the spatial dimensions (x and y).
+
+Step 1. Check your dimensions
+
+First inspect the object:
+
+library(stars)
+
+nc <- read_stars("July2024.nc")
+
+st_dimensions(nc)
+
+
+Suppose it returns
+
+      from   to
+x        1 720
+y        1 360
+time     1 31
+
+
+where time has 31 daily observations.
+
+Step 2. Mean anomaly over the month
+
+If your NetCDF contains only the anomaly variable:
+
+monthly_mean <- st_apply(
+    nc,
+    MARGIN = c("x", "y"),
+    FUN = mean,
+    na.rm = TRUE
+)
+
+Why MARGIN = c("x", "y")?
+
+st_apply() works similarly to apply():
+
+the dimensions listed in MARGIN are kept
+every other dimension is collapsed using FUN
+
+So
+
+MARGIN = c("x","y")
+
+
+means
+
+"Keep every location, average over all times."
+
+The result is a single raster representing the monthly mean.
+
+Step 3. If your NetCDF has two variables
+
+Suppose your file contains
+
+anomaly
+ice
+
+Read them separately:
+
+anomaly <- read_stars('NETCDF:"July2024.nc":anomaly')
+
+ice <- read_stars('NETCDF:"July2024.nc":ice')
+
+
+Then compute
+
+anomaly_mean <- st_apply(
+    anomaly,
+    c("x","y"),
+    mean,
+    na.rm = TRUE
+)
+
+ice_mean <- st_apply(
+    ice,
+    c("x","y"),
+    mean,
+    na.rm = TRUE
+)
+
+
+Now you have
+
+anomaly_mean → monthly anomaly
+ice_mean → monthly ice concentration
+
+Both are 2D rasters.
+
+Step 4. Plot them
+plot(anomaly_mean)
+plot(ice_mean)
+
+Step 5. If anomaly and ice are attributes in one stars object
+
+Sometimes a stars object contains multiple attributes:
+
+names(nc)
+
+
+might return
+
+[1] "anomaly" "ice"
+
+
+In that case:
+
+anomaly_mean <- st_apply(
+    nc["anomaly"],
+    c("x","y"),
+    mean,
+    na.rm = TRUE
+)
+
+ice_mean <- st_apply(
+    nc["ice"],
+    c("x","y"),
+    mean,
+    na.rm = TRUE
+)
+
+Step 6. Computing one mean value for the whole month
+
+If instead you want a single number (the overall monthly average, not a raster), you can average over all dimensions:
+
+mean(nc[[1]], na.rm = TRUE)
+
+
+or
+
+st_apply(nc, character(0), mean, na.rm = TRUE)
+
+
+The latter collapses every dimension and returns a scalar.
+
+Which approach should you use?
+
+For sea ice or climate data, the most common objective is to produce a monthly mean map by averaging through the time dimension:
+
+monthly_mean <- st_apply(
+    anomaly,
+    c("x", "y"),
+    mean,
+    na.rm = TRUE
+)
+
+
+This computes, for every (x, y) grid cell:
+
+\textmonthlymean(x,y)=\frac1N\sumt=1N\textvalue(x,y,t)
+
+where N is the number of daily observations in the month (e.g., 28–31).
+
+If you can share the output of:
+
+st_dimensions(nc)
+names(nc)
+
+
+I can show the exact st_apply() call for your specific NetCDF structure.
+
+Prompt: How do i use geom_stars() to plot for faceted raster plot?
+
+Response:
+geom_stars() integrates stars objects directly with ggplot2. It's particularly useful for creating faceted raster maps, such as displaying one map per day, month, or variable.
+
+Option 1: Facet by time (most common)
+
+Suppose your NetCDF contains daily anomaly data with dimensions:
+
+x × y × time
+
+
+Read the data:
+
+library(stars)
+library(ggplot2)
+
+anomaly <- read_stars('NETCDF:"July2024.nc":anomaly')
+
+
+Then plot all days:
+
+ggplot() +
+  geom_stars(data = anomaly) +
+  facet_wrap(~time) +
+  coord_equal()
+
+
+Each panel will display one day's anomaly map.
+
+Option 2: Facet by variable
+
+If your stars object has multiple attributes:
+
+names(nc)
+
+
+returns
+
+[1] "anomaly" "ice"
+
+
+Convert the attributes into a long format:
+
+library(tidyr)
+
+long <- c(anomaly = nc["anomaly"],
+          ice = nc["ice"])
+
+
+or more commonly:
+
+ggplot() +
+  geom_stars(data = nc) +
+  facet_wrap(~band)
+
+
+Whether this works depends on how the variables are stored in your NetCDF.
+
+Option 3: Plot selected days
+
+If plotting an entire month (30–31 panels) is too much, subset first:
+
+week1 <- anomaly[time = 1:7]
+
+
+Then:
+
+ggplot() +
+  geom_stars(data = week1) +
+  facet_wrap(~time)
+
+Option 4: Control the layout
+ggplot() +
+  geom_stars(data = anomaly) +
+  facet_wrap(~time, ncol = 5)
+
+
+produces
+
+Day1  Day2  Day3  Day4  Day5
+Day6  Day7  Day8  Day9 Day10
+...
+
+Option 5: Add a colour scale
+ggplot() +
+  geom_stars(data = anomaly) +
+  facet_wrap(~time) +
+  scale_fill_viridis_c(
+      name = "Anomaly",
+      option = "C"
+  ) +
+  theme_bw()
+
+Option 6: Plot monthly means
+
+If you've already computed:
+
+anomaly_mean <- st_apply(anomaly,
+                         c("x","y"),
+                         mean,
+                         na.rm = TRUE)
+
+
+you can plot it directly:
+
+ggplot() +
+  geom_stars(data = anomaly_mean) +
+  scale_fill_viridis_c()
+
+
+No faceting is needed because the time dimension has been collapsed.
+
+Faceting by month or year
+
+If your dataset spans multiple months, you can create a factor for the month and facet by it:
+
+times <- st_get_dimension_values(anomaly, "time")
+
+st_set_dimensions(
+    anomaly,
+    "time",
+    values = format(times, "%b")
+)
+
+
+Then:
+
+ggplot() +
+  geom_stars(data = anomaly) +
+  facet_wrap(~time)
+
+
+This labels the facets with month abbreviations (e.g., "Jan", "Feb").
+
+A common workflow for monthly sea ice data
+
+If your assignment involves daily sea ice anomaly and ice concentration for one month, the typical sequence is:
+
+Read the NetCDF.
+Compute the monthly mean using st_apply().
+Use geom_stars() to plot the monthly mean map.
+If you want to show daily variation, use facet_wrap(~time) to create one panel per day.
+One thing to check
+
+Could you run these two commands and share the output?
+
+st_dimensions(nc)
+
+names(nc)
+
+
+That will show whether your data is organized as:
+
+x × y × time (one variable over time), or
+x × y × time × variable, or
+multiple attributes (anomaly, ice).
+
+With that information, I can give you the exact geom_stars() and facet_wrap() code for your NetCDF structure.
+
+Prompt: How do i reverse color for ColorBrewer RdYlBu diverging palette?
+
+Response:
+There are several ways to reverse a ColorBrewer RdYlBu diverging palette in R, depending on how you're using it.
+
+Method 1: scale_fill_distiller() (recommended for ggplot2)
+
+Use the direction argument:
+
+ggplot() +
+  geom_stars(data = anomaly_mean) +
+  scale_fill_distiller(
+    palette = "RdYlBu",
+    direction = -1
+  )
+
+direction = 1 (default): Red → Yellow → Blue
+direction = -1: Blue → Yellow → Red (reversed)
+
+This is the simplest approach.
+
+Method 2: scale_fill_brewer()
+
+For discrete data:
+
+ggplot() +
+  geom_stars(data = my_data) +
+  scale_fill_brewer(
+    palette = "RdYlBu",
+    direction = -1
+  )
+
+Method 3: RColorBrewer
+
+If you're creating the palette manually:
+
+library(RColorBrewer)
+
+pal <- rev(brewer.pal(11, "RdYlBu"))
+
+
+You can then use pal in other plotting functions.
+
+Method 4: scale_fill_gradientn()
+
+If you want more control:
+
+library(RColorBrewer)
+
+ggplot() +
+  geom_stars(data = anomaly_mean) +
+  scale_fill_gradientn(
+    colours = rev(brewer.pal(11, "RdYlBu"))
+  )
+
+For anomaly maps
+
+A common convention is:
+
+Negative anomalies → blue
+Near zero → white or yellow
+Positive anomalies → red
+
+You can enforce this by centering the scale at zero:
+
+ggplot() +
+  geom_stars(data = anomaly_mean) +
+  scale_fill_distiller(
+    palette = "RdYlBu",
+    direction = -1,
+    limits = c(-5, 5)
+  )
+
+
+Or, if you're using ggplot2 3.4+, use scale_fill_gradient2() for explicit control:
+
+ggplot() +
+  geom_stars(data = anomaly_mean) +
+  scale_fill_gradient2(
+    low = "blue",
+    mid = "white",
+    high = "red",
+    midpoint = 0
+  )
+
+
+For sea ice or temperature anomaly maps, centering the color scale at 0 usually makes the interpretation of positive and negative anomalies much clearer.
+
+Prompt: How do hide the gray color value for NA while using colorbrewer RdYlBu palette?
+
+Response:
+By default, ggplot2 displays NA values in grey. You can change or hide this using the na.value argument in your fill scale.
+
+Option 1: Make NA transparent (recommended)
+
+If you want missing values to disappear:
+
+ggplot() +
+  geom_stars(data = anomaly_mean) +
+  scale_fill_distiller(
+    palette = "RdYlBu",
+    direction = -1,
+    na.value = "transparent"
+  )
+
+
+This leaves the background visible wherever the data is NA.
+
+Option 2: Make NA white
+
+If your map background is white:
+
+ggplot() +
+  geom_stars(data = anomaly_mean) +
+  scale_fill_distiller(
+    palette = "RdYlBu",
+    direction = -1,
+    na.value = "white"
+  )
+
+Option 3: Remove NA from the legend
+
+If you also want to ensure NA doesn't appear in the legend:
+
+ggplot() +
+  geom_stars(data = anomaly_mean) +
+  scale_fill_distiller(
+    palette = "RdYlBu",
+    direction = -1,
+    na.value = "transparent",
+    na.translate = FALSE
+  )
+
+
+Note: na.translate is mainly used for discrete scales. For continuous scales like scale_fill_distiller(), NA values are typically not shown in the legend anyway.
+
+Option 4: Make the panel background match
+
+If you're using na.value = "transparent", you may also want to set the panel background:
+
+ggplot() +
+  geom_stars(data = anomaly_mean) +
+  scale_fill_distiller(
+    palette = "RdYlBu",
+    direction = -1,
+    na.value = "transparent"
+  ) +
+  theme(
+    panel.background = element_rect(fill = "white", colour = NA)
+  )
+
+For sea ice or climate maps
+
+A common choice is:
+
+scale_fill_distiller(
+  palette = "RdYlBu",
+  direction = -1,
+  na.value = "transparent"
+)
+
+
+This is especially useful when NA values represent land or areas outside the study region, as it avoids distracting grey patches on the map.
+
+Prompt: What about for Out-Of-bounds values?
+
+Response:
+For out-of-bounds (OOB) values, ggplot2 handles them differently from NA values.
+
+When you specify limits in a scale, values outside those limits are processed by the oob argument.
+
+Option 1: Squish values to the limits (recommended)
+
+This keeps all data but caps values at the minimum or maximum colour.
+
+library(scales)
+
+ggplot() +
+  geom_stars(data = anomaly_mean) +
+  scale_fill_distiller(
+    palette = "RdYlBu",
+    direction = -1,
+    limits = c(-2, 2),
+    oob = scales::squish
+  )
+
+
+For example:
+
+Values < -2 are coloured as if they were -2.
+Values > 2 are coloured as if they were 2.
+
+This is the most common approach for anomaly maps.
+
+Option 2: Censor out-of-bounds values
+
+This is the default behavior. Values outside the limits are converted to NA, so they'll be drawn using na.value.
+
+scale_fill_distiller(
+  palette = "RdYlBu",
+  direction = -1,
+  limits = c(-2, 2),
+  oob = scales::censor,
+  na.value = "transparent"
+)
+
+
+In this case, values outside [-2, 2] disappear because they're treated as missing.
+
+Option 3: Keep all values
+
+If you don't specify limits, there are no out-of-bounds values, so oob doesn't come into play:
+
+scale_fill_distiller(
+  palette = "RdYlBu",
+  direction = -1
+)
+
+Which should you use?
+
+For climate, sea ice, or temperature anomaly maps, oob = scales::squish is generally preferred because it:
+
+preserves every grid cell,
+keeps the colour bar at a meaningful range (e.g., -2 to 2),
+avoids creating artificial gaps where values exceed the limits.
+
+For example:
+
+library(scales)
+
+ggplot() +
+  geom_stars(data = anomaly_mean) +
+  scale_fill_distiller(
+    palette = "RdYlBu",
+    direction = -1,
+    limits = c(-2, 2),
+    oob = squish,
+    na.value = "transparent"
+  )
+
+
+This produces a map where:
+
+NA values are transparent,
+values below -2 use the darkest blue,
+values above 2 use the darkest red,
+values within [-2, 2] are coloured continuously.
+
+Prompt: How do i convert sf geometry object to use coord_equal()?
+
+Response:
+If your object is an sf geometry, you generally don't convert it to use coord_equal(). The important distinction is whether you're plotting it with geom_sf() or with ordinary geoms like geom_stars().
+
+If you're using geom_sf()
+
+Use coord_sf(), not coord_equal():
+
+ggplot() +
+  geom_sf(data = coastlines) +
+  coord_sf()
+
+
+coord_sf() understands the coordinate reference system (CRS) and will preserve the correct aspect ratio automatically.
+
+If you're using geom_stars()
+
+If your raster has an sf CRS, you can often still use:
+
+ggplot() +
+  geom_stars(data = anomaly) +
+  coord_equal()
+
+
+However, if you also add an sf layer:
+
+ggplot() +
+  geom_stars(data = anomaly) +
+  geom_sf(data = coastlines)
+
+
+you should use:
+
+coord_sf()
+
+
+instead of coord_equal().
+
+If you specifically want to use coord_equal()
+
+coord_equal() works with plain x/y coordinates. If your sf object is getting in the way, you can convert it to a regular data frame of coordinates.
+
+For points:
+
+library(sf)
+
+coords <- cbind(
+  st_drop_geometry(points),
+  st_coordinates(points)
+)
+
+
+Then plot with ordinary geoms:
+
+ggplot(coords) +
+  geom_point(aes(X, Y)) +
+  coord_equal()
+
+
+For polygons, use:
+
+poly_df <- sf::st_coordinates(polygons)
+
+
+or convert to a data frame suitable for geom_polygon().
+
+If you're overlaying stars and sf (the most common case)
+
+For example:
+
+ggplot() +
+  geom_stars(data = anomaly_mean) +
+  geom_sf(data = coastline, fill = NA, colour = "black")
+
+
+the recommended approach is:
+
+ggplot() +
+  geom_stars(data = anomaly_mean) +
+  geom_sf(data = coastline, fill = NA, colour = "black") +
+  coord_sf(expand = FALSE)
+
+
+This correctly handles both raster and vector layers.
+
+Which situation are you in?
+
+Could you share the code you're currently using? For example:
+
+ggplot() +
+  geom_stars(...) +
+  geom_sf(...)
+
+
+or
+
+ggplot() +
+  geom_stars(...)
+
+
+Knowing whether you're plotting only a stars raster or overlaying sf vector data will determine whether coord_equal() or coord_sf() is the appropriate choice.
+
+Prompt: How can i convert to data frame suitable?
+
+Response:
+To convert an sf geometry object into a data frame suitable for plotting with ggplot2 geoms (such as geom_polygon(), geom_path(), or geom_point()), you need to extract the coordinates from the geometry column.
+
+The method depends on your geometry type.
+
+1. Convert sf polygons to a data frame for geom_polygon()
+
+For example, if you have a coastline or country boundary polygon:
+
+library(sf)
+
+# Extract coordinates
+poly_df <- st_coordinates(coastline)
+
+head(poly_df)
+
+
+You will get something like:
+
+           X        Y L1 L2
+1  103.52   1.20   1  1
+2  103.60   1.25   1  1
+3  103.70   1.30   1  1
+
+
+The important columns are:
+
+X = longitude
+Y = latitude
+L1, L2 = polygon grouping identifiers
+
+Then plot:
+
+ggplot(poly_df, aes(x = X, y = Y, group = L1)) +
+  geom_polygon(fill = "grey80", colour = "black") +
+  coord_equal()
+
+2. Keep the original attributes
+
+If your sf object contains attributes (e.g., country names), merge them with the coordinates:
+
+poly_df <- cbind(
+  st_drop_geometry(coastline),
+  st_coordinates(coastline)
+)
+
+
+However, for polygons with multiple rings, st_coordinates() may need careful grouping. A safer approach is:
+
+poly_df <- coastline |>
+  st_cast("POLYGON") |>
+  st_coordinates() |>
+  as.data.frame()
+
+3. Convert sf points to a data frame
+
+For points:
+
+point_df <- cbind(
+  st_drop_geometry(points),
+  st_coordinates(points)
+)
+
+
+Example:
+
+ggplot(point_df, aes(X, Y)) +
+  geom_point() +
+  coord_equal()
+
+4. Convert sf lines
+
+For line objects:
+
+line_df <- st_coordinates(lines) |> 
+  as.data.frame()
+
+
+Plot:
+
+ggplot(line_df, aes(X, Y, group = L1)) +
+  geom_path() +
+  coord_equal()
+
+5. For your likely use case: sea ice / NetCDF maps
+
+If you are adding coastlines on top of a geom_stars() raster, you usually do not need to convert the coastline. Use:
+
+ggplot() +
+  geom_stars(data = ice_mean) +
+  geom_sf(data = coastline, fill = NA, colour = "black") +
+  coord_sf()
+
+
+coord_sf() will preserve the correct map projection.
+
+If you specifically need coord_equal() (for example, because you are combining with non-spatial ggplot layers), then convert:
+
+coast_df <- st_coordinates(coastline) |> 
+  as.data.frame()
+
+ggplot(coast_df, aes(X, Y, group = L1)) +
+  geom_polygon() +
+  coord_equal()
+
+
+For a NetCDF sea ice map, I would usually keep the coastline as sf and use coord_sf(), because it avoids projection distortion and handles the raster/vector alignment automatically.
+
+Prompt: How can i reproject the raster with st_wrap() and coord_equal()? Do I need to convert the data?
+
+Response:
+I think you may mean st_warp() (not st_wrap()). In the stars package, st_warp() is used to reproject or resample raster data. You generally do not need to convert your raster to a data frame to use it.
+
+The typical workflow is:
+
+Read the NetCDF as a stars object.
+Check its CRS.
+Reproject with st_warp().
+Plot with geom_stars() and either coord_sf() or coord_equal().
+1. Check the raster CRS
+library(stars)
+
+ice <- read_stars("ice.nc")
+
+st_crs(ice)
+
+
+For geographic NetCDF data, you often see something like:
+
+EPSG:4326
+
+
+(latitude/longitude coordinates).
+
+2. Reproject using st_warp()
+
+You need a target CRS. For example, Web Mercator:
+
+ice_warp <- st_warp(
+  ice,
+  crs = "EPSG:3857"
+)
+
+
+Or a polar projection commonly used for sea ice:
+
+ice_warp <- st_warp(
+  ice,
+  crs = "EPSG:3413"
+)
+
+
+(EPSG:3413 is a commonly used Arctic polar stereographic projection.)
+
+3. Plot after reprojection
+
+With geom_stars():
+
+library(ggplot2)
+
+ggplot() +
+  geom_stars(data = ice_warp) +
+  coord_sf()
+
+
+You normally want coord_sf() after reprojection because the raster now has a spatial CRS.
+
+Using coord_equal()
+
+coord_equal() only controls the aspect ratio of x and y. It does not reproject data.
+
+For example:
+
+ggplot() +
+  geom_stars(data = ice) +
+  coord_equal()
+
+
+will make the grid cells appear square, but the coordinates are still in the original CRS.
+
+So:
+
+Need a different projection? → use st_warp()
+Need equal x/y scaling only? → use coord_equal()
+Need a map with CRS awareness? → use coord_sf()
+Example: Sea ice anomaly map with coastline
+
+A common workflow:
+
+library(stars)
+library(sf)
+library(ggplot2)
+
+# Read raster
+ice <- read_stars("ice.nc")
+
+# Reproject raster
+ice_polar <- st_warp(
+  ice,
+  crs = "EPSG:3413"
+)
+
+# Plot
+ggplot() +
+  geom_stars(data = ice_polar) +
+  geom_sf(data = coastline, fill = NA, colour = "black") +
+  coord_sf()
+
+Do you need to convert the raster?
+
+No. Keep it as a stars object.
+
+Avoid converting to a data frame unless you need:
+
+custom ggplot2 geoms,
+point-based analysis,
+machine learning workflows,
+exporting tabular data.
+
+For raster visualization, the workflow should remain:
+
+NetCDF
+  ↓
+read_stars()
+  ↓
+st_warp()
+  ↓
+geom_stars()
+  ↓
+coord_sf()
+
+
+If you are working with polar sea ice data, the exact projection matters. If you share your current output from:
+
+st_crs(ice)
+st_dimensions(ice)
+
+
+I can suggest the most appropriate st_warp() settings.
+
+Prompt: How do i create Two-Panel Anomaly Map?
+
+Response:
+A two-panel anomaly map is usually created by combining two raster maps side-by-side, for example:
+
+Panel A: Monthly mean anomaly
+Panel B: Another month, season, year, or comparison dataset
+
+With stars + ggplot2, the easiest method is to combine the two raster layers into one object and facet them.
+
+Method 1: Combine two stars objects and facet (recommended)
+
+Suppose you have two monthly anomaly rasters:
+
+library(stars)
+library(ggplot2)
+
+jan_anomaly <- read_stars('NETCDF:"Jan2024.nc":anomaly')
+jul_anomaly <- read_stars('NETCDF:"Jul2024.nc":anomaly')
+
+
+Make sure they have the same grid and CRS:
+
+st_crs(jan_anomaly)
+st_crs(jul_anomaly)
+
+
+If needed, reproject one:
+
+jul_anomaly <- st_warp(
+  jul_anomaly,
+  jan_anomaly
+)
+
+
+Combine them:
+
+two_panel <- c(
+  January = jan_anomaly,
+  July = jul_anomaly
+)
+
+
+Plot:
+
+ggplot() +
+  geom_stars(data = two_panel) +
+  facet_wrap(~attribute) +
+  scale_fill_distiller(
+    palette = "RdYlBu",
+    direction = -1
+  ) +
+  coord_sf() +
+  theme_bw()
+
+
+You should get:
+
++----------------+----------------+
+|   January      |     July       |
+|  anomaly map   |  anomaly map   |
++----------------+----------------+
+
+Method 2: Use facet_wrap() with a custom label
+
+If your combined object does not create a useful facet name:
+
+names(two_panel)
+
+
+You can rename:
+
+names(two_panel) <- c("January anomaly", "July anomaly")
+
+
+Then:
+
+ggplot() +
+  geom_stars(data = two_panel) +
+  facet_wrap(~attribute) +
+  coord_sf()
+
+Method 3: Combine monthly mean anomaly and ice maps
+
+If you want:
+
+left panel: anomaly
+right panel: sea ice concentration
+
+First calculate both:
+
+anomaly_mean <- st_apply(
+  anomaly,
+  c("x", "y"),
+  mean,
+  na.rm = TRUE
+)
+
+ice_mean <- st_apply(
+  ice,
+  c("x", "y"),
+  mean,
+  na.rm = TRUE
+)
+
+
+Rename:
+
+names(anomaly_mean) <- "Anomaly"
+names(ice_mean) <- "Ice concentration"
+
+
+Combine:
+
+two_panel <- c(
+  anomaly_mean,
+  ice_mean
+)
+
+
+Plot:
+
+ggplot() +
+  geom_stars(data = two_panel) +
+  facet_wrap(~attribute) +
+  coord_sf()
+
+Use the same colour scale for anomaly comparisons
+
+For anomaly maps, it is usually important that both panels use the same limits:
+
+ggplot() +
+  geom_stars(data = two_panel) +
+  facet_wrap(~attribute) +
+  scale_fill_distiller(
+    palette = "RdYlBu",
+    direction = -1,
+    limits = c(-5, 5),
+    oob = scales::squish,
+    na.value = "transparent"
+  ) +
+  coord_sf()
+
+
+This ensures:
+
+blue = negative anomaly
+white/yellow = near zero
+red = positive anomaly
+identical colours mean identical values in both panels
+Add coastlines (common for sea ice maps)
+ggplot() +
+  geom_stars(data = two_panel) +
+  geom_sf(
+    data = coastline,
+    fill = NA,
+    colour = "black"
+  ) +
+  facet_wrap(~attribute) +
+  coord_sf(expand = FALSE)
+
+
+For a sea ice anomaly project, a typical final workflow is:
+
+NetCDF daily data
+        ↓
+st_apply(time → mean)
+        ↓
+st_warp(projection)
+        ↓
+combine rasters
+        ↓
+geom_stars()
+        ↓
+facet_wrap()
+
+
+This produces publication-style two-panel maps without converting the raster to a data frame.
+
+Prompt: How can I convert this continuous data into binned data version for projection?
+
+Response:
+If you want to convert your continuous raster data (a stars object from NetCDF) into binned categories before plotting, you can use cut() or st_apply() depending on your goal.
+
+For anomaly maps, binning is often used to create classes such as:
+
+< -2 = strong negative anomaly
+-2 to -1 = moderate negative anomaly
+-1 to 1 = near normal
+1 to 2 = moderate positive anomaly
+> 2 = strong positive anomaly
+Method 1: Use cut() directly on a stars object
+
+Suppose:
+
+anomaly_mean
+
+
+is your monthly mean anomaly raster.
+
+Define breaks:
+
+library(stars)
+
+breaks <- c(-Inf, -2, -1, 1, 2, Inf)
+
+anomaly_bin <- cut(
+  anomaly_mean,
+  breaks = breaks,
+  labels = c(
+    "< -2",
+    "-2 to -1",
+    "-1 to 1",
+    "1 to 2",
+    "> 2"
+  )
+)
+
+
+Now anomaly_bin is categorical rather than continuous.
+
+Plot:
+
+library(ggplot2)
+
+ggplot() +
+  geom_stars(data = anomaly_bin) +
+  scale_fill_brewer(
+    palette = "RdYlBu",
+    direction = -1,
+    na.value = "transparent"
+  ) +
+  coord_sf()
+
+Method 2: Use st_apply() for custom binning
+
+If your data still has a time dimension and you want to bin each daily raster:
+
+anomaly_bin <- st_apply(
+  anomaly,
+  c("x", "y", "time"),
+  function(x) cut(
+    x,
+    breaks = c(-Inf, -2, -1, 1, 2, Inf),
+    labels = FALSE
+  )
+)
+
+
+This preserves the time dimension.
+
+Method 3: Use classInt for data-driven bins
+
+If you do not want manually chosen thresholds:
+
+library(classInt)
+
+vals <- as.vector(anomaly_mean[[1]])
+
+classes <- classIntervals(
+  vals,
+  n = 5,
+  style = "jenks"
+)
+
+breaks <- classes$brks
+
+
+Then:
+
+anomaly_bin <- cut(
+  anomaly_mean,
+  breaks = breaks,
+  include.lowest = TRUE
+)
+
+
+This creates bins based on the distribution of your data.
+
+Method 4: Equal interval bins
+
+For a simple map classification:
+
+anomaly_bin <- cut(
+  anomaly_mean,
+  breaks = 10
+)
+
+
+This divides the range into 10 equal-width categories.
+
+Important: Use scale_fill_brewer() after binning
+
+RdYlBu is a discrete ColorBrewer palette when using binned values:
+
+scale_fill_brewer(
+  palette = "RdYlBu",
+  direction = -1
+)
+
+
+Whereas continuous data should use:
+
+scale_fill_distiller(
+  palette = "RdYlBu",
+  direction = -1
+)
+
+For your sea ice anomaly maps
+
+A typical workflow would be:
+
+# Monthly mean anomaly
+anomaly_mean <- st_apply(
+  anomaly,
+  c("x", "y"),
+  mean,
+  na.rm = TRUE
+)
+
+# Bin anomaly values
+anomaly_class <- cut(
+  anomaly_mean,
+  breaks = c(-Inf, -2, -1, 0, 1, 2, Inf),
+  labels = c(
+    "< -2",
+    "-2 to -1",
+    "-1 to 0",
+    "0 to 1",
+    "1 to 2",
+    "> 2"
+  )
+)
+
+# Plot
+ggplot() +
+  geom_stars(data = anomaly_class) +
+  scale_fill_brewer(
+    palette = "RdYlBu",
+    direction = -1
+  ) +
+  coord_sf()
+
+
+This gives a classified anomaly map suitable for a choropleth-style presentation while keeping the original spatial grid.

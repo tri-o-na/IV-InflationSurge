@@ -684,30 +684,6 @@ mollweide_crs <- st_crs(
 ```
 
 ```{r}
-#| label: convert-sf-to-path
-sf_to_path <- function(sf_data) {
-  map2_dfr(
-    seq_len(nrow(sf_data)),
-    sf_data$year,
-    function(feature_id, year_value) {
-      coordinates <- st_coordinates(
-        st_geometry(sf_data)[feature_id]
-      ) |>
-        as_tibble()
-
-      coordinates |>
-        transmute(
-          x = X,
-          y = Y,
-          year = year_value,
-          group = feature_id
-        )
-    }
-  )
-}
-```
-
-```{r}
 #| label: project-monthly-map-function
 project_monthly_map <- function(data, crs) {
   keep <- which(
@@ -793,24 +769,49 @@ project_monthly_map <- function(data, crs) {
   equator_projected <- equator_lonlat |>
     st_transform(crs)
 
-  frame <- st_sf(
-    year = c(2009, 2010),
-    geometry = c(
-      boundary_projected,
-      boundary_projected
+  frame_coordinates <- boundary_projected |>
+    st_coordinates() |>
+    as_tibble() |>
+    transmute(
+      x = X,
+      y = Y,
+      path = L1
     )
-  )
 
-  equator <- st_sf(
-    year = c(2009, 2010),
-    geometry = c(
-      equator_projected,
-      equator_projected
+  equator_coordinates <- equator_projected |>
+    st_coordinates() |>
+    as_tibble() |>
+    transmute(
+      x = X,
+      y = Y,
+      path = L1
     )
-  )
 
-  frame_path <- sf_to_path(frame)
-  equator_path <- sf_to_path(equator)
+  frame_path <- bind_rows(
+    frame_coordinates |>
+      mutate(year = 2009),
+    frame_coordinates |>
+      mutate(year = 2010)
+  ) |>
+    mutate(
+      group = interaction(
+        year,
+        path
+      )
+    )
+
+  equator_path <- bind_rows(
+    equator_coordinates |>
+      mutate(year = 2009),
+    equator_coordinates |>
+      mutate(year = 2010)
+  ) |>
+    mutate(
+      group = interaction(
+        year,
+        path
+      )
+    )
 
   list(
     data = warped,
