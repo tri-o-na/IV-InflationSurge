@@ -254,13 +254,11 @@ all(!is.na(summary_2009$land))
 all(!is.na(summary_2010$land))
 
 all(
-  is.na(summary_2009$mean_ice) ==
-    summary_2009$land
+  is.na(summary_2009$mean_ice) == summary_2009$land
 )
 
 all(
-  is.na(summary_2010$mean_ice) ==
-    summary_2010$land
+  is.na(summary_2010$mean_ice) == summary_2010$land
 )
 
 all(
@@ -359,7 +357,8 @@ verify_surface <- function(monthly_summary) {
     missing_anomaly_classified = all(
       monthly_summary$surface[
         !monthly_summary$land & missing_anomaly
-      ] == "sea ice"
+      ] ==
+        "sea ice"
     ),
     open_ocean_has_anomaly = all(
       !missing_anomaly[open_ocean]
@@ -467,15 +466,11 @@ ggplot() +
 
 ### Shortcomings of the First Map
 
-* The default fill scale does not place 0 °C at a meaningful visual midpoint. As a result, warmer-than-normal and cooler-than-normal conditions are not clearly separated.
-
-* The map uses longitude and latitude directly, which greatly enlarges high-latitude regions. This distortion makes comparisons of the spatial extent of anomalies and sea ice less reliable.
-
-* Land, sea ice, and missing values are not visually distinguished. Readers therefore cannot tell whether an uncolored region represents land, ice, or unavailable anomaly data.
-
-* The two panels lack descriptive labels identifying the El Niño and La Niña phases. The map also needs a title, subtitle, source caption, and clearer legend title to stand on its own.
-
-* Extreme anomaly values may dominate the default scale. A small number of unusually large values could reduce the visible color differences among most ocean cells.
+* The default fill scale doesn't center 0 °C at a visual midpoint, so warmer and cooler anomalies aren't clearly separated.
+* Longitude/latitude are plotted directly, distorting high-latitude regions and making spatial comparisons unreliable.
+* Land, sea ice, and missing values all look the same (uncolored), so readers can't tell them apart.
+* The panels aren't labeled as El Niño/La Niña, and the map lacks a title, subtitle, source caption, and clearer legend title.
+* Extreme anomaly values may dominate the color scale, muting differences across most ocean cells.
 
 ---
 
@@ -547,6 +542,13 @@ ggplot() +
   )
 ```
 
+* The fill scale is centered on 0 °C using a diverging red-blue palette so that 
+warmer-than-normal and cooler-than-normal regions are immediately distinguishable. 
+* Limits are set symmetrically at the 99th percentile of absolute anomalies 
+(rounded up to 3 °C) rather than the full data range, since a small number of 
+extreme values would otherwise compress the color differences across most of 
+the ocean. Values beyond this limit are squished to the scale's edge rather 
+than dropped, so no data is hidden from the map.
 ---
 
 ## 3.10 Add Land and Sea Ice as Surface Layers
@@ -679,10 +681,11 @@ project_monthly_map <- function(data, crs) {
         data,
         "y"
       )
-    ) <= 89.5
+    ) <=
+      89.5
   )
 
-  trimmed <- data[, , keep, ]
+  trimmed <- data[,, keep, ]
 
   target <- st_as_stars(
     st_bbox(
@@ -771,7 +774,7 @@ project_monthly_map <- function(data, crs) {
     )
   )
 
-    frame_path <- sf_to_path(frame)
+  frame_path <- sf_to_path(frame)
   equator_path <- sf_to_path(equator)
 
   list(
@@ -884,23 +887,23 @@ mollweide_plot
 
 ### Representation of Polar Regions
 
-* Both projections preserve area, but Mollweide narrows the map more strongly toward the poles and represents each pole as a point. Equal Earth also compresses the polar regions but retains a fuller and less sharply tapered outline.
+* Both projections preserve area, but Mollweide compresses the poles to single points, while Equal Earth tapers more gently and keeps a fuller polar outline.
 
 ### Equatorial Pacific
 
-* Both projections clearly display the equatorial Pacific because their central meridian is set to 180°. Equal Earth provides a relatively broad central map area, making the continuous anomaly band along the equator easy to follow.
+* Both projections center on 180°, keeping the equatorial Pacific intact. Equal Earth's broader central area makes the continuous anomaly band easier to follow.
 
 ### Use of Panel Space
 
-* Equal Earth uses the rectangular panel more effectively because its outline occupies more of the available width and height. Mollweide leaves larger blank corner regions because of its strongly elliptical outline.
+* Equal Earth fills the rectangular panel more efficiently; Mollweide's elliptical outline leaves larger blank corners.
 
 ### Contrast Between the Two Decembers
 
-* The warm and cool equatorial Pacific bands are visible in both projections. Equal Earth makes the contrast slightly more prominent because the maps occupy more of the available panel space and the tropical Pacific remains visually broad.
+* Both projections show the warm/cool equatorial Pacific contrast, but it reads slightly more clearly in Equal Earth due to its wider tropical band and better use of panel space.
 
 ### Selected Projection
 
-* Equal Earth is selected for the final map because it preserves area while using the rectangular plotting space efficiently. Its Pacific-centered arrangement clearly displays the equatorial anomaly pattern without splitting it across the map boundary. The projection also retains more recognizable continental and ocean shapes than Mollweide. These properties make comparisons between the two December maps easier for a general audience.
+* Equal Earth is the better choice for the final map: it preserves area, uses panel space efficiently, keeps the Pacific-centered anomaly pattern unbroken, and retains more recognizable continent/ocean shapes than Mollweide — making it easier for a general audience to interpret.
 
 ---
 
@@ -1003,7 +1006,7 @@ continuous_map <- ggplot() +
     color = "grey25",
     linewidth = 0.35,
     inherit.aes = FALSE
-  )  +
+  ) +
   facet_wrap(
     vars(year),
     ncol = 1,
