@@ -13,17 +13,17 @@ html:
 
 ## 3.1 Plan the Map Encodings
 
-### Why Map `anom` Instead of `sst`?
+### Why should `anom`, rather than `sst`, determine the principal fill colors?
 
-* The `anom` variable measures how unusual the sea-surface temperature was relative to the normal temperature for the same location and time of year. In contrast, `sst` would mainly show the usual temperature difference between warm tropical waters and colder polar waters, making the El Niño and La Niña signals more difficult to identify.
+* The `anom` shows how far the temperature is from what's normal for that location and time of year. Alternatively, `sst` would mainly show the usual temperature difference between warm tropical waters and colder polar waters, and not anything unusual happening. Using `anom` lets us see where things are warmer and cooler than expected, making the El Niño and La Niña signals easier to identify.
 
-### Choice of Anomaly Scale
+### Should the anomaly scale be sequential or diverging? What does its central value represent?
 
-* A diverging scale should be used because temperature anomalies can be either negative or positive. The central value of 0 °C represents no difference from the 1971–2000 climatological value, while negative and positive values represent cooler-than-normal and warmer-than-normal conditions respectively.
+* The scale should be diverging because temperature anomalies can be either negative or positive. The central value of 0 °C represents no difference from the 1971–2000 climatological value. Positive values are warmer than normal and negative values are cooler than normal. A diverging color scale (like blue to white to red) makes it easy to see both how far off the temperature is and which direction it went. A sequential scale would only show magnitude, not direction.
 
-### Identical Scale Limits
+### Why should both panels use identical anomaly-scale limits?
 
-* Both panels should use identical anomaly-scale limits so that the same color represents the same temperature anomaly in each year. Different limits would make the panels visually incomparable because an identical color could represent different anomaly values.
+* Both panels should use identical anomaly-scale limits so that the same color represents the same temperature anomaly in each year. If each panel used its own scale, the same color could mean different things in each map. For example, dark red might mean +1°C in one map but +3°C in the other. That would make it impossible to compare the two maps fairly. Using the same limits for both panels means the colors represent the same values across both, so you can actually compare El Niño and La Niña side by side.
 
 ---
 
@@ -65,13 +65,28 @@ length(dec_2010_files)
 
 ```{r}
 #| label: import-daily-grids
+dec_2009_dates <- seq.Date(
+  from = as.Date("2009-12-01"),
+  to = as.Date("2009-12-31"),
+  by = "day"
+)
+
+dec_2010_dates <- seq.Date(
+  from = as.Date("2010-12-01"),
+  to = as.Date("2010-12-31"),
+  by = "day"
+)
+
 dec_2009 <- read_stars(
   dec_2009_files,
   sub = c("anom", "ice"),
   along = "time",
   proxy = FALSE,
   quiet = TRUE
-)
+) |>
+  adrop() # drops the zlev dimension to ensure the data cube has only x, y, and time dimensions
+
+dec_2009 <- st_set_dimensions(dec_2009, "time", values = dec_2009_dates)
 
 dec_2010 <- read_stars(
   dec_2010_files,
@@ -79,7 +94,10 @@ dec_2010 <- read_stars(
   along = "time",
   proxy = FALSE,
   quiet = TRUE
-)
+) |>
+  adrop() # drops the zlev dimension to ensure the data cube has only x, y, and time dimensions
+
+dec_2010 <- st_set_dimensions(dec_2010, "time", values = dec_2010_dates) # ensure the time dimension has the correct dates
 
 dec_2009
 dec_2010
@@ -166,12 +184,12 @@ st_bbox(dec_2009)
 st_bbox(dec_2010)
 
 all.equal(
-  unname(st_bbox(dec_2009)),
+  as.vector(st_bbox(dec_2009)),
   c(0, -90, 360, 90)
 )
 
 all.equal(
-  unname(st_bbox(dec_2010)),
+  as.vector(st_bbox(dec_2010)),
   c(0, -90, 360, 90)
 )
 ```
@@ -1183,3 +1201,36 @@ binned_map
 ### Continuous versus Binned Scale
 
 * The binned scale better supports comparison of the spatial extent of warm and cool anomalies because readers can identify areas belonging to the same anomaly interval across both panels. Its distinct classes make broad regions easier to compare and reduce the importance of very small numerical differences. However, binning hides gradual transitions and treats values near opposite sides of a class boundary as more different than they actually are. The continuous scale preserves subtle spatial variation but makes it more difficult to judge whether two distant regions have exactly comparable anomaly values.
+
+# 4. Completing Your Submission
+
+## 4.1 Reflect on AI Use
+
+
+## 4.2 Each Member's Role and Contributions
+
+* Jabier Ho: Coder
+    * Typed and edited the QMD.
+    * Managed the project structure and ensured that the code used project-relative paths where applicable.
+    * Handled merge into the QMD.
+    * Checked that the R code chunks ran correctly and that the QMD rendered without errors.
+
+* Matthew: Navigator
+    * Read through the task requirements and kept the team on track.
+    * Determined the overall coding strategy for the visualizations.
+
+* Triona: Verifier
+    * Completed the verifier tasks using independent code or reasoning.
+    * Cross-checked row counts, missing values, bill-measurement ranges, overplotting counts, and correlations.
+    * Wrote verification notes for the Coder to merge into the QMD.
+
+* Habib: Constructive Critic + Reporter
+    * Reviewed the Markdown explanations, verification notes, and AI-assisted snippets before they were merged into the QMD.
+    * Suggested improvements to the clarity, structure, language, and style of the final QMD and rendered HTML.
+    * Wrote the main interpretation paragraphs and summarized the team’s plotting choices and findings.
+    * Checked that the final deliverable was complete and matched the required submission contents.
+
+* Danial: AI Liaison
+    * Queried the AI assistant for help with code structure, plot formatting, and explanation wording.
+    * Checked whether AI suggestions were useful, incorrect, overcomplicated, or incompatible with the package policy.
+    * Logged the AI interactions and shared the AI log with the Constructive Critic + Reporter for review.
