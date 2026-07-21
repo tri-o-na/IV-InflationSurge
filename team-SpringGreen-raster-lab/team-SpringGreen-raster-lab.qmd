@@ -952,7 +952,11 @@ final_map_theme <- theme_void() +
       size = 11
     ),
     legend.position = "bottom",
-    legend.box = "vertical"
+    legend.box = "vertical",
+    legend.key = element_rect(
+      colour = "grey25",
+      linewidth = 0.4
+    )
   )
 ```
 
@@ -974,7 +978,10 @@ continuous_map <- ggplot() +
     name = "Anomaly (°C)",
     guide = guide_colorbar(
       order = 1,
-      barwidth = unit(12, "cm")
+      barwidth = unit(12, "cm"),
+      frame.colour = "grey25",
+      frame.linewidth = 0.4,
+      ticks.colour = "grey25"
     )
   ) +
   new_scale_fill() +
@@ -1106,7 +1113,7 @@ binned_map <- ggplot() +
     palette = "RdYlBu",
     direction = -1,
     drop = FALSE,
-    na.value = "transparent",
+    na.translate = FALSE,
     name = "Anomaly (°C)",
     guide = guide_legend(
       order = 1,
