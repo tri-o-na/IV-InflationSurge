@@ -812,6 +812,206 @@ ggplot(
   )
 ```
 
+## Alternative line chart showing trend
+```{r}
+#| fig-width: 14
+#| fig-height: 7
+library(ggrepel)
+
+group_palette <- c(
+  "Essential energy and utilities" = "#e07a5f",
+  "Essential food"                 = "#3d405b",
+  "Vehicle and travel costs"       = "#81b29a"
+)
+
+cpi_group_avg <- cpi_monthly_clean %>%
+  group_by(group, date) %>%
+  summarise(
+    avg_pct_change = mean(pct_change_since_jan2020, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(
+  cpi_group_avg,
+  aes(
+    x = date,
+    y = avg_pct_change,
+    color = group
+  )
+) +
+  geom_hline(
+    yintercept = 0,
+    linewidth = 0.4,
+    color = "grey70"
+  ) +
+  geom_line(
+    linewidth = 1.1,
+    alpha = 0.9
+  ) +
+  geom_text_repel(
+    data = cpi_group_avg %>% group_by(group) %>% filter(date == max(date)),
+    aes(label = group, x = date + 20, y = avg_pct_change),
+    hjust = 0,
+    size = 3.5,
+    fontface = "bold",
+    direction = "y",
+    segment.size = 0.2,
+    min.segment.length = 0,
+    seed = 42,
+    show.legend = FALSE
+  ) +
+  scale_color_manual(values = group_palette) +
+  scale_x_date(
+    date_breaks = "6 months",
+    date_labels = "%b %Y",
+    expand = expansion(mult = c(0.02, 0.25))
+  ) +
+  scale_y_continuous(
+    labels = function(x) paste0(x, "%"),
+    expand = expansion(mult = c(0.08, 0.12))
+  ) +
+  labs(
+    title = "How did average household prices evolve after 2020?",
+    subtitle = "Average percentage change from January 2020, by category",
+    x = NULL,
+    y = "Change since January 2020",
+    color = NULL,
+    caption = "Source: U.S. Bureau of Labor Statistics CPI series"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    legend.position = "none",
+    panel.grid.minor = element_blank(),
+    plot.title = element_text(face = "bold"),
+    plot.subtitle = element_text(color = "grey30"),
+    plot.margin = margin(t = 10, r = 25, b = 10, l = 10)
+  )
+```
+
+## Combined graph (lollipop and line)
+```{r}
+#| fig-width: 14
+#| fig-height: 14
+library(ggrepel)
+library(patchwork)
+library(forcats)
+
+group_palette <- c(
+  "Essential energy and utilities" = "#e07a5f",
+  "Essential food"                 = "#3d405b",
+  "Vehicle and travel costs"       = "#81b29a"
+)
+
+line_chart <- ggplot(
+  cpi_group_avg,
+  aes(
+    x = date,
+    y = avg_pct_change,
+    color = group
+  )
+) +
+  geom_hline(
+    yintercept = 0,
+    linewidth = 0.4,
+    color = "grey70"
+  ) +
+  geom_line(
+    linewidth = 1.1,
+    alpha = 0.9
+  ) +
+  geom_text_repel(
+    data = cpi_group_avg %>% group_by(group) %>% filter(date == max(date)),
+    aes(label = group, x = date + 20, y = avg_pct_change),
+    hjust = 0,
+    size = 3.5,
+    fontface = "bold",
+    direction = "y",
+    segment.size = 0.2,
+    min.segment.length = 0,
+    seed = 42,
+    show.legend = FALSE
+  ) +
+  scale_color_manual(values = group_palette) +
+  scale_x_date(
+    date_breaks = "6 months",
+    date_labels = "%b %Y",
+    expand = expansion(mult = c(0.02, 0.25))
+  ) +
+  scale_y_continuous(
+    labels = function(x) paste0(x, "%"),
+    expand = expansion(mult = c(0.08, 0.12))
+  ) +
+  labs(
+    title = "How did average household prices evolve after 2020?",
+    subtitle = "Average percentage change from January 2020, by category",
+    x = NULL,
+    y = "Change since January 2020",
+    color = NULL
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    legend.position = "none",
+    panel.grid.minor = element_blank(),
+    plot.title = element_text(face = "bold"),
+    plot.subtitle = element_text(color = "grey30"),
+    plot.margin = margin(t = 10, r = 25, b = 10, l = 10)
+  )
+
+heatmap_data <- cpi_monthly_clean |>
+  mutate(
+    month_label = paste0(substr(month, 1, 3), " ", year),
+    month_label = factor(month_label, levels = unique(month_label)),
+    item = fct_reorder(item, final_pct)
+  )
+
+heatmap_chart <- ggplot(
+  heatmap_data,
+  aes(
+    x = month_label,
+    y = item,
+    fill = pct_change_since_jan2020
+  )
+) +
+  geom_tile(color = "white", linewidth = 0.2) +
+  facet_wrap(
+    vars(group_label),
+    scales = "free_y",
+    ncol = 1
+  ) +
+  scale_fill_gradient2(
+    low = "#3B6EA8",
+    mid = "white",
+    high = "#C96F4A",
+    midpoint = 0,
+    labels = function(x) paste0(x, "%")
+  ) +
+  labs(
+    title = "Which items drove the price pressure?",
+    subtitle = "Each cell shows percentage change since January 2020",
+    x = NULL,
+    y = NULL,
+    fill = "Change"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    panel.grid = element_blank(),
+    axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5),
+    strip.text = element_text(face = "bold", hjust = 0),
+    plot.title = element_text(face = "bold"),
+    plot.subtitle = element_text(color = "grey30"),
+    plot.margin = margin(t = 10, r = 25, b = 10, l = 10)
+  )
+
+combined <- line_chart / heatmap_chart +
+  plot_layout(heights = c(1, 1.6)) +
+  plot_annotation(
+    caption = "Source: U.S. Bureau of Labor Statistics CPI series"
+  ) &
+  theme(plot.caption = element_text(hjust = 0, size = 8))
+
+combined
+```
+
 ## Supporting table
 
 ```{r}
