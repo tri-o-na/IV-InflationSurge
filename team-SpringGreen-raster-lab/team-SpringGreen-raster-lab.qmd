@@ -246,9 +246,12 @@ summary_2010
 
 ```{r}
 #| label: verify-monthly-summary-structure
+
+# 1. Verify object has dimensions 1440 × 720 and no time dimension. 
 dim(summary_2009)
 dim(summary_2010)
 
+# 2. Check it contains exactly the attributes land, mean_anom, and mean_ice.
 names(st_dimensions(summary_2009))
 names(st_dimensions(summary_2010))
 
@@ -268,6 +271,8 @@ identical(
 
 ```{r}
 #| label: verify-monthly-summary-values
+
+# 3. Verify that the land attribute has no missing values. The mean_ice attribute is missing exactly where land is TRUE and otherwise lies between 0 and 1.
 all(!is.na(summary_2009$land))
 all(!is.na(summary_2010$land))
 
@@ -292,6 +297,8 @@ all(
 
 ```{r}
 #| label: verify-monthly-summary-spatial-properties
+
+# 4. Check that bounding box, spatial resolution, and CRS are unchanged from the corresponding daily data cube.
 all.equal(
   st_bbox(summary_2009),
   st_bbox(dec_2009)
@@ -362,12 +369,14 @@ verify_surface <- function(monthly_summary) {
   ice_cells <- monthly_summary$mean_ice >= 0.15
 
   c(
+    # 1. Check all surface values belong to one of the three classes: "land", "sea ice", or "open ocean". No surface value is missing.
     valid_values = all(
       monthly_summary$surface %in% valid_classes
     ),
     no_missing_surface = all(
       !is.na(monthly_summary$surface)
     ),
+    # 2. Verify every cell with mean_ice >= 0.15 is classified as "sea ice", as is every non-land cell with a missing mean_anom.
     ice_threshold_classified = all(
       monthly_summary$surface[ice_cells] == "sea ice",
       na.rm = TRUE
@@ -378,6 +387,7 @@ verify_surface <- function(monthly_summary) {
       ] ==
         "sea ice"
     ),
+    # 3. Check every "open ocean" cell has a nonmissing mean_anom and mean_ice < 0.15.
     open_ocean_has_anomaly = all(
       !missing_anomaly[open_ocean]
     ),
@@ -414,6 +424,8 @@ dec_summaries
 
 ```{r}
 #| label: verify-combined-summary-dimensions
+
+# 1. Check that dimensions are named x, y, and year and have lengths 1440, 720, and 2, respectively.
 names(st_dimensions(dec_summaries))
 dim(dec_summaries)
 
@@ -427,6 +439,7 @@ identical(
   c(1440L, 720L, 2L)
 )
 
+# 2. Check the st_get_dimension_values() function returns 2009 and 2010 for the year dimension.
 st_get_dimension_values(
   dec_summaries,
   "year"
@@ -435,6 +448,8 @@ st_get_dimension_values(
 
 ```{r}
 #| label: verify-combined-summary-attributes
+
+# 3. Check that it contains exactly the attributes mean_anom and surface.
 names(dec_summaries)
 
 identical(
@@ -445,6 +460,8 @@ identical(
 
 ```{r}
 #| label: verify-combined-summary-spatial-properties
+
+# 4. Verify that it has the same bounding box, spatial resolution, and CRS as both summary_2009 and summary_2010.
 all.equal(
   st_bbox(dec_summaries),
   st_bbox(summary_2009)
