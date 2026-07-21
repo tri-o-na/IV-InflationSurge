@@ -1230,6 +1230,9 @@ binned_map
 # 4. Completing Your Submission
 
 ## 4.1 Reflect on AI Use
+* We used ChatGPT as our team's AI tool. A useful suggestion from the AI was it suggesting different examples of it using the syntax like using st_apply(). Like when prompting about what is NetCDF file and how is it used for in Information Visualisation. 
+* The team still reviewed the output carefully because AI suggestions can be incomplete or incompatible with the final targeted output. The AI suggested to change the data type in order to use coord_equal from sf geometry object, which differs from the guiding path that the lab provided.
+* Overall, the AI greatly assisted our understanding in terms of learning how the R code works and help answer gaps in our understanding. 
 
 
 ## 4.2 Each Member's Role and Contributions
