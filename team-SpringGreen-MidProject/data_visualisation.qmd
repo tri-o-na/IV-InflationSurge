@@ -825,13 +825,22 @@ group_palette <- c(
 )
 
 cpi_group_avg <- cpi_monthly_clean %>%
+  filter(date <= as.Date("2024-06-01")) %>%
   group_by(group, date) %>%
   summarise(
-    avg_pct_change = mean(pct_change_since_jan2020, na.rm = TRUE),
+    avg_pct_change = mean(
+      pct_change_since_jan2020,
+      na.rm = TRUE
+    ),
     .groups = "drop"
   )
 
-ggplot(
+label_data <- cpi_group_avg %>%
+  group_by(group) %>%
+  filter(date == max(date)) %>%
+  ungroup()
+
+trend_line_chart <-ggplot(
   cpi_group_avg,
   aes(
     x = date,
@@ -849,26 +858,50 @@ ggplot(
     alpha = 0.9
   ) +
   geom_text_repel(
-    data = cpi_group_avg %>% group_by(group) %>% filter(date == max(date)),
-    aes(label = group, x = date + 20, y = avg_pct_change),
+    data = label_data,
+    aes(
+      label = group,
+      x = date + 20,
+      y = avg_pct_change
+    ),
+    nudge_x = 65,
+    nudge_y = 10,
     hjust = 0,
     size = 3.5,
     fontface = "bold",
     direction = "y",
+    force = 3,
+    box.padding = 0.6,
+    point.padding = 0.3,
     segment.size = 0.2,
     min.segment.length = 0,
+    max.overlaps = Inf,
     seed = 42,
     show.legend = FALSE
   ) +
   scale_color_manual(values = group_palette) +
   scale_x_date(
-    date_breaks = "6 months",
+    limits = as.Date(
+      c("2020-01-01", "2024-06-30")
+    ),
+    breaks = seq(
+      from = as.Date("2020-06-01"),
+      to = as.Date("2024-06-01"),
+      by = "6 months"
+    ),
     date_labels = "%b %Y",
-    expand = expansion(mult = c(0.02, 0.25))
-  ) +
+    expand = expansion(mult = c(0.02, 0))
+  )  +
   scale_y_continuous(
-    labels = function(x) paste0(x, "%"),
+    breaks = scales::breaks_width(5),
+    labels = scales::label_number(
+      accuracy = 1,
+      suffix = "%"
+    ),
     expand = expansion(mult = c(0.08, 0.12))
+  )  +
+  coord_cartesian(
+    clip = "off"
   ) +
   labs(
     title = "How did average household prices evolve after 2020?",
@@ -886,6 +919,261 @@ ggplot(
     plot.subtitle = element_text(color = "grey30"),
     plot.margin = margin(t = 10, r = 25, b = 10, l = 10)
   )
+
+trend_line_chart
+```
+
+## Faceted dot plot showing items within each category
+
+```{r}
+#| label: faceted-category-dot-plot
+#| fig-width: 14
+#| fig-height: 9
+
+category_dot_data <- cpi_monthly_clean |>
+  filter(date == max(date, na.rm = TRUE)) |>
+  mutate(
+    final_pct = pct_change_since_jan2020,
+    final_label = paste0(round(final_pct, 1), "%"),
+    item = fct_reorder(item, final_pct)
+  )
+
+ggplot(
+  category_dot_data,
+  aes(
+    x = final_pct,
+    y = item,
+    color = group
+  )
+) +
+  geom_vline(
+    xintercept = 0,
+    linewidth = 0.4,
+    color = "grey70"
+  ) +
+  geom_segment(
+    aes(
+      x = 0,
+      xend = final_pct,
+      y = item,
+      yend = item
+    ),
+    linewidth = 1,
+    alpha = 0.65
+  ) +
+  geom_point(
+    size = 4,
+    alpha = 0.95
+  ) +
+  geom_text(
+    aes(
+      label = final_label,
+      x = final_pct + 1.5
+    ),
+    hjust = 0,
+    size = 3.4,
+    color = "grey20",
+    show.legend = FALSE
+  ) +
+  facet_wrap(
+    vars(group_label),
+    scales = "free_y",
+    ncol = 1
+  ) +
+  scale_color_manual(values = group_palette) +
+  scale_x_continuous(
+    breaks = scales::breaks_width(10),
+    labels = scales::label_number(
+      accuracy = 1,
+      suffix = "%"
+    ),
+    expand = expansion(mult = c(0.03, 0.15))
+  ) +
+  labs(
+    title = "Which items drove price increases within each category?",
+    subtitle = "Percentage change from January 2020 to December 2023",
+    x = "Change since January 2020",
+    y = NULL,
+    color = NULL,
+    caption = "Source: U.S. Bureau of Labor Statistics CPI series"
+  ) +
+  coord_cartesian(clip = "off") +
+  theme_minimal(base_size = 12) +
+  theme(
+    legend.position = "none",
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor = element_blank(),
+    strip.text = element_text(
+      face = "bold",
+      hjust = 0
+    ),
+    axis.text.y = element_text(
+      color = "grey20"
+    ),
+    plot.title = element_text(
+      face = "bold"
+    ),
+    plot.subtitle = element_text(
+      color = "grey30"
+    ),
+    plot.margin = margin(
+      t = 10,
+      r = 45,
+      b = 10,
+      l = 10
+    )
+  )
+```
+
+## Separate vertical bar charts displayed side by side
+
+```{r}
+#| label: category-bar-charts-side-by-side
+#| fig-width: 12
+#| fig-height: 6
+
+library(patchwork)
+
+bar_plot_data <- final_values |>
+  mutate(
+    item_wrapped = str_wrap(item, width = 11)
+  )
+
+max_items <- bar_plot_data |>
+  count(group) |>
+  summarise(max_items = max(n)) |>
+  pull(max_items)
+
+make_category_plot <- function(data, selected_group, chart_title) {
+  plot_data <- data |>
+    filter(group == selected_group) |>
+    arrange(desc(final_pct)) |>
+    mutate(
+      x_position = row_number()
+    )
+
+  ggplot(
+    plot_data,
+    aes(
+      x = x_position,
+      y = final_pct,
+      fill = group
+    )
+  ) +
+    geom_hline(
+      yintercept = 0,
+      linewidth = 0.4,
+      color = "grey75"
+    ) +
+    geom_col(
+      width = 0.65,
+      alpha = 0.9,
+      show.legend = FALSE
+    ) +
+    geom_text(
+      aes(label = final_label),
+      vjust = -0.5,
+      size = 3.2,
+      fontface = "bold",
+      color = "grey25"
+    ) +
+    scale_fill_manual(
+      values = group_palette
+    ) +
+    scale_x_continuous(
+      breaks = plot_data$x_position,
+      labels = plot_data$item_wrapped,
+      limits = c(0.5, max_items + 0.5),
+      expand = expansion(mult = 0)
+    ) +
+    scale_y_continuous(
+      breaks = scales::breaks_width(10),
+      labels = scales::label_number(
+        accuracy = 1,
+        suffix = "%"
+      ),
+      expand = expansion(
+        mult = c(0.05, 0.16)
+      )
+    ) +
+    labs(
+      title = chart_title,
+      x = NULL,
+      y = NULL
+    ) +
+    coord_cartesian(
+      clip = "off"
+    ) +
+    theme_minimal(
+      base_size = 11
+    ) +
+    theme(
+      panel.grid.major.x = element_blank(),
+      panel.grid.minor = element_blank(),
+      plot.title = element_text(
+        face = "bold",
+        size = 12,
+        hjust = 0.5
+      ),
+      axis.text.x = element_text(
+        angle = 45,
+        hjust = 1,
+        vjust = 1,
+        color = "grey25"
+      ),
+      axis.text.y = element_text(
+        color = "grey40"
+      ),
+      plot.margin = margin(
+        t = 12,
+        r = 8,
+        b = 8,
+        l = 8
+      )
+    )
+}
+
+food_bar <- make_category_plot(
+  data = bar_plot_data,
+  selected_group = "Essential food",
+  chart_title = "Essential food"
+)
+
+energy_bar <- make_category_plot(
+  data = bar_plot_data,
+  selected_group = "Essential energy and utilities",
+  chart_title = "Energy and utilities"
+)
+
+travel_bar <- make_category_plot(
+  data = bar_plot_data,
+  selected_group = "Vehicle and travel costs",
+  chart_title = "Vehicle and travel"
+)
+
+combined_bar_chart <- (
+  food_bar | energy_bar | travel_bar
+) +
+  plot_annotation(
+    title = "Which household prices rose fastest after 2020?",
+    subtitle = "Percentage change from January 2020 to December 2023",
+    caption = "Source: U.S. Bureau of Labor Statistics CPI series",
+    theme = theme(
+      plot.title = element_text(
+        face = "bold",
+        size = 16
+      ),
+      plot.subtitle = element_text(
+        color = "grey30"
+      ),
+      plot.caption = element_text(
+        color = "grey40",
+        hjust = 0
+      )
+    )
+  )
+
+combined_bar_chart
 ```
 
 ## Combined graph (lollipop and line)
