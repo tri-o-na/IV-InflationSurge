@@ -86,7 +86,6 @@ group_palette <- c(
 ```
 
 ## Preview final values
-
 ```{r}
 #| label: preview-final-values
 
@@ -95,8 +94,8 @@ final_values |>
   arrange(group, desc(final_pct))
 ```
 
-## Main draft chart: faceted lollipop chart
-
+## Faceted lollipop chart
+We wanted to show the percentage change of each item while categorizing them to compare the increasing prices per item and between each category as well.
 ```{r}
 group_palette <- c(
   "Essential food" = "#6C8F6B",
@@ -170,7 +169,8 @@ ggplot(
   )
 ```
 
-## Alternative draft chart: monthly trend lines
+## Monthly trend lines
+To show the trend overtime, we did a line chart of the percentage change of each item overtime while having each line item seperated by their categories.
 ```{r}
 #| label: monthly-trend-lines
 #| fig-width: 11
@@ -234,7 +234,8 @@ ggplot(
   )
 ```
 
-## Alternative draft chart: faceted horizontal bar chart
+## Faceted horizontal bar chart
+We wanted to show a clearer distinction to compare the percentage change values for each item while seperating the items by category so a bar chart was plotted.
 
 ```{r}
 #| label: faceted-horizontal-bar
@@ -288,7 +289,8 @@ ggplot(
   )
 ```
 
-## Alternative draft chart: all-items ranked dot plot
+## All-items ranked dot plot
+To show each individual item ranked by their percentage change amount, we did a ranked dot plot graph of all items in the dataset and their dots are coloured by their categories
 
 ```{r}
 #| label: ranked-dot-plot
@@ -341,8 +343,8 @@ ggplot(
   )
 ```
 
-## Alternative draft chart: Monthly Heatmap
-
+## Monthly Heatmap
+We wanted to show the change of each item over time so we plotted a heatmap of the percentage change of each item and seperated by their categories.
 ```{r}
 #| label: monthly-heatmap
 #| fig-width: 11
@@ -394,75 +396,8 @@ ggplot(
   )
 ```
 
-## Alternative draft chart: Slope chart using rebased index
-
-```{r}
-#| label: slope-chart
-#| fig-width: 10
-#| fig-height: 7
-
-slope_data <- cpi_monthly_clean |>
-  filter(date %in% c(min(date), max(date))) |>
-  mutate(
-    period = if_else(date == min(date), "Jan 2020", "Dec 2023"),
-    period = factor(period, levels = c("Jan 2020", "Dec 2023")),
-    rebased_index = 100 + pct_change_since_jan2020
-  )
-
-slope_labels <- slope_data |>
-  filter(period == "Dec 2023") |>
-  mutate(
-    end_label = paste0(item, " (", round(rebased_index, 1), ")")
-  )
-
-ggplot(
-  slope_data,
-  aes(
-    x = period,
-    y = rebased_index,
-    group = item,
-    color = group
-  )
-) +
-  geom_line(linewidth = 0.9, alpha = 0.85) +
-  geom_point(size = 2.8) +
-  geom_text(
-    data = slope_labels,
-    aes(label = end_label),
-    hjust = -0.05,
-    size = 3,
-    show.legend = FALSE
-  ) +
-  facet_wrap(
-    vars(group_label),
-    ncol = 1
-  ) +
-  scale_color_manual(values = group_palette) +
-  scale_x_discrete(
-    limits = c("Jan 2020", "Dec 2023"),
-    expand = expansion(mult = c(0.08, 0.45))
-  ) +
-  labs(
-    title = "Every item starts at the same indexed baseline",
-    subtitle = "January 2020 = 100; December 2023 shows the ending indexed value",
-    x = NULL,
-    y = "Rebased index",
-    color = NULL,
-    caption = "Source: U.S. Bureau of Labor Statistics CPI series"
-  ) +
-  coord_cartesian(clip = "off") +
-  theme_minimal(base_size = 12) +
-  theme(
-    legend.position = "none",
-    panel.grid.minor = element_blank(),
-    strip.text = element_text(face = "bold", hjust = 0),
-    plot.title = element_text(face = "bold"),
-    plot.subtitle = element_text(color = "grey30"),
-    plot.margin = margin(10, 140, 10, 10)
-  )
-```
-
-## Alternative line chart showing trend
+## Line chart showing trend of average change per category
+To show the monthly trend of increase/decrease per category of items, we decided to plot a labelled line chart of the average percentage change against time with each line representing a category of items as defined previously.
 ```{r}
 #| fig-width: 14
 #| fig-height: 7
@@ -573,110 +508,8 @@ trend_line_chart <-ggplot(
 trend_line_chart
 ```
 
-## Faceted dot plot showing items within each category
-
-```{r}
-#| label: faceted-category-dot-plot
-#| fig-width: 14
-#| fig-height: 9
-
-category_dot_data <- cpi_monthly_clean |>
-  filter(date == max(date, na.rm = TRUE)) |>
-  mutate(
-    final_pct = pct_change_since_jan2020,
-    final_label = paste0(round(final_pct, 1), "%"),
-    item = fct_reorder(item, final_pct)
-  )
-
-ggplot(
-  category_dot_data,
-  aes(
-    x = final_pct,
-    y = item,
-    color = group
-  )
-) +
-  geom_vline(
-    xintercept = 0,
-    linewidth = 0.4,
-    color = "grey70"
-  ) +
-  geom_segment(
-    aes(
-      x = 0,
-      xend = final_pct,
-      y = item,
-      yend = item
-    ),
-    linewidth = 1,
-    alpha = 0.65
-  ) +
-  geom_point(
-    size = 4,
-    alpha = 0.95
-  ) +
-  geom_text(
-    aes(
-      label = final_label,
-      x = final_pct + 1.5
-    ),
-    hjust = 0,
-    size = 3.4,
-    color = "grey20",
-    show.legend = FALSE
-  ) +
-  facet_wrap(
-    vars(group_label),
-    scales = "free_y",
-    ncol = 1
-  ) +
-  scale_color_manual(values = group_palette) +
-  scale_x_continuous(
-    breaks = scales::breaks_width(10),
-    labels = scales::label_number(
-      accuracy = 1,
-      suffix = "%"
-    ),
-    expand = expansion(mult = c(0.03, 0.15))
-  ) +
-  labs(
-    title = "Which items drove price increases within each category?",
-    subtitle = "Percentage change from January 2020 to December 2023",
-    x = "Change since January 2020",
-    y = NULL,
-    color = NULL,
-    caption = "Source: U.S. Bureau of Labor Statistics CPI series"
-  ) +
-  coord_cartesian(clip = "off") +
-  theme_minimal(base_size = 12) +
-  theme(
-    legend.position = "none",
-    panel.grid.major.y = element_blank(),
-    panel.grid.minor = element_blank(),
-    strip.text = element_text(
-      face = "bold",
-      hjust = 0
-    ),
-    axis.text.y = element_text(
-      color = "grey20"
-    ),
-    plot.title = element_text(
-      face = "bold"
-    ),
-    plot.subtitle = element_text(
-      color = "grey30"
-    ),
-    plot.margin = margin(
-      t = 10,
-      r = 45,
-      b = 10,
-      l = 10
-    )
-  )
-```
-
 ## Separate vertical bar charts displayed side by side
-
+From the main chart, we wanted to show the comparison of percentage change pf each item within each category so seperate bar graphs were plotted in different panels, with one for each category of items.
 ```{r}
 #| label: category-bar-charts-side-by-side
 #| fig-width: 12
@@ -826,16 +659,5 @@ combined_bar_chart <- (
 combined_bar_chart
 ```
 
-## Supporting table
-
-```{r}
-final_values |>
-  arrange(group, desc(final_pct)) |>
-  select(
-    group,
-    item,
-    series_type,
-    final_pct
-  ) |>
-  mutate(final_pct = paste0(round(final_pct, 1), "%"))
-```
+## Chosen graphs: Line chart of overall trend of categories and bar charts of each category showing changes of all items within
+We have decided to choose the main chart to show the average percentage change overtime using a line chart with each line repersenting one category's value of the average percentage change for the items within the category. To also show the specific items within the category that influenced the average change, a seperate 3-panel graph of bar charts (one per category) was created, showing the percentage change of each item within each category. Therefore, this allowed viewers to compare the changes overtime between each category of items and at the same time, identify the specific items which causes the inflation of change in prices within the category.
