@@ -1,0 +1,992 @@
+---
+title: "Week 13: Project Submission"
+author: "Group SpringGreen: Jabier, Matthew, Triona, Habib, Danial"
+format: html
+engine: knitr
+html:
+  toc: true
+  number-sections: true
+---
+
+# Data Source
+
+This document imports U.S Bureau Of Labor Excel series files from `data/raw`, reshapes the monthly values, assigns each item to a designated group, and rebases every retained series to January 2020. Afterwhich, the cleaned data is then used to showcase different visualisations. The link to the data source can be found in `data/Data Source.txt`.
+
+
+# Initial Design brief
+
+This redesign is intended for general readers of the original Pew Research article. The goal is to help readers compare how selected household prices changed relative to their January 2020 level, rather than showing which items cost households the most overall.
+
+Main revisions: a lollipop chart groups items into essential food, essential energy and utilities, and vehicle and travel costs. A shared 0% baseline makes the starting point clear, while ranked items and direct percentage labels support quick comparison. Using different color per group and light annotations to highlight the different differences.
+
+# Planned design direction
+
+The redesign will move away from the original single ranked bar chart and use a lollipop chart instead. Each item will begin at a shared 0% baseline, representing its January 2020 value, and the dot will show its percentage change by December 2023. This makes the comparison fair across both BLS average price series and CPI index series, because the chart compares relative change rather than raw dollars or index points.
+
+The chart will be divided into three visually distinct groups: essential food, essential energy and utilities, and vehicle and travel costs. Items will be ranked within each group to keep the poster readable, with direct item labels and percentage labels replacing a bulky legend. Different colors will be used to distinguish the groups, while a few short annotations will call attention to standout items such as fuel, vehicles, or eggs. 
+
+## 1. Setup
+
+### 1.1 Load packages
+
+```{r}
+#| label: setup
+library(tidyverse)
+library(readxl)
+library(ggrepel)
+library(patchwork)
+```
+
+### 1.2 Locate raw files
+
+Raw uncleaned excel files will be under `data/raw`. The cleaned outputs will be saved in `data/processed`.
+
+```{r}
+#| label: locate-raw-files
+raw_dir <- "data/raw"
+processed_dir <- "data/processed"
+
+if (!dir.exists(processed_dir)) {
+  dir.create(processed_dir, recursive = TRUE)
+}
+
+raw_files <- list.files(
+  raw_dir,
+  pattern = "\\.xlsx$",
+  full.names = TRUE
+)
+
+if (length(raw_files) == 0) {
+  stop("No .xlsx files found in data/raw.")
+}
+
+tibble(source_file = basename(raw_files))
+```
+
+* This confirms that the raw Excel files are available before the cleaning pipeline begins.
+
+## 2. Import BLS Data
+
+### 2.1 Read file metadata
+
+Each Excel file contains metadata above the monthly table that identifies the item, series type, series ID, area, base period, and available years.
+
+```{r}
+#| label: read-bls-metadata
+get_meta_value <- function(preview, label) {
+  row_id <- which(preview[[1]] == label)
+
+  if (length(row_id) == 0) {
+    return(NA_character_)
+  }
+
+  as.character(preview[[2]][row_id[1]])
+}
+
+read_bls_metadata <- function(path) {
+  preview <- read_excel(
+    path,
+    range = "A1:M25",
+    col_names = FALSE,
+    .name_repair = "minimal"
+  )
+
+  file_type_title <- as.character(preview[[1]][1])
+
+  series_type <- case_when(
+    str_detect(file_type_title, "Average Price Data") ~ "Average price",
+    str_detect(file_type_title, "CPI-U") ~ "CPI index",
+    TRUE ~ "Unknown"
+  )
+
+  tibble(
+    source_file = basename(path),
+    path = path,
+    file_type_title = file_type_title,
+    series_type = series_type,
+    series_id = get_meta_value(preview, "Series Id:"),
+    series_title = get_meta_value(preview, "Series Title:"),
+    area = get_meta_value(preview, "Area:"),
+    item_raw = get_meta_value(preview, "Item:"),
+    base_period = get_meta_value(preview, "Base Period:"),
+    years_available = get_meta_value(preview, "Years:"),
+    table_start_row = if_else(series_type == "Average price", 10L, 12L)
+  )
+}
+
+series_metadata <- map_dfr(raw_files, read_bls_metadata)
+
+series_metadata |>
+  select(source_file, series_id, series_type, item_raw, years_available) |>
+  arrange(series_type, item_raw)
+```
+
+* This metadata preview checks that each file is treated as one Consumer Pricing Index (CPI) item before the monthly values are merged.
+
+### 2.2 Verify metadata
+
+```{r}
+#| label: check-metadata
+metadata_issues <- series_metadata |>
+  filter(
+    is.na(series_id) |
+      is.na(item_raw) |
+      series_type == "Unknown"
+  )
+
+metadata_issues
+
+if (nrow(metadata_issues) > 0) {
+  stop("Some files have missing metadata. Check the metadata_issues table above.")
+}
+```
+
+* Since there are 0 rows, there are no file with missing or unrecognised metadata.
+* This prevents incorrectly labelled series without proper metadata from entering the cleaned dataset.
+
+### 2.3 Import monthly values
+
+The BLS files store months in a wide format. Hence, the following reshapes the monthly columns into a long format and combines all series into one table.
+
+```{r}
+#| label: import-monthly-values
+read_bls_values <- function(path, table_start_row) {
+  read_excel(
+    path,
+    skip = table_start_row - 1,
+    .name_repair = "minimal"
+  ) |>
+    rename(year = Year) |>
+    pivot_longer(
+      cols = any_of(month.abb),
+      names_to = "month",
+      values_to = "raw_value"
+    ) |>
+    mutate(
+      month_num = match(month, month.abb),
+      year = as.integer(year),
+      raw_value = as.numeric(raw_value),
+      date = as.Date(sprintf("%s-%02d-01", year, month_num))
+    ) |>
+    filter(!is.na(year), !is.na(month_num)) |>
+    select(date, year, month, month_num, raw_value)
+}
+
+cpi_monthly_raw <- series_metadata |>
+  mutate(data = map2(path, table_start_row, read_bls_values)) |>
+  select(-path, -table_start_row) |>
+  unnest(data) |>
+  distinct(series_id, date, .keep_all = TRUE)
+
+cpi_monthly_raw |>
+  count(series_type, item_raw, name = "rows_imported") |>
+  arrange(series_type, item_raw)
+```
+
+* The imported table contains one row per item-month, with the original series metadata attached to each monthly value.
+
+## 3. Prepare Item Labels
+
+### 3.1 Clean item names and assigning groups
+
+```{r}
+#| label: clean-item-names
+cpi_monthly_named <- cpi_monthly_raw |>
+  mutate(
+    item = case_when(
+      item_raw == "Bacon, sliced, per lb. (453.6 gm)" ~ "Bacon",
+      item_raw == "Bananas, per lb. (453.6 gm)" ~ "Bananas",
+      item_raw == "Bread, white, pan, per lb. (453.6 gm)" ~ "White bread",
+      item_raw == "Chicken, fresh, whole, per lb. (453.6 gm)" ~ "Whole chicken",
+      item_raw == "Coffee, 100%, ground roast, all sizes, per lb. (453.6 gm)" ~ "Ground coffee",
+      item_raw == "Eggs, grade A, large, per doz." ~ "Eggs",
+      item_raw == "Flour, white, all purpose, per lb. (453.6 gm)" ~ "Flour",
+      item_raw == "Milk, fresh, whole, fortified, per gal. (3.8 lit)" ~ "Whole milk",
+      item_raw == "Oranges, Navel, per lb. (453.6 gm)" ~ "Navel oranges",
+      item_raw == "Rice, white, long grain, uncooked, per lb. (453.6 gm)" ~ "White rice",
+      item_raw == "Tomatoes, field grown, per lb. (453.6 gm)" ~ "Tomatoes",
+      item_raw == "Electricity per KWH" ~ "Electricity",
+      item_raw == "Fuel oil #2 per gallon (3.785 liters)" ~ "Fuel oil",
+      item_raw == "Gasoline, all types, per gallon/3.785 liters" ~ "Gasoline (all types)",
+      item_raw == "Gasoline, unleaded regular, per gallon/3.785 liters" ~ "Regular gasoline",
+      item_raw == "Used cars and trucks" ~ "Used cars and trucks",
+      item_raw == "Leased cars and trucks" ~ "Leased cars and trucks",
+      item_raw == "New cars" ~ "New cars",
+      item_raw == "New trucks" ~ "New trucks",
+      item_raw == "Other lodging away from home including hotels and motels" ~ "Lodging away from home",
+      TRUE ~ item_raw
+    ),
+    group = case_when(
+      item %in% c(
+        "Bacon", "Bananas", "White bread", "Whole chicken", "Ground coffee",
+        "Eggs", "Flour", "Whole milk", "Navel oranges", "White rice", "Tomatoes"
+      ) ~ "Essential food",
+      item %in% c(
+        "Electricity", "Fuel oil", "Gasoline (all types)", "Regular gasoline"
+      ) ~ "Essential energy and utilities",
+      item %in% c(
+        "Used cars and trucks", "Leased cars and trucks", "New cars",
+        "New trucks", "Lodging away from home"
+      ) ~ "Vehicle and travel costs",
+      TRUE ~ "Unassigned"
+    )
+  )
+
+cpi_monthly_named |>
+  distinct(series_id, item_raw, item, group, series_type) |>
+  arrange(group, item)
+```
+
+### 3.2 Checking unassigned items
+
+```{r}
+#| label: check-unassigned-items
+cpi_monthly_named |>
+  filter(group == "Unassigned") |>
+  distinct(series_id, item_raw, item, group)
+```
+
+* Since these has 0 rows, this confirms that there are no unassigned items.
+
+## 4. Filter and Audit Series
+
+### 4.1 Filtering out columns with Missing Data
+
+```{r}
+#| label: filter-redesign-period
+start_date <- as.Date("2020-01-01")
+end_date <- as.Date("2023-12-01")
+required_dates <- seq(start_date, end_date, by = "month")
+required_n_months <- length(required_dates)
+
+cpi_2020_2023 <- cpi_monthly_named |>
+  filter(date %in% required_dates)
+
+series_completeness <- cpi_2020_2023 |>
+  group_by(series_id, item, group, series_type) |>
+  summarise(
+    months_available = n_distinct(date[!is.na(raw_value)]),
+    missing_months = required_n_months - months_available,
+    .groups = "drop"
+  ) |>
+  mutate(
+    is_complete = months_available == required_n_months,
+    omit_reason = if_else(is_complete, NA_character_, "Missing month(s) in 2020-2023")
+  )
+
+series_completeness |>
+  arrange(is_complete, group, item)
+```
+
+* Our redesign period uses monthly data from January 2020 to December 2023, technically 48 months.
+* This table records how many months are available for each item and flags incomplete series for removal.
+* If a item has less than 48 months, the item will be flagged for removal to keep comparisons fair.
+
+### 4.2 Keeping only complete series
+
+```{r}
+#| label: keep-complete-series
+complete_series <- series_completeness |>
+  filter(is_complete) |>
+  pull(series_id)
+
+cpi_2020_2023_complete <- cpi_2020_2023 |>
+  filter(series_id %in% complete_series) |>
+  arrange(item, series_id, date) |>
+  distinct(item, date, .keep_all = TRUE)
+
+cpi_2020_2023_complete |>
+  distinct(series_id, item, group, series_type) |>
+  count(group, name = "items_retained") |>
+  arrange(group)
+```
+
+* Incomplete series are removed to keep comparisons fair. Duplicate simplified items are also removed so each retained item has one series.
+
+## 5. Rebase Values
+
+### 5.1 Rebase to January 2020
+
+```{r}
+#| label: rebase-jan2020
+baseline_values <- cpi_2020_2023_complete |>
+  filter(date == start_date) |>
+  select(series_id, baseline_value = raw_value)
+
+cpi_monthly_clean <- cpi_2020_2023_complete |>
+  left_join(baseline_values, by = "series_id") |>
+  mutate(
+    pct_change_since_jan2020 = ((raw_value - baseline_value) / baseline_value) * 100
+  ) |>
+  arrange(group, item, date)
+```
+
+* Food and energy files use average prices, while vehicle and lodging files use CPI index values. Since these raw values are not directly comparable, each series is rebased to its own January 2020 value and expressed as percentage change.
+
+## 6. Preview Cleaned Data
+
+### 6.1 Retained items
+
+```{r}
+#| label: preview-retained-items
+cpi_monthly_clean |>
+  distinct(series_id, item, group, series_type) |>
+  arrange(group, item)
+```
+
+* This table confirms that each retained item has a clear label, group, and source series type.
+
+### 6.2 Checking monthly row counts
+
+```{r}
+#| label: preview-month-counts
+cpi_monthly_clean |>
+  count(group, item, series_type, name = "months_available") |>
+  arrange(group, item)
+```
+
+* This confirms that each retained item should have 48 monthly rows, covering January 2020 to December 2023.
+
+### 6.3 Group counts
+
+```{r}
+#| label: preview-group-counts
+cpi_monthly_clean |>
+  count(group, name = "monthly_rows") |>
+  mutate(items = monthly_rows / required_n_months)
+```
+
+* The group summary presents how many retained items are available in each redesign group.
+
+## 7. Validation Checks For Export
+
+### 7.1 Checking group assignment
+
+```{r}
+#| label: validate-unassigned
+cpi_monthly_clean |>
+  filter(group == "Unassigned") |>
+  distinct(series_id, item_raw, item, group)
+```
+
+* This return 0 rows, confirming that there are no unassigned item.
+
+### 7.2 Checking monthly completeness
+
+```{r}
+#| label: validate-month-counts
+cpi_monthly_clean |>
+  count(series_id, item, name = "months_available") |>
+  filter(months_available != required_n_months)
+```
+
+* This confirms that every item has 48 months worth of data.
+
+### 7.3 Checking January 2020 baseline
+
+```{r}
+#| label: validate-baseline
+cpi_monthly_clean |>
+  filter(date == start_date) |>
+  summarise(
+    min_pct_change = min(pct_change_since_jan2020, na.rm = TRUE),
+    max_pct_change = max(pct_change_since_jan2020, na.rm = TRUE)
+  )
+```
+
+* Both the minimum and maximum January 2020 percentage changes return 0, confirming that the rebasing works as intended.
+
+## 8. Export Cleaned Data
+
+```{r}
+#| label: export-clean-data
+write_csv(cpi_monthly_clean, file.path(processed_dir, "cpi_monthly_clean.csv"))
+write_csv(series_completeness, file.path(processed_dir, "cpi_series_audit.csv"))
+```
+
+* This step outputs the `cpi_monthly_clean.csv` and `cpi_series_audit.csv` files under `data/processed`.
+* The `cpi_monthly_clean.csv` file exports the cleaned data. 
+* The `cpi_series_audit.csv` file documents the filtering decisions made during cleaning.
+
+# Exploration Of Different Charts
+
+Below drafts the different possible redesigned CPI charts after the cleaned monthly dataset has been created. The main chart follows the planned redesign direction: a faceted lollipop chart comparing percentage change since January 2020 across three groups.
+
+The chart uses percentage change, not raw prices or index values, because the source files mix BLS average price series and CPI index series.
+
+## Read cleaned CPI data
+
+```{r}
+#| label: read-cleaned-data
+
+cpi_monthly_clean <- read_csv(
+  "data/processed/cpi_monthly_clean.csv",
+  show_col_types = FALSE
+) |>
+  mutate(
+    date = as.Date(date),
+    group = factor(
+      group,
+      levels = c(
+        "Essential food",
+        "Essential energy and utilities",
+        "Vehicle and travel costs"
+      )
+    ),
+    group_label = case_when(
+      group == "Essential food" ~ "Essential food (Average Price)",
+      group == "Essential energy and utilities" ~ "Essential energy and utilities (Average Price)",
+      group == "Vehicle and travel costs" ~ "Vehicle and travel costs (CPI)"
+    ),
+    group_label = factor(
+      group_label,
+      levels = c(
+        "Essential food (Average Price)",
+        "Essential energy and utilities (Average Price)",
+        "Vehicle and travel costs (CPI)"
+      )
+    )
+  )
+
+cpi_monthly_clean
+```
+
+## Prepare December 2023 final percentage change values for lollipop chart
+
+```{r}
+#| label: prepare-chart-data
+
+final_month <- max(cpi_monthly_clean$date, na.rm = TRUE)
+
+final_values <- cpi_monthly_clean |>
+  filter(date == final_month) |>
+  mutate(
+    final_pct = pct_change_since_jan2020,
+    final_label = paste0(round(final_pct, 1), "%")
+  ) |>
+  arrange(group, desc(final_pct))
+
+cpi_monthly_clean <- cpi_monthly_clean |>
+  left_join(
+    final_values |>
+      select(item, final_pct),
+    by = "item"
+  )
+
+final_values |>
+  select(group, item, final_pct) |>
+  arrange(group, desc(final_pct))
+```
+
+## Faceted lollipop chart
+We wanted to show the percentage change of each item while categorizing them to compare the increasing prices per item and between each category as well.
+```{r}
+#| label: setting-group-palette
+
+group_palette <- c(
+  "Essential energy and utilities" = "#e07a5f",
+  "Essential food"                 = "#3d405b",
+  "Vehicle and travel costs"       = "#81b29a"
+)
+```
+
+```{r}
+#| label: faceted-lollipop
+#| fig-width: 10
+#| fig-height: 7
+
+ggplot(
+  final_values,
+  aes(
+    x = final_pct,
+    y = fct_reorder(item, final_pct),
+    color = group
+  )
+) +
+  geom_vline(
+    xintercept = 0,
+    linewidth = 0.4,
+    color = "grey70"
+  ) +
+  geom_segment(
+    aes(
+      x = 0,
+      xend = final_pct,
+      yend = fct_reorder(item, final_pct)
+    ),
+    linewidth = 1.2
+  ) +
+  geom_point(size = 3.8) +
+  geom_text(
+    aes(
+      label = final_label,
+      x = final_pct + 2
+    ),
+    hjust = 0,
+    size = 3.5,
+    color = "grey20"
+  ) +
+  facet_wrap(
+    vars(group_label),
+    scales = "free_y",
+    ncol = 1
+  ) +
+  scale_color_manual(values = group_palette) +
+  scale_x_continuous(
+    labels = function(x) paste0(x, "%"),
+    expand = expansion(mult = c(0.02, 0.18))
+  ) +
+  labs(
+    title = "Which household prices rose fastest after 2020?",
+    subtitle = "Percentage change from January 2020 to December 2023",
+    x = "Change since January 2020",
+    y = NULL,
+    color = NULL,
+    caption = "Source: U.S. Bureau of Labor Statistics CPI series"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    legend.position = "none",
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor = element_blank(),
+    strip.text = element_text(face = "bold", hjust = 0),
+    plot.title = element_text(face = "bold"),
+    plot.subtitle = element_text(color = "grey30")
+  )
+```
+
+## Monthly trend lines
+To show the trend overtime, we did a line chart of the percentage change of each item overtime while having each line item seperated by their categories.
+```{r}
+#| label: monthly-trend-lines
+#| fig-width: 11
+#| fig-height: 7
+
+label_points <- cpi_monthly_clean |>
+  filter(date == final_month)
+
+ggplot(
+  cpi_monthly_clean,
+  aes(
+    x = date,
+    y = pct_change_since_jan2020,
+    group = item,
+    color = group
+  )
+) +
+  geom_hline(
+    yintercept = 0,
+    linewidth = 0.4,
+    color = "grey75"
+  ) +
+  geom_line(linewidth = 0.8, alpha = 0.85) +
+  geom_text(
+    data = label_points,
+    aes(label = item),
+    hjust = -0.05,
+    size = 2.8,
+    show.legend = FALSE
+  ) +
+  facet_wrap(
+    vars(group_label),
+    ncol = 1
+  ) +
+  scale_color_manual(values = group_palette) +
+  scale_y_continuous(
+    labels = function(x) paste0(x, "%")
+  ) +
+  scale_x_date(
+    date_breaks = "1 year",
+    date_labels = "%Y",
+    expand = expansion(mult = c(0.02, 0.18))
+  ) +
+  labs(
+    title = "Price changes did not rise at the same pace",
+    subtitle = "Monthly percentage change since January 2020",
+    x = NULL,
+    y = "Change since January 2020",
+    color = NULL,
+    caption = "Source: U.S. Bureau of Labor Statistics CPI series"
+  ) +
+  coord_cartesian(clip = "off") +
+  theme_minimal(base_size = 12) +
+  theme(
+    legend.position = "none",
+    panel.grid.minor = element_blank(),
+    strip.text = element_text(face = "bold", hjust = 0),
+    plot.title = element_text(face = "bold"),
+    plot.subtitle = element_text(color = "grey30"),
+    plot.margin = margin(10, 90, 10, 10)
+  )
+```
+
+## Faceted horizontal bar chart
+We wanted to show a clearer distinction to compare the percentage change values for each item while seperating the items by category so a faceted horizontal bar chart was plotted.
+
+```{r}
+#| label: faceted-horizontal-bar
+#| fig-width: 10
+#| fig-height: 7
+
+ggplot(
+  final_values,
+  aes(
+    x = final_pct,
+    y = fct_reorder(item, final_pct),
+    fill = group
+  )
+) +
+  geom_col(width = 0.65) +
+  geom_text(
+    aes(
+      label = final_label,
+      x = final_pct + 2
+    ),
+    hjust = 0,
+    size = 3.5,
+    color = "grey20"
+  ) +
+  facet_wrap(
+    vars(group_label),
+    scales = "free_y",
+    ncol = 1
+  ) +
+  scale_fill_manual(values = group_palette) +
+  scale_x_continuous(
+    labels = function(x) paste0(x, "%"),
+    expand = expansion(mult = c(0.02, 0.18))
+  ) +
+  labs(
+    title = "Price changes were uneven across household items",
+    subtitle = "Percentage change from January 2020 to December 2023",
+    x = "Change since January 2020",
+    y = NULL,
+    fill = NULL,
+    caption = "Source: U.S. Bureau of Labor Statistics CPI series"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    legend.position = "none",
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor = element_blank(),
+    strip.text = element_text(face = "bold", hjust = 0),
+    plot.title = element_text(face = "bold"),
+    plot.subtitle = element_text(color = "grey30")
+  )
+```
+
+## All-items ranked dot plot
+To show each individual item ranked by their percentage change amount, we attempt to do a ranked dot plot graph of all items in the dataset and their dots are coloured by their categories.
+
+```{r}
+#| label: ranked-dot-plot
+#| fig-width: 9
+#| fig-height: 6
+
+ggplot(
+  final_values,
+  aes(
+    x = final_pct,
+    y = fct_reorder(item, final_pct),
+    color = group
+  )
+) +
+  geom_vline(
+    xintercept = 0,
+    linewidth = 0.4,
+    color = "grey70"
+  ) +
+  geom_point(size = 4) +
+  geom_text(
+    aes(
+      label = final_label,
+      x = final_pct + 2
+    ),
+    hjust = 0,
+    size = 3.4,
+    color = "grey20"
+  ) +
+  scale_color_manual(values = group_palette) +
+  scale_x_continuous(
+    labels = function(x) paste0(x, "%"),
+    expand = expansion(mult = c(0.02, 0.18))
+  ) +
+  labs(
+    title = "Some prices rose much faster than others",
+    subtitle = "Ranked by percentage change from January 2020 to December 2023",
+    x = "Change since January 2020",
+    y = NULL,
+    color = NULL,
+    caption = "Source: U.S. Bureau of Labor Statistics CPI series"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor = element_blank(),
+    legend.position = "bottom",
+    plot.title = element_text(face = "bold"),
+    plot.subtitle = element_text(color = "grey30")
+  )
+```
+
+## Line chart showing trend of average change per category
+To show the monthly trend of increase/decrease per category of items, we decided to plot a labelled line chart of the average percentage change against time with each line representing a category of items as defined previously.
+```{r}
+#| label: average-line-plot
+#| fig-width: 14
+#| fig-height: 7
+
+cpi_group_avg <- cpi_monthly_clean %>%
+  filter(date <= as.Date("2024-06-01")) %>%
+  group_by(group, date) %>%
+  summarise(
+    avg_pct_change = mean(
+      pct_change_since_jan2020,
+      na.rm = TRUE
+    ),
+    .groups = "drop"
+  )
+
+label_data <- cpi_group_avg %>%
+  group_by(group) %>%
+  filter(date == max(date)) %>%
+  ungroup()
+
+trend_line_chart <-ggplot(
+  cpi_group_avg,
+  aes(
+    x = date,
+    y = avg_pct_change,
+    color = group
+  )
+) +
+  geom_hline(
+    yintercept = 0,
+    linewidth = 0.4,
+    color = "grey70"
+  ) +
+  geom_line(
+    linewidth = 1.1,
+    alpha = 0.9
+  ) +
+  geom_text_repel(
+    data = label_data,
+    aes(
+      label = group,
+      x = date + 20,
+      y = avg_pct_change
+    ),
+    nudge_x = 65,
+    nudge_y = 10,
+    hjust = 0,
+    size = 3.5,
+    fontface = "bold",
+    direction = "y",
+    force = 3,
+    box.padding = 0.6,
+    point.padding = 0.3,
+    segment.size = 0.2,
+    min.segment.length = 0,
+    max.overlaps = Inf,
+    seed = 42,
+    show.legend = FALSE
+  ) +
+  scale_color_manual(values = group_palette) +
+  scale_x_date(
+    limits = as.Date(
+      c("2020-01-01", "2024-06-30")
+    ),
+    breaks = seq(
+      from = as.Date("2020-06-01"),
+      to = as.Date("2024-06-01"),
+      by = "6 months"
+    ),
+    date_labels = "%b %Y",
+    expand = expansion(mult = c(0.02, 0))
+  )  +
+  scale_y_continuous(
+    breaks = scales::breaks_width(5),
+    labels = scales::label_number(
+      accuracy = 1,
+      suffix = "%"
+    ),
+    expand = expansion(mult = c(0.08, 0.12))
+  )  +
+  coord_cartesian(
+    clip = "off"
+  ) +
+  labs(
+    title = "How did average household prices evolve after 2020?",
+    subtitle = "Average percentage change from January 2020, by category",
+    x = NULL,
+    y = "Change since January 2020",
+    color = NULL,
+    caption = "Source: U.S. Bureau of Labor Statistics CPI series"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    legend.position = "none",
+    panel.grid.minor = element_blank(),
+    plot.title = element_text(face = "bold"),
+    plot.subtitle = element_text(color = "grey30"),
+    plot.margin = margin(t = 10, r = 25, b = 10, l = 10)
+  )
+
+trend_line_chart
+```
+
+## Individual vertical bar charts displayed side by side for each cateogry
+From the main chart, we wanted to show the comparison of percentage change of each item within each category so seperate bar graphs were plotted in different panels, with one for each category of items.
+```{r}
+#| label: category-bar-charts-side-by-side
+#| fig-width: 12
+#| fig-height: 6
+
+
+bar_plot_data <- final_values |>
+  mutate(
+    item_wrapped = str_wrap(item, width = 11)
+  )
+
+max_items <- bar_plot_data |>
+  count(group) |>
+  summarise(max_items = max(n)) |>
+  pull(max_items)
+
+make_category_plot <- function(data, selected_group, chart_title) {
+  plot_data <- data |>
+    filter(group == selected_group) |>
+    arrange(desc(final_pct)) |>
+    mutate(
+      x_position = row_number()
+    )
+
+  ggplot(
+    plot_data,
+    aes(
+      x = x_position,
+      y = final_pct,
+      fill = group
+    )
+  ) +
+    geom_hline(
+      yintercept = 0,
+      linewidth = 0.4,
+      color = "grey75"
+    ) +
+    geom_col(
+      width = 0.65,
+      alpha = 0.9,
+      show.legend = FALSE
+    ) +
+    geom_text(
+      aes(label = final_label),
+      vjust = -0.5,
+      size = 3.2,
+      fontface = "bold",
+      color = "grey25"
+    ) +
+    scale_fill_manual(
+      values = group_palette
+    ) +
+    scale_x_continuous(
+      breaks = plot_data$x_position,
+      labels = plot_data$item_wrapped,
+      limits = c(0.5, max_items + 0.5),
+      expand = expansion(mult = 0)
+    ) +
+    scale_y_continuous(
+      breaks = scales::breaks_width(10),
+      labels = scales::label_number(
+        accuracy = 1,
+        suffix = "%"
+      ),
+      expand = expansion(
+        mult = c(0.05, 0.16)
+      )
+    ) +
+    labs(
+      title = chart_title,
+      x = NULL,
+      y = NULL
+    ) +
+    coord_cartesian(
+      clip = "off"
+    ) +
+    theme_minimal(
+      base_size = 11
+    ) +
+    theme(
+      panel.grid.major.x = element_blank(),
+      panel.grid.minor = element_blank(),
+      plot.title = element_text(
+        face = "bold",
+        size = 12,
+        hjust = 0.5
+      ),
+      axis.text.x = element_text(
+        angle = 45,
+        hjust = 1,
+        vjust = 1,
+        color = "grey25"
+      ),
+      axis.text.y = element_text(
+        color = "grey40"
+      ),
+      plot.margin = margin(
+        t = 12,
+        r = 8,
+        b = 8,
+        l = 8
+      )
+    )
+}
+
+food_bar <- make_category_plot(
+  data = bar_plot_data,
+  selected_group = "Essential food",
+  chart_title = "Essential food"
+)
+
+energy_bar <- make_category_plot(
+  data = bar_plot_data,
+  selected_group = "Essential energy and utilities",
+  chart_title = "Energy and utilities"
+)
+
+travel_bar <- make_category_plot(
+  data = bar_plot_data,
+  selected_group = "Vehicle and travel costs",
+  chart_title = "Vehicle and travel"
+)
+
+combined_bar_chart <- (
+  food_bar | energy_bar | travel_bar
+) +
+  plot_annotation(
+    title = "Which household prices rose fastest after 2020?",
+    subtitle = "Percentage change from January 2020 to December 2023",
+    caption = "Source: U.S. Bureau of Labor Statistics CPI series",
+    theme = theme(
+      plot.title = element_text(
+        face = "bold",
+        size = 16
+      ),
+      plot.subtitle = element_text(
+        color = "grey30"
+      ),
+      plot.caption = element_text(
+        color = "grey40",
+        hjust = 0
+      )
+    )
+  )
+
+combined_bar_chart
+```
+
+## Final chosen charts: Line chart of overall trend of categories and Vertical bar charts of each category showing changes of all items within
+
+After discussion, we have decided to choose the main chart to show the average percentage change overtime using a line chart with each line repersenting one category's value of the average percentage change for the items within the category. 
+
+To further show the specific items within the category that influenced the average change, a seperate 3-panel graph of bar charts (one per category) was created, showing the percentage change of each item within each category. This allowed viewers to compare the changes overtime between each category of items and at the same time, identify the specific items which causes the inflation of change in prices within the category.
